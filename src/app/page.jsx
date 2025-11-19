@@ -28,7 +28,7 @@ export default function Home() {
       {authUser && (     
       <div
         key={authUser.id}
-        className="card bg-base-100 shadow-md hover:shadow-xl transition-shadow duration-300"
+        className="card bg-base-100 shadow-md hover:shadow-xl transition-shadow duration-300 mb-5"
       >
         <div className="card-body">
           <h2 className="card-title text-lg font-bold">
@@ -49,6 +49,42 @@ export default function Home() {
         </button>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+        {users.map((user) => (
+          <div
+            key={user.id}
+            className="card bg-base-100 shadow-md hover:shadow-xl transition-shadow duration-300"
+          >
+            <div className="card-body">
+              <h2 className="card-title text-lg font-bold">
+                {user.firstname} {user.lastname}
+              </h2>
+              <div>
+                <p className="text-gray-300">Email: {user.email}</p>
+                <p className="text-gray-300">Password: {user.password}</p>
+              </div>
+              <p className="text-gray-500">ID: {user.id}</p>
+              <p className="badge badge-outline mt-2">{user.role}</p>
+            </div>
+          </div>
+        ))}
+        {users.map((user) => (
+          <div
+            key={user.id}
+            className="card bg-base-100 shadow-md hover:shadow-xl transition-shadow duration-300"
+          >
+            <div className="card-body">
+              <h2 className="card-title text-lg font-bold">
+                {user.firstname} {user.lastname}
+              </h2>
+              <div>
+                <p className="text-gray-300">Email: {user.email}</p>
+                <p className="text-gray-300">Password: {user.password}</p>
+              </div>
+              <p className="text-gray-500">ID: {user.id}</p>
+              <p className="badge badge-outline mt-2">{user.role}</p>
+            </div>
+          </div>
+        ))}
         {users.map((user) => (
           <div
             key={user.id}

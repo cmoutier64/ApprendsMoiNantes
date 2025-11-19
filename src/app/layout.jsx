@@ -1,6 +1,7 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "react-hot-toast";
+import Header from "@/components/Header";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -24,7 +25,8 @@ export default function RootLayout({ children }) {
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <Toaster/>
-        <div className="flex justify-center items-center min-h-screen bg-base-200">
+        <Header/>
+        <div className="flex justify-center items-center min-h-screen bg-base-200 mt-16">
           {children}
         </div>  
       </body>

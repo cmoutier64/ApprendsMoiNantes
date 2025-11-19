@@ -16,7 +16,7 @@ export default function LoginPage() {
   // Fonction pour vérifier la connexion
   const checkLogin = async () => {
     const user = await userService.fetchLogin();
-    if (user) setAuthUser(user);
+    if (user) setUser(user);
   };
 
   useEffect(() => {

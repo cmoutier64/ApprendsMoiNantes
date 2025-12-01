@@ -2,21 +2,6 @@
 import { UserDAO } from "@/dao/UserDao";
 import { cookies } from "next/headers";
 
-// GET /api/users/login
-export async function GET() {
-  const cookieStore = await cookies();
-  const token = cookieStore.get("authToken")?.value;
-
-  if (!token) return new Response(JSON.stringify({ auth: false }), { status: 200 });
-
-  try {
-    const decoded = JSON.parse(Buffer.from(token, "base64").toString("utf-8"));
-    return new Response(JSON.stringify({ auth: true, user: decoded }), { status: 200 });
-  } catch (error) {
-    return new Response(JSON.stringify({ auth: false }), { status: 200 });
-  }
-}
-
 // POST /api/users/login
 export async function POST(req) {
   try {

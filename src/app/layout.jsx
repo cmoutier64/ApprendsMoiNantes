@@ -25,10 +25,7 @@ export default function RootLayout({ children }) {
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <Toaster/>
-        <Header/>
-        <div className="flex justify-center items-center min-h-screen bg-base-200 mt-16">
-          {children}
-        </div>  
+        {children}
       </body>
     </html>
   );

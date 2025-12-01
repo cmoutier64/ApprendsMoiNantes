@@ -2,26 +2,19 @@
 
 import { useEffect, useState } from "react";
 import { userService } from "@/services/UserService";
+import { useAuthUser } from "../../components/providers/userProvider";
 
 export default function Home() {
   const [users, setUsers] = useState([])
-  const [authUser, setAuthUser] = useState({})
+  const authUser = useAuthUser();
 
-  // Fonction pour vérifier la connexion
-  const checkLogin = async () => {
-    const user = await userService.fetchLogin();
-    if (user) setAuthUser(user);
-  };
-
+  console.log(authUser)
   // Fonction pour charger tous les utilisateurs
   const loadAllUsers = async () => {
     const allUsers = await userService.fetchAllUsers();
     if (allUsers) setUsers(allUsers);
   };
 
-  useEffect(() => {
-    checkLogin(); // check token existant à chaque mount
-  }, []);
 
   return (
    <div className="p-6">

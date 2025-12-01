@@ -45,17 +45,4 @@ export const userService = {
       return null;
     }
   },
-
-  // Vérifier connexion existante (GET login)
-  fetchLogin: async () => {
-    try {
-      const { data } = await api.get("/users/login");
-      toast.success("Connexion récupérée !");
-      return data.user;
-    } catch (err) {
-      console.error(err);
-      toast.error("Erreur lors de la récupération de la connexion");
-      return null;
-    }
-  },
 };

@@ -2,25 +2,53 @@
 
 import { useState } from "react";
 import toast from "react-hot-toast";
+import { useRouter } from "next/navigation";
 import { userService } from "@/services/UserService";
 import Link from "next/link";
 
-export default function SignupPage() {
-  const [user, setUser] = useState({});
+export default function LoginPage() {
+  const router = useRouter();
+  const [firstname, setFirstname] = useState("");
+  const [lastname, setLastname] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [repeatPassword, setRepeatPassword] = useState("");
+
+  async function handleSignup() {
+    await userService.login(email, password);
+    router.push("/")
+  }
+
 
   return (
     <div className="flex items-center justify-center bg-base-200">
-      <Link href="/login/signup.jsx">
-        <button className="btn btn-primary">
-          Aller à l'autre vue
-        </button>
-      </Link>
       <div className="card shadow-lg bg-base-100">
         <div className="card-body">
-          <h2 className="text-center text-2xl font-bold mb-4">Connexion</h2>
-
+          <h2 className="text-center text-2xl font-bold mb-4">Création de compte</h2>
+          <div className="mb-4">
+            <label className="label">
+              <span className="label-text">Prénom</span>
+            </label>
+            <input
+              type="text"
+              placeholder="Prénom"
+              className="input input-bordered input-primary w-full"
+              value={firstname}
+              onChange={(e) => setFirstname(e.target.value)}
+            />
+          </div>
+          <div className="mb-4">
+            <label className="label">
+              <span className="label-text">Nom</span>
+            </label>
+            <input
+              type="text"
+              placeholder="Nom"
+              className="input input-bordered input-primary w-full"
+              value={lastname}
+              onChange={(e) => setLastname(e.target.value)}
+            />
+          </div>
           <div className="mb-4">
             <label className="label">
               <span className="label-text">Adresse email</span>
@@ -47,45 +75,42 @@ export default function SignupPage() {
             />
           </div>
 
+          <div className="mb-2">
+            <label className="label">
+              <span className="label-text">Répéter mot de passe</span>
+            </label>
+            <input
+              type="password"
+              placeholder="••••••••"
+              className="input input-bordered input-primary w-full"
+              value={repeatPassword}
+              onChange={(e) => setRepeatPassword(e.target.value)}
+            />
+          </div>
+
           <div className="flex justify-between mb-4 text-sm">
             <button
-              onClick={() => toast("Créer un compte")}
-              className="text-blue-500 hover:underline"
+              onClick={() => router.push("/login")}
+              className="text-blue-500 hover:underline cursor-pointer"
             >
-              Créer un compte
+              Déja un compte la team?
             </button>
             <button
               onClick={() => toast("Mot de passe oublié ?")}
-              className="text-blue-500 hover:underline"
+              className="text-blue-500 hover:underline cursor-pointer"
             >
               Mot de passe oublié ?
             </button>
           </div>
 
           <button
-            onClick={() => {UserController.fetchUserByEmail(email, setUser)}}
+            onClick={handleSignup}
             className="btn btn-primary w-full"
           >
-            Se connecter
+            Créer un compte
           </button>
         </div>
       </div>
-        <div
-          key={user.id}
-          className="card bg-base-100 shadow-md hover:shadow-xl transition-shadow duration-300"
-        >
-          <div className="card-body">
-            <h2 className="card-title text-lg font-bold">
-              {user.firstname} {user.lastname}
-            </h2>
-            <div>
-              <p className="text-gray-300">Email: {user.email}</p>
-              <p className="text-gray-300">Password: {user.password}</p>
-            </div>
-            <p className="text-gray-500">ID: {user.id}</p>
-            <p className="badge badge-outline mt-2">{user.role}</p>
-          </div>
-        </div>
     </div>
   );
 }

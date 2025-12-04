@@ -14,6 +14,24 @@ export const UserDAO = {
     return result.rows[0];
   },
 
+  // Modifie un utilisateur par ID
+  updateUser: async (user) => {
+    const result = await pool.query("UPDATE users SET firstname = $2, lastname = $3, role = $4 WHERE id = $1;", [user.id, user.firstname, user.lastname, user.role]);
+    return result.rows[0];
+  },
+
+  // Supprime un utilisateur par ID
+  deleteUser: async (id) => {
+    const result = await pool.query("DELETE FROM users where id = $1;", [id]);
+    return result.rows[0];
+  },
+
+  // Récupére infos utilisateur par ID
+  getInfos: async (id) => {
+    const result = await pool.query("SELECT * FROM user_infos WHERE id = $1", [id]);
+    return result.rows[0];
+  },
+
   // Récupère un utilisateur par email
   getUserByEmail: async (email) => {
     const result = await pool.query("SELECT * FROM users WHERE email = $1;", [email]);
@@ -41,5 +59,10 @@ export const UserDAO = {
     if (!isValid) return null;
 
     return user;
+  },
+
+  getUserInfosById : async (id) => {
+    const result = await pool.query("SELECT * FROM user_infos WHERE user_id = $1;", [id]);
+    return result.rows[0];
   }
 };

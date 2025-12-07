@@ -1,35 +1,120 @@
-CURL http://localhost:3000/api/users
+### 🚀 GET tous les utilisateurs
+GET http://localhost:3000/api/users
 
-###
-curl -X POST http://localhost:3000/api/users \
-  -H "Content-Type: application/json" \
-  -d '{
+### 🔑 POST - Créer Titouan (ADMIN)
+POST http://localhost:3000/api/users
+Content-Type: application/json
+
+{
     "email": "titouan@example.com",
     "password": "monpassword",
     "firstname": "Titouan",
     "lastname": "Castro",
     "role": "ADMIN"
-  }'
+}
 
+### 🔑 POST - Créer Mathilde (PARENT)
+POST http://localhost:3000/api/users
+Content-Type: application/json
 
-###
-curl -X POST http://localhost:3000/api/users \
-  -H "Content-Type: application/json" \
-  -d '{
+{
     "email": "mathilde@example.com",
     "password": "dino",
     "firstname": "Mathilde",
     "lastname": "LEdino",
     "role": "PARENT"
-  }'
+}
 
-###
-curl -X POST http://localhost:3000/api/users \
-  -H "Content-Type: application/json" \
-  -d '{
+### 🔑 POST - Créer Mathieu (PROFESSEUR)
+POST http://localhost:3000/api/users
+Content-Type: application/json
+
+{
     "email": "mathieu@example.com",
     "password": "mousieur",
     "firstname": "Mathieu",
     "lastname": "Mousieur",
-    "role": "ENFANT"
+    "role": "PROFESSEUR"
+}
+
+### 🔑 POST - Créer Antoine (PARENT)
+POST http://localhost:3000/api/users
+Content-Type: application/json
+
+{
+    "email": "pigeau@example.com",
+    "password": "bootstrap",
+    "firstname": "Antoine",
+    "lastname": "PIGEAU",
+    "role": "PARENT"
+}
+
+### 🔎 GET - Récupérer l'utilisateur avec ID 3
+GET http://localhost:3000/api/users/3
+
+### ✏️ PUT - Mettre à jour l'utilisateur avec ID 2
+PUT http://localhost:3000/api/users/2
+Content-Type: application/json
+
+{
+    "firstname": "tmousieuroto",
+    "lastname": "PINqzdqzdOT"
+}
+
+### 🗑️ DELETE - Supprimer l'utilisateur avec ID 2
+DELETE http://localhost:3000/api/users/2
+
+### 
+GET http://localhost:3000/api/users/1/infos
+
+###
+curl -X PUT http://localhost:3000/api/users/1/infos \
+  -H "Content-Type: application/json" \
+  -d '{
+    "city": "Sport City",
+    "address": "12 rue de mydestiny",
+    "code": "69pelo",
+    "tel": "0604040604",
+    "profile_pic": "https://kendjigirac.com/elcolordemicielo.jpg"
   }'
+
+### GET - retourne les enfants d'un parent
+GET http://localhost:3000/api/users/2/childs
+
+### POST - créer un enfant avec l'id d'un parent
+POST http://localhost:3000/api/users/2/childs
+Content-Type: application/json
+
+{
+    "firstname": "helicoptere",
+    "level": "6e"
+}
+
+### GET - retourne les matières d'un prof 
+GET http://localhost:3000/api/users/3/subjects
+
+### POST - crée un lien entre une matière et un prof
+POST http://localhost:3000/api/users/3/subjects
+Content-Type: application/json
+
+{
+    "subject_id": 1,
+    "level": "6e"
+}
+
+### GET - récupérer les sessions d'un prof
+GET http://localhost:3000/api/users/3/sessions
+
+### POST - créer une session à partir d'un prof ID
+POST http://localhost:3000/api/users/3/sessions
+Content-Type: application/json
+
+{
+    "parent_id": 1,
+    "subject_id": 2,
+    "title": "cours de ptrans",
+    "start_time": "2024-12-08T14:00:00.000Z",
+    "end_time": "2024-12-08T16:00:00.000Z",
+    "visio": false,
+    "price": 1000.00
+}

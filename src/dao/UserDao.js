@@ -26,12 +26,6 @@ export const UserDAO = {
     return result.rows[0];
   },
 
-  // Récupére infos utilisateur par ID
-  getInfos: async (id) => {
-    const result = await pool.query("SELECT * FROM user_infos WHERE id = $1", [id]);
-    return result.rows[0];
-  },
-
   // Récupère un utilisateur par email
   getUserByEmail: async (email) => {
     const result = await pool.query("SELECT * FROM users WHERE email = $1;", [email]);
@@ -61,8 +55,15 @@ export const UserDAO = {
     return user;
   },
 
+  // Récupère les infos d'un utilisateur par ID
   getUserInfosById : async (id) => {
     const result = await pool.query("SELECT * FROM user_infos WHERE user_id = $1;", [id]);
     return result.rows[0];
-  }
+  },
+
+  // Modifie les infos d'un utilisateur par ID
+  updateInfos: async (user) => {
+    const result = await pool.query("UPDATE user_infos SET city = $2, address = $3, code = $4 , tel = $5, profile_pic = $6 WHERE user_id = $1;", [user.user_id, user.city, user.address, user.code, user.tel, user.profile_pic]);
+    return result.rows[0];
+  },
 };

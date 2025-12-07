@@ -20,5 +20,25 @@ export async function GET(req, res) {
   }
 }
 
+// PUT /api/users/[id]/infos
+export async function PUT(req, res) {
+  try {
+    const body = await req.json();
+    const id = (await res.params).id;
+    const infos = await UserDAO.getUserInfosById(id);
+    if (!infos) {
+      return new Response(
+        JSON.stringify({ error: `Infos with user_id ${id} not found` }), 
+        { status: 404 }
+    )
+  }
+    const updatedUser = await UserDAO.updateInfos({...infos, ...body});
+    return new Response(JSON.stringify(updatedUser), { status: 200 });
+  } catch (err) {
+    console.error("PUT /users/[id]/infos error:", err.message);
+    return new Response(JSON.stringify({ error: "Server Error" }), { status: 500 });
+  }
+}
+
 
 

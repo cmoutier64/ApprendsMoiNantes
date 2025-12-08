@@ -33,6 +33,6 @@ export async function proxy(req) {
 
 // Matcher pour toutes les routes sauf fichiers statiques et API
 export const config = {
-  matcher: ['/((?!api|_next/static|_next/image|.*\\.png$).*)'],
+  matcher: ['/((?!api|_next/static|_next/image|.*\\..*$).*)'],
 }
 

@@ -1,5 +1,19 @@
 @import "tailwindcss";
 @plugin "daisyui";
+@plugin "daisyui/theme" {
+  name: "mytheme";
+  default: true;
+
+  --color-primary: #F19138;
+  --color-secondary: #9DDCF2;
+  --color-accent: #808E99;
+  --color-neutral: #243647;
+
+  --color-base-100: #ffffff;
+  --color-base-200: #f7f7f7;
+  --color-base-300: #eaeaea;
+}
+
 :root {
     --background: #ffffff;
     --foreground: #171717;
@@ -21,6 +35,6 @@
 
 body {
     background: var(--background);
-    color: var(--foreground);
+    color: var(--color-neutral);
     font-family: Arial, Helvetica, sans-serif;
 }

@@ -8,6 +8,7 @@ DROP TABLE IF EXISTS childs;
 DROP TABLE IF EXISTS subjects;
 DROP TABLE IF EXISTS user_infos;
 DROP TABLE IF EXISTS users;
+DROP TABLE IF EXISTS user_infos;
 
 DROP TYPE IF EXISTS school_level;
 DROP TYPE IF EXISTS user_role;

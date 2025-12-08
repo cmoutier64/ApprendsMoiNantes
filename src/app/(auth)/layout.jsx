@@ -4,7 +4,7 @@ export default function AuthLayout({ children }) {
   return (
     <>
         <Header/>
-        <div className="flex justify-center items-center min-h-screen bg-base-200 mt-16">
+        <div className="bg-base-200 mt-16">
           {children}
         </div>  
     </>

@@ -45,4 +45,24 @@ export const userService = {
       return null;
     }
   },
+
+  signup: async (user) => {
+    try {
+      console.log(user)
+      if (user.password == user.repeatPassord) {
+        toast.error(data.error || "Mot de passes non identiques");
+        return null;
+      }
+      console.log(user)
+      const { data, status } = await api.post("/users", { ...user });
+      if (status === 201) {
+        toast.success("Compte créé !");
+        userService.login(user.email, user.password);
+      }
+    }  catch (err) {
+      console.error(err);
+      toast.error("Erreur lors de la création de compte");
+      return null;
+    }
+  }
 };

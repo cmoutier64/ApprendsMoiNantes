@@ -26,12 +26,13 @@ services:
       - "3000:3000"
     volumes:
       - .:/app   
+      - /app/node_modules
     environment:
       DATABASE_URL: postgres://postgres:postgres@postgres_db:5432/db_apprendsmoi
     depends_on:
       postgres_db:
         condition: service_healthy
-    command: npm run dev
-
+    command: npm run dev    
+    
 volumes:
   pg_data:

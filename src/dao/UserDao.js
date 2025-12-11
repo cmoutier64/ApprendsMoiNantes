@@ -44,6 +44,17 @@ export const UserDAO = {
     return result.rows[0];
   },
 
+  // Crée des users infos
+  createUserInfos: async ({ city, address, code, tel, profile_pic }, id) => {
+    const result = await pool.query(
+      `INSERT INTO user_infos (user_id, city, address, code, tel, profile_pic)
+       VALUES ($1, $2, $3, $4, $5, $6)
+       RETURNING *`,
+      [id, city, address, code, tel, profile_pic]
+    );
+    return result.rows[0];
+  },
+
   // Vérifie login
   verifyLogin: async (email, password) => {
     const user = await UserDAO.getUserByEmail(email);

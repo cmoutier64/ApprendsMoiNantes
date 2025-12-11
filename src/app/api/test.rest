@@ -78,6 +78,19 @@ curl -X PUT http://localhost:3000/api/users/1/infos \
     "profile_pic": "https://kendjigirac.com/elcolordemicielo.jpg"
   }'
 
+
+### POST - users infos
+POST http://localhost:3000/api/users/1/infos
+Content-Type: application/json
+
+{
+    "city": "Sport City",
+    "address": "12 rue de mydestiny",
+    "code": "69pelo",
+    "tel": "0604040604",
+    "profile_pic": "https://kendjigirac.com/elcolordemicielo.jpg"
+}
+
 ### GET - retourne les enfants d'un parent
 GET http://localhost:3000/api/users/2/childs
 
@@ -118,3 +131,85 @@ Content-Type: application/json
     "visio": false,
     "price": 1000.00
 }
+
+### GET - child by id
+GET http://localhost:3000/api/childs/1
+
+### PUT - child by id
+PUT http://localhost:3000/api/childs/2
+Content-Type: application/json
+
+{
+    "parent_id" : 1,
+    "firstname" : "Amine",
+    "level" : "3e"
+}
+
+### DELETE - supprimer un enfant
+DELETE http://localhost:3000/api/childs/2
+
+### GET - sessions d'un enfant
+GET http://localhost:3000/api/childs/1/sessions
+
+### GET - all sessions
+GET http://localhost:3000/api/sessions
+
+### GET - session by id
+GET http://localhost:3000/api/sessions/1
+
+### PUT - session by id
+PUT http://localhost:3000/api/sessions/2
+Content-Type: application/json
+
+{
+    "prof_id" : 3,
+    "parent_id": 1,
+    "subject_id" : 2,
+    "title": "pptrands",
+    "start_time": "2024-12-08T14:00:00.000Z",
+    "end_time": "2024-12-08T16:00:00.000Z",
+    "visio": false,
+    "price": 1000.00
+}
+
+### DELETE - supprimer une session
+DELETE http://localhost:3000/api/sessions/1
+
+### GET - childs inscrits a une session
+GET http://localhost:3000/api/sessions/12/childs
+
+### POST - inscrire un enfant dans une session
+POST http://localhost:3000/api/sessions/12/childs
+Content-Type: application/json
+
+{
+    "child_id" : 3
+}
+
+### GET - toutes les matières
+GET http://localhost:3000/api/subjects
+
+### POST - créer une matière
+POST http://localhost:3000/api/subjects
+Content-Type: application/json
+
+{
+    "name" : "Informatique"
+}
+
+### GET - matière par ID
+GET http://localhost:3000/api/subjects/4
+
+### PUT - subject par ID
+PUT http://localhost:3000/api/subjects/2
+Content-Type: application/json
+
+{
+    "name" : "PTRANS"
+}
+
+### DELETE - supprimer une matière
+DELETE http://localhost:3000/api/subjects/1
+
+### GET - tous les profs qui enseignent une matière
+GET http://localhost:3000/api/subjects/3/professors

@@ -1,7 +1,20 @@
 import { UserDAO } from "@/dao/UserDao";
 
 
-// GET /api/users
+/**
+ * @swagger
+ * /api/users:
+ *   get:
+ *     tags: 
+ *       - Utilisateurs
+ *     summary: Lister tous les utilisateurs
+ *     description: Retourne tous les utilisateurs
+ *     responses:
+ *       200:
+ *         description: Liste utilisateurs
+ *       500:
+ *         description: Server error
+ */
 export async function GET() {
   try {
     const users = await UserDAO.getAllUsers();
@@ -12,7 +25,48 @@ export async function GET() {
   }
 }
 
-// POST /api/users
+/**
+ * @swagger
+ * /api/users:
+ *   post:
+ *     tags:
+ *       - Utilisateurs
+ *     summary: Crée un nouvel utilisateur
+ *     description: Crée un utilisateur dans la base de données à partir des informations envoyées dans le corps de la requête.
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - email
+ *               - password
+ *               - firstname
+ *               - lastname
+ *               - role
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 example: "test@example.com"
+ *               password:
+ *                 type: string
+ *                 example: "monPassword123"
+ *               firstname:
+ *                 type: string
+ *                 example: "Jean"
+ *               lastname:
+ *                 type: string
+ *                 example: "Dupont"
+ *               role:
+ *                 type: string
+ *                 example: "PROFESSEUR"
+ *     responses:
+ *       201:
+ *         description: Utilisateur créé avec succès
+ *       500:
+ *         description: Erreur serveur
+ */
 export async function POST(req) {
   try {
     const body = await req.json();

@@ -1,0 +1,233 @@
+"use client";
+
+import InputField from "@/components/InputField";
+import { useAuthUser } from "@/components/providers/userProvider";
+import SelectField from "@/components/SelectField";
+import { childService } from "@/services/ChildService";
+import { userService } from "@/services/UserService";
+import Image from "next/image";
+import { useEffect, useState } from "react";
+
+export default function ChildsProfil() {
+    const { id } = useAuthUser();
+
+    const [childs, setChilds] = useState([]);
+    const [isEdit, setIsEdit] = useState(false);
+    const [currentChild, setCurrentChild] = useState({
+        firstname: "",
+        level: ""
+    });
+
+    const LEVELS_OPTIONS = ['PS', 'MS', 'GS', 'CP', 'CE1', 'CE2', 'CM1', 'CM2', '6e', '5e', '4e', '3e']
+
+    const loadChilds = async () => {
+        const data = await userService.fetchChildsByParentId(id);
+        if (data) setChilds(data);
+    };
+
+    useEffect(() => {
+        loadChilds();
+    }, []);
+
+    const openDeleteModal = (child) => {
+        setCurrentChild(child);
+        document.getElementById("child_del_modal").showModal();
+    };
+
+    const openAddModal = () => {
+        setIsEdit(false);
+        setCurrentChild({ firstname: "", level: "" });
+        document.getElementById("child_modal").showModal();
+    };
+
+    const openEditModal = (child) => {
+        setIsEdit(true);
+        setCurrentChild(child);
+        document.getElementById("child_modal").showModal();
+    };
+
+    const handleDelete = async () => {
+        await childService.deleteChildById(currentChild.id);
+
+        await loadChilds();
+        document.getElementById("child_del_modal").close();
+    };
+
+    const handleSave = async () => {
+        console.log(currentChild)
+        if (isEdit) {
+            await childService.updateChildById(currentChild.id, {
+                firstname: currentChild.firstname,
+                level: currentChild.level
+            });
+        } else {
+            await userService.addChildOnParentId(id, {
+                firstname: currentChild.firstname,
+                level: currentChild.level,
+            });
+        }
+
+        await loadChilds();
+        document.getElementById("child_modal").close();
+    };
+
+    return (
+        <div className="bg-white p-6 rounded-lg flex flex-col">
+            <h3 className="text-xl font-bold text-neutral">Enfants</h3>
+            <div className="grow h-[3px] bg-[#F6F6F6] my-5"></div>
+
+            {childs.length > 0 ? (
+                <div className="flex flex-col gap-10">
+                    <div className="flex flex-wrap justify-around gap-6">
+                        {childs.map((c) => (
+                            <div
+                                key={c.id}
+                                className="flex flex-col w-[30%] shadow-lg hover:shadow-xl/15 transition-shadow duration-300 rounded-lg p-5 gap-4"
+                            >
+                                <button
+                                    className="absolute self-end hover:text-error cursor-pointer material-symbols-outlined"
+                                    onClick={() => openDeleteModal(c)}
+                                >
+                                    delete
+                                </button>
+                                <p className="text-lg font-bold text-neutral">
+                                    {c.firstname}
+                                </p>
+                                <p className="text-md font-bold text-accent">
+                                    Niveau :
+                                    <span className="text-neutral">{c.level}</span>
+                                </p>
+                                <button
+                                    className="btn btn-sm btn-primary text-white"
+                                    onClick={() => openEditModal(c)}
+                                >
+                                    Modifier
+                                </button>
+                            </div>
+                        ))}
+                    </div>
+
+                    <button
+                        onClick={openAddModal}
+                        className="self-center btn btn-lg btn-primary rounded-full text-3xl text-white"
+                    >
+                        +
+                    </button>
+                </div>
+            ) : (
+                <div className="bg-white rounded-lg shadow-md p-10 flex flex-col items-center text-center gap-6">
+                    <div className="w-28 h-28 rounded-full bg-primary/25 flex items-center justify-center">
+                        <Image
+                            src="/profil/menu/enfants.svg"
+                            alt="Aucun enfant"
+                            width={100}
+                            height={100}
+                        />
+                    </div>
+
+                    <div className="flex flex-col gap-2 max-w-md">
+                        <h2 className="text-xl font-bold text-neutral">
+                            Votre liste est vide.
+                        </h2>
+                        <p className="text-accent">
+                            Ajoutez un profil enfant pour suivre des cours.
+                        </p>
+                    </div>
+
+                    <button
+                        onClick={openAddModal}
+                        className="btn btn-primary text-white"
+                    >
+                        Ajouter un enfant
+                    </button>
+                </div>
+            )}
+
+
+
+
+            <dialog id="child_del_modal" className="modal">
+                <div className="modal-box">
+                    <h3 className="font-bold text-lg mb-4">
+                        Supprimer l'enfant ?
+                    </h3>
+
+                    <div className="modal-action">
+                        <button
+                            className="btn btn-ghost"
+                            onClick={() =>
+                                document.getElementById("child_del_modal").close()
+                            }
+                        >
+                            Annuler
+                        </button>
+                        <button
+                            className="btn btn-error text-white"
+                            onClick={handleDelete}
+                        >
+                            Supprimer
+                        </button>
+                    </div>
+                </div>
+
+                <form method="dialog" className="modal-backdrop">
+                    <button></button>
+                </form>
+            </dialog>
+
+            <dialog id="child_modal" className="modal">
+                <div className="modal-box">
+                    <h3 className="font-bold text-lg mb-4">
+                        {isEdit ? "Modifier l’enfant" : "Ajouter un enfant"}
+                    </h3>
+
+                    <div className="flex flex-col gap-4">
+                        <InputField
+                            type="text"
+                            placeholder="Prénom"
+                            value={currentChild.firstname}
+                            onChange={(e) =>
+                                setCurrentChild({
+                                    ...currentChild,
+                                    firstname: e.target.value
+                                })
+                            }
+                        />
+
+                       <SelectField
+                            value={currentChild.level}
+                            options={LEVELS_OPTIONS}
+                            onChange={(e) =>
+                                setCurrentChild({
+                                ...currentChild,
+                                level: e.target.value
+                                })
+                            }
+                        />
+                    </div>
+
+                    <div className="modal-action">
+                        <button
+                            className="btn btn-ghost"
+                            onClick={() =>
+                                document.getElementById("child_modal").close()
+                            }
+                        >
+                            Annuler
+                        </button>
+                        <button
+                            className="btn btn-primary text-white"
+                            onClick={handleSave}
+                        >
+                            Valider
+                        </button>
+                    </div>
+                </div>
+
+                <form method="dialog" className="modal-backdrop">
+                    <button></button>
+                </form>
+            </dialog>
+        </div>
+    );
+}

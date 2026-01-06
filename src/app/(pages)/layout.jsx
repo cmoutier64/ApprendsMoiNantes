@@ -9,12 +9,12 @@ export default async function PageLayout({ children }) {
 
   return (
     <>
-        <Header isConnect={user} />
-        <div className="flex justify-center items-center min-h-screen bg-base-200 mt-16">
-            <UserProvider initialUser={user}>
-                {children}
-            </UserProvider>
-        </div>
+      <Header isConnect={user} />
+      <div className="flex justify-center items-center min-h-screen bg-base-200 mt-16">
+          <UserProvider initialUser={user}>
+              {children}
+          </UserProvider>
+      </div>
     </>
   );
 }

@@ -1,44 +1,264 @@
+"use client"
+
+import InputField from "@/components/InputField";
+import { useAuthUser } from "@/components/providers/userProvider";
+import { userService } from "@/services/UserService";
+import Image from "next/image";
+import { userAgent } from "next/server";
+import { useEffect, useState } from "react";
+
 export default function ProfilPage () {
+    const authUser = useAuthUser();
+    const [userData, setUserData] = useState({
+        firstname: authUser.firstname,
+        lastname:  authUser.lastname,
+        email: authUser.email,
+    });
+
+    const handleChangeUser = (field) => (e) => {
+        setUserData((prev) => ({
+            ...prev,
+            [field]: e.target.value,
+        }));
+    };
+
+    const [emailModifiable, setEmailModifiable] = useState(false);
+    const [passwordModifiable, setPasswordModifiable] = useState(false);
+    const [profileModifiable, setProfileModifiable] = useState(false);
+    const [infosModifiable, setInfosModifiable] = useState(false);
+    const [infos, setInfos] = useState({
+        tel: "",
+        city: "",
+        address: "",
+        code: "",
+    });
+    const [newInfos, setNewInfos] = useState(false)
+
+    const handleChangeInfos = (field) => (e) => {
+        setInfos((prev) => ({
+            ...prev,
+            [field]: e.target.value,
+        }));
+    };
+
+    const loadInfos = async () => {
+        const data = await userService.fetchUserInfosById(authUser.id);
+        if (data) setInfos(data);
+        else setNewInfos(true)
+    };
+
+    useEffect(() => {
+        loadInfos();
+    }, []);
+    
+
+    const [editing, setEditing] = useState({
+        profile: false,
+        email: false,
+        password: false,
+        infos: false,
+    });
+
+
+    const enableEditing = (key) => {
+        setEditing((prev) => ({
+            ...prev,
+            [key]: true,
+        }));
+    };
+
+    const disableEditing = (key) => {
+        setEditing((prev) => ({
+            ...prev,
+            [key]: false,
+        }));
+    };
+
+    const handleSaveInfos = async () => {
+        console.log(infos, newInfos)
+        if (newInfos) 
+            await userService.addUserInfosById(authUser.id, infos);
+        else
+            await userService.updateUserInfosById(authUser.id, infos)
+    };
+
     return (
-        <div className="bg-white p-6 rounded-lg">
-            <h3 className="text-xl font-bold mb-6 text-gray-800">Informations personnelles</h3>
+        <div className="bg-white p-6 rounded-lg flex flex-col gap-15">
+            <div>
+                <h3 className="text-xl font-bold text-neutral">Profil</h3>
+                <div className="grow h-[3px]  bg-[#F6F6F6] my-5"></div>
+                <div className="flex items-center gap-15">
+                    <Image
+                        src="/profil_icon.svg"
+                        width={160}
+                        height={160}
+                        alt="photo de profil"
+                    />
+                    <InputField
+                        type="text"
+                        label="Prénom"
+                        readOnly={!editing.profile}
+                        defaultValue={userData.firstname}
+                        onChange={handleChangeUser("firstname")}
+                    />
 
-            <form>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-
-                <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Prénom</label>
-                    <input type="text" defaultValue="Prénom" className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:outline-none" contentEditable={false}/>
+                    <InputField
+                        type="text"
+                        label="Nom"
+                        readOnly={!editing.profile}
+                        defaultValue={userData.lastname}
+                        onChange={handleChangeUser("lastname")}
+                    />
+                    {editing.profile ? (
+                        <div className="flex justify-end gap-4">
+                            <button 
+                                onClick={() => disableEditing("profile")}
+                                className="px-6 py-2 text-neutral hover:text-black cursor-pointer"
+                            >
+                                Annuler
+                            </button>
+                            <button className="btn btn-primary flex grow-0 text-white">
+                                Enregistrer les modifications
+                            </button>
+                        </div>
+                        )
+                    : (
+                        <Image
+                            src="/edit_icon.svg"
+                            className="cursor-pointer"
+                            width={40}
+                            height={40}
+                            onClick={() => enableEditing("profile")}
+                            alt="modify"
+                        /> 
+                    )}
                 </div>
-
-                <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Nom</label>
-                    <input type="text" defaultValue="Nom" className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:outline-none" readOnly={true}/>
+            </div>
+            <div>
+                <h3 className="text-xl font-bold text-neutral">Informations de compte</h3>
+                <div className="grow h-[3px] bg-[#F6F6F6] my-5"></div>
+                <div className="w-1/2 flex flex-col gap-5">
+                    <InputField
+                        type="email"
+                        label="Adresse mail"
+                        modifiable
+                        defaultValue={userData.email}
+                        readOnly={!editing.email}
+                        onChange={handleChangeUser("email")}
+                        handleClick={() => enableEditing("email")}
+                    />
+                    {editing.email && (
+                        <div className="flex justify-end gap-4">
+                            <button 
+                                onClick={() => disableEditing("email")}
+                                className="px-6 py-2 text-neutral hover:text-black cursor-pointer"
+                            >
+                                Annuler
+                            </button>
+                            <button 
+                                onClick={() => registerEmail()}
+                                className="btn btn-primary flex grow-0 text-white"
+                            >
+                                Enregistrer l'adresse mail
+                            </button>
+                        </div>
+                    )}
+                    <InputField
+                        type="password"
+                        label="Mot de passe"
+                        modifiable
+                        readOnly
+                        defaultValue='***********'
+                        handleClick={() => enableEditing("password")}
+                    />
+                    {editing.password && (
+                        <div className="flex justify-end gap-4">
+                            <button 
+                                onClick={() => disableEditing("password")}
+                                className="px-6 py-2 text-neutral hover:text-black cursor-pointer"
+                            >
+                                Annuler
+                            </button>
+                            <button className="btn btn-primary flex grow-0 text-white">
+                                Enregistrer le mot de passe
+                            </button>
+                        </div>
+                    )}
                 </div>
+            </div>
+            <div>
+                <h3 className="text-xl font-bold text-neutral">Informations personnelles</h3>
+                <div className="grow h-[3px]  bg-[#F6F6F6] my-5"></div>
 
-                <div className="md:col-span-2"> <label className="block text-sm font-medium text-gray-700 mb-2">Adresse mail</label>
-                    <input type="email" defaultValue="user@exemple.com" className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:outline-none" contentEditable={false}/>
-                </div>
+                <form className="flex flex-col gap-5">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-5">
 
-                <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Téléphone</label>
-                    <input type="tel" placeholder="+33 6..." className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:outline-none"/>
-                </div>
+                        <InputField
+                            type="tel"
+                            label="Téléphone"
+                            value={infos.tel}
+                            readOnly={!editing.infos}
+                            placeholder="06 12 3..."
+                            onChange={handleChangeInfos("tel")}
+                        />
+
+                        <InputField
+                            type="text"
+                            label="Ville"
+                            value={infos.city}
+                            readOnly={!editing.infos}
+                            placeholder="Paris"
+                            onChange={handleChangeInfos("city")}
+                        />
+
+                        <InputField
+                            type="text"
+                            label="Adresse"
+                            value={infos.address}
+                            readOnly={!editing.infos}
+                            placeholder="27 rue de la Margueritte"
+                            onChange={handleChangeInfos("address")}
+                        />
+
+                        <InputField
+                            type="number"
+                            label="Code postal"
+                            value={infos.code}
+                            readOnly={!editing.infos}
+                            placeholder="12345"
+                            onChange={handleChangeInfos("code")}
+                        />
+                    </div>
+
+                    <div className="flex justify-end gap-4">
                 
-                <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Date de naissance</label>
-                    <input type="date" className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:outline-none"/>
-                </div>
-
-                </div>
-
-                <div className="mt-8 flex justify-end gap-4">
-                <button type="button" className="px-6 py-2 text-gray-600 hover:text-gray-800 font-medium">Annuler</button>
-                <button type="submit" className="px-6 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600 font-medium transition shadow-md">
-                    Enregistrer les modifications
-                </button>
-                </div>
-            </form>
+                    
+                        {editing.infos ? (
+                            <><button
+                                onClick={() => disableEditing("infos")}
+                                type="button"
+                                className="px-6 py-2 text-neutral hover:text-black cursor-pointer"
+                            >
+                                Annuler
+                            </button>
+                            <button 
+                                onClick={() => handleSaveInfos()}
+                                className="btn btn-primary flex grow-0 text-white"
+                            >
+                                Enregistrer les modifications
+                            </button></>
+                        ) : (
+                            <button 
+                                type="button"
+                                onClick={() => enableEditing("infos")}
+                                className="btn btn-primary flex grow-0 text-white"
+                            >
+                               Modifier
+                            </button>
+                        )}
+                    </div>
+                </form>
+            </div>
         </div>
     )
 }

@@ -4,7 +4,7 @@ export default function AuthLayout({ children }) {
   return (
     <>
         <Header/>
-        <div className="bg-base-200 mt-16">
+        <div className="bg-base-200 mt-16 overflow-hidden">
           {children}
         </div>  
     </>

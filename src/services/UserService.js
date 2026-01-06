@@ -57,12 +57,104 @@ export const userService = {
       const { data, status } = await api.post("/users", { ...user });
       if (status === 201) {
         toast.success("Compte créé !");
-        userService.login(user.email, user.password);
+        await userService.login(user.email, user.password);
       }
     }  catch (err) {
       console.error(err);
       toast.error("Erreur lors de la création de compte");
       return null;
     }
-  }
+  },
+
+  logout: async () => {
+    try {
+      const { data, status } = await api.get("/users/logout");
+    }  catch (err) {
+      console.error(err);
+      toast.error("Erreur lors de la création de compte");
+      return null;
+    }
+  },
+
+  fetchChildsByParentId: async (id) => {
+    try {
+      const { data, status } = await api.get(`/users/${id}/childs`);
+      if (status === 200) {
+        toast.success("Enfants récupérés !");
+        return data;
+      } else {
+        toast.error(data.error || "Erreur lors de la récupération des enfants");
+        return null;
+      }
+    } catch (err) {
+      toast.error("Erreur lors de la récupération des enfants");
+      return null;
+    }
+  },
+
+  addChildOnParentId: async (id, child) => {
+    try {
+      const { data, status } = await api.post(`/users/${id}/childs`, child);
+      if (status === 200) {
+        toast.success("Enfant ajouté !");
+        return data.user || data;
+      } else {
+        toast.error(data.error || "Erreur lors de l'ajout");
+        return null;
+      }
+    } catch (err) {
+      toast.error("Erreur lors de l'ajout");
+      return null;
+    }
+  },
+
+  fetchUserInfosById: async (id) => {
+    try {
+      const { data, status } = await api.get(`/users/${id}/infos`);
+      if (status === 200) {
+        toast.success("Infos récupérées !");
+        return data;
+      } else {
+        toast.error(data.error || "Erreur lors de la récupération des infos");
+        return null;
+      }
+    } catch (err) {
+      toast.error("Erreur serveur lors de la récupération des infos");
+      return null;
+    }
+  },
+
+  addUserInfosById: async (id, infos) => {
+    try {
+      const { data, status } = await api.post(`/users/${id}/infos`, infos);
+
+      if (status === 200) {
+        toast.success("Infos ajoutées avec succès !");
+        return data;
+      } else {
+        toast.error(data.error || "Erreur lors de l'ajout");
+        return null;
+      }
+    } catch (err) {
+      toast.error("Erreur serveur lors de l'ajout");
+      return null;
+    }
+  },
+
+  updateUserInfosById: async (id, infos) => {
+    try {
+      const { data, status } = await api.put(`/users/${id}/infos`, infos);
+
+      if (status === 200) {
+        toast.success("Infos modifiées avec succès !");
+        return data;
+      } else {
+        toast.error(data.error || "Erreur lors de la modification");
+        return null;
+      }
+    } catch (err) {
+      toast.error("Erreur serveur lors de la modification");
+      return null;
+    }
+  },
 };

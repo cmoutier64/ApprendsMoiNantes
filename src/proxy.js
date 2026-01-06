@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 
 const authRoutes = ['/login', '/signup'];
-
+const parentRoutes = ['/profil/enfants', '/profil/reservations']
 export async function proxy(req) {
   const path = req.nextUrl.pathname;
 
@@ -25,7 +25,13 @@ export async function proxy(req) {
 
   // Si route publique et déjà connecté → redirect profil
   if (authRoutes.includes(path) && session) {
+    
     return NextResponse.redirect(new URL('/', req.url));
+  }
+
+  //PARENT
+  if (parentRoutes.includes(path) && session.role != "PARENT") {
+    return NextResponse.redirect(new URL('/profil', req.url));
   }
 
   return NextResponse.next();

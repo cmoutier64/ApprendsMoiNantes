@@ -34,7 +34,7 @@ export default function Header({ isConnect }) {
                     </div>
                 )}
                 {isConnect && 
-                    <Link href="/profil/infos">
+                    <Link href="/profil">
                         <Image 
                             src="/profil_icon.svg"
                             width={35}

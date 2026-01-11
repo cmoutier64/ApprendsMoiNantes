@@ -1,37 +1,30 @@
+"use client"
+
 export default function SelectField({
   label,
+  placeholder,
+  containerClassName = "",
   className = "",
   value,
-  onChange = () => {},
+  onChange = () => { },
   options = [],
   ...props
 }) {
-  return (
-    <div>
-      {label && (
-        <label className="block text-sm font-medium text-neutral mb-2">
-          {label}
-        </label>
-      )}
+  const defaultText = placeholder || label || "Sélectionner";
 
-      <div className="select select-lg w-full focus-within:outline-primary rounded-lg">
-        <select
-          {...props}
-          value={value}
-          onChange={onChange}
-          className={`
-            bg-white
-            ${className}
-          `}
-        > 
-          <option value="" disabled hidden>Choisir un niveau</option>
-          {options.map((opt) => (
-            <option key={opt} value={opt}>
-              {opt}
-            </option>
-          ))}
-        </select>
-      </div>
-    </div>
+  return (
+    <select
+      {...props}
+      value={value || ""}
+      onChange={onChange}
+      className={`select select-lg w-full bg-white rounded-lg focus:outline-primary border-none ${className} ${containerClassName}`}
+    >
+      <option value="" disabled>{defaultText}</option>
+      {options.map((opt) => (
+        <option key={opt} value={opt}>
+          {opt}
+        </option>
+      ))}
+    </select>
   );
 }

@@ -6,7 +6,7 @@ export default function Header({ isConnect }) {
     return (
         <header className="w-full bg-base-200 shadow-lg fixed top-0 left-0 z-10">
             <div className="navbar container mx-auto px-4">
-                <Image 
+                <Image
                     src="/logo.jpg"
                     width={40}
                     height={40}
@@ -33,9 +33,9 @@ export default function Header({ isConnect }) {
                         </ul>
                     </div>
                 )}
-                {isConnect && 
+                {isConnect &&
                     <Link href="/profil">
-                        <Image 
+                        <Image
                             src="/profil_icon.svg"
                             width={35}
                             height={35}

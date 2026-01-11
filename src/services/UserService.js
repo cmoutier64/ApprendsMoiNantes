@@ -28,6 +28,23 @@ export const userService = {
     }
   },
 
+  updateUserById: async (id, newUser) => {
+    try {
+      const { data, status } = await api.put(`/users/${id}`, newUser);
+
+      if (status === 201) {
+        toast.success("User modifié avec succès !");
+        return data;
+      } else {
+        toast.error(data.error || "Erreur lors de la modification");
+        return null;
+      }
+    } catch (err) {
+      toast.error("Erreur serveur lors de la modification");
+      return null;
+    }
+  },
+
   // Login
   login: async (email, password) => {
     try {
@@ -154,6 +171,39 @@ export const userService = {
       }
     } catch (err) {
       toast.error("Erreur serveur lors de la modification");
+      return null;
+    }
+  },
+
+  fetchProfessorSubjectsById: async (id) => {
+    try {
+      const { data, status } = await api.get(`/users/${id}/subjects`);
+      if (status === 200) {
+        toast.success("Matières récupérées !");
+        return data;
+      } else {
+        toast.error(data.error || "Erreur lors de la récupération des matières");
+        return null;
+      }
+    } catch (err) {
+      toast.error("Erreur serveur lors de la récupération des matières");
+      return null;
+    }
+  },
+
+  addProfessorSubjectById: async (id, infos) => {
+    try {
+      const { data, status } = await api.post(`/users/${id}/infos`, infos);
+
+      if (status === 200) {
+        toast.success("Matières ajoutées avec succès !");
+        return data;
+      } else {
+        toast.error(data.error || "Erreur lors de l'ajout");
+        return null;
+      }
+    } catch (err) {
+      toast.error("Erreur serveur lors de l'ajout");
       return null;
     }
   },

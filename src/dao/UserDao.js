@@ -77,4 +77,10 @@ export const UserDAO = {
     const result = await pool.query("UPDATE user_infos SET city = $2, address = $3, code = $4 , tel = $5, profile_pic = $6 WHERE user_id = $1;", [user.user_id, user.city, user.address, user.code, user.tel, user.profile_pic]);
     return result.rows[0];
   },
+
+  // Retourne tous les professeurs
+  getProfessors: async () => {
+    const result = await pool.query("SELECT * FROM users WHERE role = 'PROFESSEUR';");
+    return result.rows;
+  },
 };

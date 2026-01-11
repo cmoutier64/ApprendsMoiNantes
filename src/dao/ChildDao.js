@@ -31,7 +31,7 @@ export const ChildDAO = {
     return result.rows[0];
   },
 
-  // modifier un enfant
+  // modifie un enfant
   modifyChild: async ({ parent_id, firstname, level }, child_id) => {
     const result = await pool.query(
       `UPDATE childs SET parent_id = $1,

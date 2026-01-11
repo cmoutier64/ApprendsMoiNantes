@@ -1,7 +1,38 @@
-
 import { UserDAO } from "@/dao/UserDao";
 import { cookies } from "next/headers";
 
+/**
+ * @swagger
+ * /api/users/login:
+ *   post:
+ *     tags:
+ *       - Utilisateurs
+ *     summary: Connexion d’un utilisateur
+ *     description: Vérifie les identifiants d’un utilisateur et crée un token de session
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - email
+ *               - password
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 example: "test@example.com"
+ *               password:
+ *                 type: string
+ *                 example: "monPassword123"
+ *     responses:
+ *       200:
+ *         description: Connexion réussie, token créé et cookie défini
+ *       401:
+ *         description: Email ou mot de passe incorrect
+ *       500:
+ *         description: Erreur serveur
+ */
 // POST /api/users/login
 export async function POST(req) {
   try {

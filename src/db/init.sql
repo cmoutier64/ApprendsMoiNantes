@@ -30,9 +30,6 @@ CREATE TABLE users (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
--- ADMIN (ID 1)
-INSERT INTO users (firstname, lastname, email, password, role)
-VALUES ('Admin', 'Root', 'admin@example.com', '$2b$10$Q37G7N1d/9g2Yv8g7L6n.OYw9r4y5Y7H3P4/p8K5/N0p4C5c0d5hQ', 'ADMIN');
 
 --==============================================================================
 -- USER_INFOS
@@ -47,9 +44,6 @@ CREATE TABLE user_infos (
     CONSTRAINT fk_user_info FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
--- ADMIN INFOS
-INSERT INTO user_infos (user_id, city, address, code, tel, profile_pic)
-VALUES (1, 'Paris', '42 Rue de l''Exemple', '75008', '+33 6 12 34 56 78', NULL);
 
 --==============================================================================
 -- SUBJECTS
@@ -188,54 +182,112 @@ CREATE TABLE reviews (
 --==============================================================================
 --==============================================================================
 
--- 1. Création des utilisateurs supplémentaires (MDP = admin123)
--- Parent (ID 2)
-INSERT INTO users (firstname, lastname, email, password, role)
-VALUES ('Jean', 'Dupont', 'parent@example.com', '$2b$10$Q37G7N1d/9g2Yv8g7L6n.OYw9r4y5Y7H3P4/p8K5/N0p4C5c0d5hQ', 'PARENT');
+-- =============================================================================
+-- USERS
+-- =============================================================================
+INSERT INTO users (firstname, lastname, email, password, role) VALUES
+('Admin',  'Root',    'admin@example.com',  'password', 'ADMIN'),
+('Paul',   'Martin',  'prof1@example.com',  'password', 'PROFESSEUR'),
+('Claire', 'Durand',  'prof2@example.com',  'password', 'PROFESSEUR'),
+('Julie',  'Dupont',  'parent1@example.com','password', 'PARENT'),
+('Thomas', 'Bernard', 'parent2@example.com','password', 'PARENT');
 
--- Professeur (ID 3)
-INSERT INTO users (firstname, lastname, email, password, role)
-VALUES ('Alice', 'Martin', 'prof@example.com', '$2b$10$Q37G7N1d/9g2Yv8g7L6n.OYw9r4y5Y7H3P4/p8K5/N0p4C5c0d5hQ', 'PROFESSEUR');
+-- IDs AUTOMATIQUES :
+-- 1 = Admin
+-- 2 = Prof 1
+-- 3 = Prof 2
+-- 4 = Parent 1
+-- 5 = Parent 2
 
--- 2. Infos utilisateurs
--- Infos du Parent
-INSERT INTO user_infos (user_id, city, address, code, tel, profile_pic)
-VALUES (2, 'Lyon', '10 Rue de la République', '69001', '0611223344', 'https://via.placeholder.com/150');
 
--- Infos du Prof
-INSERT INTO user_infos (user_id, city, address, code, tel, profile_pic)
-VALUES (3, 'Lyon', '5 Place Bellecour', '69002', '0699887766', 'https://via.placeholder.com/150');
+-- =============================================================================
+-- USER_INFOS
+-- =============================================================================
+INSERT INTO user_infos (user_id, city, address, code, tel) VALUES
+(1, 'Paris',     '1 Rue Admin',        '75000', '0600000000'),
+(2, 'Lyon',      '10 Rue des Profs',    '69000', '0600000001'),
+(3, 'Marseille', '20 Avenue Savoirs',   '13000', '0600000002'),
+(4, 'Paris',     '25 Rue des Parents',  '75000', '0600000003'),
+(5, 'Lille',     '8 Rue des Enfants',   '59000', '0600000004');
 
--- 3. Matières
-INSERT INTO subjects (name) VALUES ('Mathématiques'), ('Français'), ('Anglais');
 
--- 4. Enfants du Parent (ID 2)
-INSERT INTO childs (parent_id, firstname, level)
-VALUES 
-(2, 'Lucas', '6e'),
-(2, 'Sophie', 'CM2');
+-- =============================================================================
+-- SUBJECTS
+-- =============================================================================
+INSERT INTO subjects (name) VALUES
+('Mathématiques'),
+('Français'),
+('Physique'),
+('Chimie'),
+('Anglais'),
+('Histoire');
 
--- 5. Compétences du Prof (Alice - ID 3)
--- Alice enseigne les Maths (ID 1) pour les 6e et 5e
-INSERT INTO prof_subjects (prof_id, subject_id, level)
-VALUES 
-(3, 1, '6e'),
-(3, 1, '5e');
+-- IDs :
+-- 1 Maths, 2 Français, 3 Physique, 4 Chimie, 5 Anglais, 6 Histoire
 
--- 6. Sessions (Cours)
--- Cours de Maths pour le Parent 2, donné par Prof 3
-INSERT INTO sessions (prof_id, parent_id, subject_id, title, start_time, end_time, visio, price)
-VALUES 
-(3, 2, 1, 'Soutien Maths - Algèbre', NOW() + INTERVAL '1 day', NOW() + INTERVAL '1 day 1 hour', TRUE, 30.00);
 
--- 7. Inscription enfant (Lucas participe à la session 1)
-INSERT INTO session_child (child_id, session_id, notes)
-VALUES (1, 1, 'Lucas a des difficultés avec les équations');
+-- =============================================================================
+-- CHILDS
+-- =============================================================================
+INSERT INTO childs (parent_id, firstname, level) VALUES
+(4, 'Lucas', 'CM1'),
+(4, 'Emma',  'CE2'),
+(5, 'Noah',  '6e'),
+(5, 'Léa',   'CM2');
 
--- 8. Ressources
-INSERT INTO ressources (session_id, file_url, file_name, description)
-VALUES (1, 'https://example.com/files/algebra.pdf', 'Exercices Algèbre', 'Feuille d''exercices pour le cours');
+-- IDs :
+-- 1 Lucas, 2 Emma, 3 Noah, 4 Léa
 
--- 9. Reviews
-INSERT INTO reviews (prof_id, parent_id, title, description, rate)
-VALUES (3, 2, 'Excellent cours', 'Alice est très pédagogue, Lucas a adoré.', 5);
+
+-- =============================================================================
+-- PROF_SUBJECTS
+-- =============================================================================
+INSERT INTO prof_subjects (prof_id, subject_id, level) VALUES
+(2, 1, 'CM1'), -- Prof1 Maths CM1
+(2, 2, 'CE2'), -- Prof1 Français CE2
+(2, 3, '6e'),  -- Prof1 Physique 6e
+(3, 5, 'CM2'), -- Prof2 Anglais CM2
+(3, 6, '6e');  -- Prof2 Histoire 6e
+
+
+-- =============================================================================
+-- SESSIONS
+-- =============================================================================
+INSERT INTO sessions (prof_id, parent_id, subject_id, title, start_time, end_time, visio, price) VALUES
+(2, 4, 1, 'Soutien Maths CM1', NOW() + INTERVAL '1 day', NOW() + INTERVAL '1 day 1 hour', true,  30.00),
+(2, 4, 2, 'Français CE2',     NOW() + INTERVAL '2 days', NOW() + INTERVAL '2 days 1 hour', false, 25.00),
+(3, 5, 5, 'Anglais CM2',      NOW() + INTERVAL '3 days', NOW() + INTERVAL '3 days 1 hour', true,  28.00),
+(3, 5, 6, 'Histoire 6e',      NOW() + INTERVAL '4 days', NOW() + INTERVAL '4 days 1 hour', false, 32.00);
+
+-- IDs :
+-- 1, 2, 3, 4
+
+
+-- =============================================================================
+-- SESSION_CHILD
+-- =============================================================================
+INSERT INTO session_child (child_id, session_id, notes) VALUES
+(1, 1, 'Très bon élève'),
+(2, 2, 'En progrès'),
+(3, 3, 'Motivé'),
+(4, 4, 'Excellent');
+
+
+-- =============================================================================
+-- RESSOURCES
+-- =============================================================================
+INSERT INTO ressources (session_id, file_url, file_name, description) VALUES
+(1, 'https://example.com/maths_cm1.pdf',    'maths_cm1.pdf',    'Exercices Maths CM1'),
+(2, 'https://example.com/francais_ce2.pdf', 'francais_ce2.pdf', 'Lecture CE2'),
+(3, 'https://example.com/anglais_cm2.pdf',  'anglais_cm2.pdf',  'Vocabulaire Anglais'),
+(4, 'https://example.com/histoire_6e.pdf',  'histoire_6e.pdf',  'Fiches Histoire');
+
+
+-- =============================================================================
+-- REVIEWS
+-- =============================================================================
+INSERT INTO reviews (prof_id, parent_id, title, description, rate) VALUES
+(2, 4, 'Super prof',           'Très pédagogue avec mon fils', 5),
+(2, 4, 'Bon suivi',            'Cours clairs et efficaces',    4),
+(3, 5, 'Excellente prof',      'Ma fille adore',               5),
+(3, 5, 'Très professionnelle', 'Contenu de qualité',           5);

@@ -24,10 +24,10 @@ export default function SelectField({
             ${className}
           `}
         > 
-          <option value="" disabled hidden>Choisir un niveau</option>
+          <option value="" disabled hidden>Sélectionner un élément</option>
           {options.map((opt) => (
-            <option key={opt} value={opt}>
-              {opt}
+            <option key={opt.id || opt} value={opt.id || opt}>
+              {opt.name || opt}
             </option>
           ))}
         </select>

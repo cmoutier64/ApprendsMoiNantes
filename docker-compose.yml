@@ -29,6 +29,7 @@ services:
       - /app/node_modules
     environment:
       DATABASE_URL: postgres://postgres:postgres@postgres_db:5432/db_apprendsmoi
+      WATCHPACK_POLLING: "true"
     depends_on:
       postgres_db:
         condition: service_healthy

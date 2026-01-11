@@ -1,102 +1,25 @@
-"use client"
+"use client";
 
-import { useEffect, useState } from "react";
-import { userService } from "@/services/UserService";
-import { useAuthUser } from "../../components/providers/userProvider";
+import * as content from "content/home.js";
+import Header from "@/components/Header";
+import Hero from "@/components/home/Hero";
+import ProfessorCard from "@/components/ui/ProfessorCard";
+import { SECTION_PROF_TITLE } from "@/content/home.js";
 
-export default function Home() {
-  const [users, setUsers] = useState([])
-  const authUser = useAuthUser();
+export default function Accueil() {
+    return (
+        <div className="w-full mx-auto px-6 space-y-8 pt-32 rounded-2xl">
+            <Hero />
 
-  console.log(authUser)
-  // Fonction pour charger tous les utilisateurs
-  const loadAllUsers = async () => {
-    const allUsers = await userService.fetchAllUsers();
-    if (allUsers) setUsers(allUsers);
-  };
+            <h2 className="justify-center text-slate-800 text-3xl font-bold animate-fade-in-up">{SECTION_PROF_TITLE}</h2>
+            <div className="flex gap-8 mb-32 scroll-smooth overflow-x-scroll no-scrollbar animate-fade-in-up delay-200">
+                <ProfessorCard />
+                <ProfessorCard />
+                <ProfessorCard />
+                <ProfessorCard />
 
-
-  return (
-   <div className="p-6">
-      {authUser && (     
-      <div
-        key={authUser.id}
-        className="card bg-base-100 shadow-md hover:shadow-xl transition-shadow duration-300 mb-5"
-      >
-        <div className="card-body">
-          <h2 className="card-title text-lg font-bold">
-            {authUser.firstname} {authUser.lastname}
-          </h2>
-          <div>
-            <p className="text-gray-300">Email: {authUser.email}</p>
-          </div>
-          <p className="badge badge-outline mt-2">{authUser.role}</p>
+            </div>
         </div>
-      </div>)}
-      <div className="flex justify-center items-center">
-        <button
-          onClick={loadAllUsers}
-          className="mb-6 btn btn-sm btn-primary"
-        >
-          Charger users
-        </button>
-      </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-        {users.map((user) => (
-          <div
-            key={user.id}
-            className="card bg-base-100 shadow-md hover:shadow-xl transition-shadow duration-300"
-          >
-            <div className="card-body">
-              <h2 className="card-title text-lg font-bold">
-                {user.firstname} {user.lastname}
-              </h2>
-              <div>
-                <p className="text-gray-300">Email: {user.email}</p>
-                <p className="text-gray-300">Password: {user.password}</p>
-              </div>
-              <p className="text-gray-500">ID: {user.id}</p>
-              <p className="badge badge-outline mt-2">{user.role}</p>
-            </div>
-          </div>
-        ))}
-        {users.map((user) => (
-          <div
-            key={user.id}
-            className="card bg-base-100 shadow-md hover:shadow-xl transition-shadow duration-300"
-          >
-            <div className="card-body">
-              <h2 className="card-title text-lg font-bold">
-                {user.firstname} {user.lastname}
-              </h2>
-              <div>
-                <p className="text-gray-300">Email: {user.email}</p>
-                <p className="text-gray-300">Password: {user.password}</p>
-              </div>
-              <p className="text-gray-500">ID: {user.id}</p>
-              <p className="badge badge-outline mt-2">{user.role}</p>
-            </div>
-          </div>
-        ))}
-        {users.map((user) => (
-          <div
-            key={user.id}
-            className="card bg-base-100 shadow-md hover:shadow-xl transition-shadow duration-300"
-          >
-            <div className="card-body">
-              <h2 className="card-title text-lg font-bold">
-                {user.firstname} {user.lastname}
-              </h2>
-              <div>
-                <p className="text-gray-300">Email: {user.email}</p>
-                <p className="text-gray-300">Password: {user.password}</p>
-              </div>
-              <p className="text-gray-500">ID: {user.id}</p>
-              <p className="badge badge-outline mt-2">{user.role}</p>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
+    );
 }
+

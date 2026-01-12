@@ -14,6 +14,7 @@ export default function Menu({MenuList}) {
         //console.log("s")
         await userService.logout();
         router.push("/");
+        router.refresh();
     };
     const selectedMenu = "relative bg-primary/25 before:absolute before:h-full before:w-1 before:bg-neutral"
     return (

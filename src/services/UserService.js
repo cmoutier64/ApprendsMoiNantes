@@ -112,7 +112,7 @@ export const userService = {
   addChildOnParentId: async (id, child) => {
     try {
       const { data, status } = await api.post(`/users/${id}/childs`, child);
-      if (status === 200) {
+      if (status === 201) {
         toast.success("Enfant ajouté !");
         return data.user || data;
       } else {
@@ -179,14 +179,14 @@ export const userService = {
     try {
       const { data, status } = await api.get(`/users/${id}/subjects`);
       if (status === 200) {
-        toast.success("Matières récupérées !");
+        toast.success("Matières enseignées récupérées !");
         return data;
       } else {
-        toast.error(data.error || "Erreur lors de la récupération des matières");
+        toast.error(data.error || "Erreur lors de la récupération des matières enseignées");
         return null;
       }
     } catch (err) {
-      toast.error("Erreur serveur lors de la récupération des matières");
+      toast.error("Erreur serveur lors de la récupération des matières enseignées");
       return null;
     }
   },
@@ -196,7 +196,7 @@ export const userService = {
       const { data, status } = await api.post(`/users/${id}/infos`, infos);
 
       if (status === 200) {
-        toast.success("Matières ajoutées avec succès !");
+        toast.success("Matières enseignées ajoutées avec succès !");
         return data;
       } else {
         toast.error(data.error || "Erreur lors de l'ajout");

@@ -5,12 +5,12 @@ import UserProvider from "../../components/providers/userProvider";
 export default async function PageLayout({ children }) {
   const token = (await cookies()).get("authToken")?.value;
 
-  const user = JSON.parse(Buffer.from(token, "base64").toString("utf-8"));
+  const user = token ? JSON.parse(Buffer.from(token, "base64").toString("utf-8")) : null;
 
   return (
     <>
       <Header isConnect={user} />
-      <div className="flex justify-center min-h-screen bg-base-200">
+      <div className="flex justify-center min-h-screen mt-16 bg-base-200">
         <UserProvider initialUser={user}>
           {children}
         </UserProvider>

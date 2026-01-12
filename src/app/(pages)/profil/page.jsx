@@ -7,10 +7,11 @@ import { subjectService } from "@/services/SubjectService";
 import { userService } from "@/services/UserService";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export default function ProfilPage () {
     const authUser = useAuthUser();
+    const didFetch = useRef(false);
     const router = useRouter();
     
     // STATES
@@ -81,13 +82,15 @@ export default function ProfilPage () {
         if (data) setUserSubjects(data);
         console.log(data)
     };
-
+    
     useEffect(() => {
+        if (didFetch.current) return
         if (isTeacher) loadUserSubjects();
         loadInfos();
         loadSubjectOptions();
-    }, []);
-    
+        didFetch.current = true;
+    }, [])
+
     useEffect(() => {
         const refreshedUser = {
             firstname: authUser.firstname,

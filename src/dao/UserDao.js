@@ -16,7 +16,7 @@ export const UserDAO = {
 
   // Modifie un utilisateur par ID
   updateUser: async (user) => {
-    const result = await pool.query("UPDATE users SET firstname = $2, lastname = $3, role = $4 WHERE id = $1;", [user.id, user.firstname, user.lastname, user.role]);
+    const result = await pool.query("UPDATE users SET firstname = $2, lastname = $3, email = $4, role = $5 WHERE id = $1;", [user.id, user.firstname, user.lastname, user.email, user.role]);
     return result.rows[0];
   },
 

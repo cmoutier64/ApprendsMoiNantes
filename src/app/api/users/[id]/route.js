@@ -1,4 +1,5 @@
 import { UserDAO } from "@/dao/UserDao";
+import { cookies } from "next/headers";
 
 /**
  * @swagger
@@ -102,14 +103,28 @@ export async function PUT(req, res) {
     const body = await req.json();
     const id = (await res.params).id;
     const user = await UserDAO.getUserById(id);
-    console.log("blup")
+
     if (!user) {
       return new Response(
         JSON.stringify({ error: `User with ID ${id} not found` }), 
         { status: 404 }
       );
     }
-    const updatedUser = await UserDAO.updateUser({...user, ...body});
+    const newUser = {...user, ...body}
+    const updatedUser = await UserDAO.updateUser(newUser);
+
+    const newToken = Buffer
+      .from(JSON.stringify(newUser))
+      .toString("base64");
+    
+    const cookieStore = await cookies();
+    cookieStore.set("authToken", newToken, {
+      httpOnly: true,
+      path: "/",
+      sameSite: "strict",
+      maxAge: 60 * 60 * 24,
+    });
+
     return new Response(JSON.stringify(updatedUser), { status: 201 });
   } catch (err) {
     console.error("PUT /users/[id] error:", err.message);

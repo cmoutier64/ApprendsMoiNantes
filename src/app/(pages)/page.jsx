@@ -8,7 +8,7 @@ import { SECTION_PROF_TITLE } from "@/content/home.js";
 
 export default function Accueil() {
     return (
-        <div className="w-full mx-auto px-6 space-y-8 pt-32 rounded-2xl">
+        <div className="w-full mx-auto px-6 space-y-8 mt-16 rounded-2xl">
             <Hero />
 
             <h2 className="justify-center text-slate-800 text-3xl font-bold animate-fade-in-up">{SECTION_PROF_TITLE}</h2>

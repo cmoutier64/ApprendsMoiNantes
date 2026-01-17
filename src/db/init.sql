@@ -8,7 +8,8 @@ DROP TABLE IF EXISTS childs;
 DROP TABLE IF EXISTS subjects;
 DROP TABLE IF EXISTS user_infos;
 DROP TABLE IF EXISTS users;
-DROP TABLE IF EXISTS user_infos;
+DROP TABLE IF EXISTS messages;
+DROP TABLE IF EXISTS conversations;
 
 DROP TYPE IF EXISTS school_level;
 DROP TYPE IF EXISTS user_role;
@@ -175,6 +176,36 @@ CREATE TABLE reviews (
         ON DELETE CASCADE
 );
 
+--==============================================================================
+-- CONVERSATIONS
+--==============================================================================
+
+CREATE TABLE conversations (
+    id SERIAL PRIMARY KEY,
+    prof_id INTEGER NOT NULL,
+    parent_id INTEGER NOT NULL, 
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (prof_id) REFERENCES users(id),
+    FOREIGN KEY (parent_id) REFERENCES users(id)
+);
+
+--==============================================================================
+-- MESSAGES
+--==============================================================================
+CREATE TABLE messages (
+    id SERIAL PRIMARY KEY,
+    conversation_id INTEGER NOT NULL,
+    sender_id INTEGER NOT NULL,
+    content TEXT NOT NULL,
+    is_read BOOLEAN DEFAULT FALSE, -- Pour savoir si le message a été vu
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (conversation_id) REFERENCES conversations(id) ON DELETE CASCADE,
+    FOREIGN KEY (sender_id) REFERENCES users(id) ON DELETE SET NULL
+);
+
 
 --==============================================================================
 --==============================================================================
@@ -291,3 +322,46 @@ INSERT INTO reviews (prof_id, parent_id, title, description, rate) VALUES
 (2, 4, 'Bon suivi',            'Cours clairs et efficaces',    4),
 (3, 5, 'Excellente prof',      'Ma fille adore',               5),
 (3, 5, 'Très professionnelle', 'Contenu de qualité',           5);
+
+
+-- =============================================================================
+-- CONVERSATIONS (SEED)
+-- =============================================================================
+
+-- 1. Conversation entre Paul (Prof, ID 2) et Julie (Parent, ID 4)
+-- Date : Il y a 2 jours
+INSERT INTO conversations (prof_id, parent_id, created_at, updated_at) 
+VALUES (2, 4, NOW() - INTERVAL '2 days', NOW() - INTERVAL '1 day');
+
+-- 2. Conversation entre Claire (Prof, ID 3) et Julie (Parent, ID 4)
+-- Date : Récemment (Il y a 1 heure)
+INSERT INTO conversations (prof_id, parent_id, created_at, updated_at) 
+VALUES (3, 4, NOW() - INTERVAL '5 days', NOW() - INTERVAL '1 hour');
+
+-- 3. Conversation entre Paul (Prof, ID 2) et Thomas (Parent, ID 5)
+-- Date : Très vieux
+INSERT INTO conversations (prof_id, parent_id, created_at, updated_at) 
+VALUES (2, 5, NOW() - INTERVAL '10 days', NOW() - INTERVAL '9 days');
+
+
+-- =============================================================================
+-- MESSAGES (SEED)
+-- =============================================================================
+
+-- MESSAGES DE LA CONVERSATION 1 (Paul & Julie) - Tout est lu
+INSERT INTO messages (conversation_id, sender_id, content, is_read, created_at) VALUES
+(1, 4, 'Bonjour Monsieur Martin, êtes-vous disponible pour Lucas ?', TRUE, NOW() - INTERVAL '2 days'),
+(1, 2, 'Bonjour Madame Dupont. Oui, je peux le prendre mercredi.', TRUE, NOW() - INTERVAL '1 day 23 hours'),
+(1, 4, 'C''est parfait, merci beaucoup.', TRUE, NOW() - INTERVAL '1 day 22 hours'),
+(1, 2, 'À mercredi !', TRUE, NOW() - INTERVAL '1 day'); -- Dernier message
+
+-- MESSAGES DE LA CONVERSATION 2 (Claire & Julie) - Dernier message NON LU !
+INSERT INTO messages (conversation_id, sender_id, content, is_read, created_at) VALUES
+(2, 3, 'Bonjour, je voulais vous parler des progrès d''Emma.', TRUE, NOW() - INTERVAL '5 days'),
+(2, 4, 'Ah bon ? Il y a un problème ?', TRUE, NOW() - INTERVAL '2 days'),
+(2, 3, 'Non pas du tout ! Elle a eu 18/20.', FALSE, NOW() - INTERVAL '1 hour'); -- <-- Message non lu par Julie (ID 4)
+
+-- MESSAGES DE LA CONVERSATION 3 (Paul & Thomas) - Courte
+INSERT INTO messages (conversation_id, sender_id, content, is_read, created_at) VALUES
+(3, 5, 'Pouvez-vous m''envoyer la facture ?', TRUE, NOW() - INTERVAL '10 days'),
+(3, 2, 'C''est envoyé par mail.', TRUE, NOW() - INTERVAL '9 days');

@@ -11,14 +11,14 @@ export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const expand = useState(false);
 
   async function handleLogin() {
     await userService.login(email, password);
     router.push("/")
   }
 
-
-  return (
+     return (
     <div className="flex min-h-screen flex-row"> 
       <div className="relative w-1/2">
       <Image 

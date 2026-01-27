@@ -5,8 +5,8 @@ import Header from "@/components/Header";
 import Hero from "@/components/home/Hero";
 import ProfessorCard from "@/components/ui/ProfessorCard";
 import { SECTION_PROF_TITLE } from "@/content/home.js";
-import Fonctionnement from "@/components/home/Fonctionnement";
-import HowItWorks from "@/components/home/Fonctionnement";
+import Fonctionnement from "@/components/home/HowItWorks";
+import HowItWorks from "@/components/home/HowItWorks";
 
 export default function Accueil() {
     return (

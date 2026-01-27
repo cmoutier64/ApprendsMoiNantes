@@ -18,6 +18,16 @@ export default function HowItWorks() {
     numberColor: "bg-blue-600",
     aos: "fade-up",
     imgContent: null
+  },
+
+  {
+    id: 3,
+    title: "Payez en ligne en toute sécurité",
+    description: "paiement sécurisé, contrat encadré et réduction fiscale automatique.",
+    bgColor: "bg-green-50", // Couleur de fond (style image 2)
+    numberColor: "bg-green-600",
+    aos: "fade-up",
+    imgContent: null
   }
 ]
     return (

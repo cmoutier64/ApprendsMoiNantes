@@ -10,7 +10,7 @@ import HowItWorks from "@/components/home/Fonctionnement";
 
 export default function Accueil() {
     return (
-        <div className="w-full mx-auto px-6 space-y-8 pt-32 rounded-2xl">
+        <div className="w-full mx-auto px-6 space-y-8 mt-16 rounded-2xl">
             <Hero />
 
             <h2 className="justify-center text-slate-800 text-4xl font-bold tracking-tighter

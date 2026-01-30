@@ -23,6 +23,7 @@ export default function Header({ isConnect }) {
                         <li><Link href="/">Accueil</Link></li>
                         <li><Link href="/about">À propos</Link></li>
                         <li><Link href="/contact">Contact</Link></li>
+                        <li><Link href="/messages">Messagerie</Link></li>
                     </ul>
                 </div>
                 {!isConnect && (

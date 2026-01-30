@@ -38,7 +38,6 @@ export async function GET(req, res) {
     return new Response(JSON.stringify(conversations), { status: 200 });
 
   } catch (err) {
-    console.log("test")
     console.error("GET /users/[id]/conversations error:", err.message);
     return new Response(JSON.stringify({ error: "Server Error" }), { status: 500 });
   }

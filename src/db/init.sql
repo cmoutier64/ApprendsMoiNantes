@@ -217,11 +217,11 @@ CREATE TABLE messages (
 -- USERS
 -- =============================================================================
 INSERT INTO users (firstname, lastname, email, password, role) VALUES
-('Admin',  'Root',    'admin@example.com',  'password', 'ADMIN'),
-('Paul',   'Martin',  'prof1@example.com',  'password', 'PROFESSEUR'),
-('Claire', 'Durand',  'prof2@example.com',  'password', 'PROFESSEUR'),
-('Julie',  'Dupont',  'parent1@example.com','password', 'PARENT'),
-('Thomas', 'Bernard', 'parent2@example.com','password', 'PARENT');
+('Admin',  'Root',    'admin@example.com',  '$2b$10$Selk.xWxU6glyRqowRqEmeomk9dV.TuqmU9n2pZ6Euteqlo/9VsZm', 'ADMIN'),
+('Paul',   'Martin',  'prof1@example.com',  '$2b$10$Selk.xWxU6glyRqowRqEmeomk9dV.TuqmU9n2pZ6Euteqlo/9VsZm', 'PROFESSEUR'),
+('Claire', 'Durand',  'prof2@example.com',  '$2b$10$Selk.xWxU6glyRqowRqEmeomk9dV.TuqmU9n2pZ6Euteqlo/9VsZm', 'PROFESSEUR'),
+('Julie',  'Dupont',  'parent1@example.com','$2b$10$Selk.xWxU6glyRqowRqEmeomk9dV.TuqmU9n2pZ6Euteqlo/9VsZm', 'PARENT'),
+('Thomas', 'Bernard', 'parent2@example.com','$2b$10$Selk.xWxU6glyRqowRqEmeomk9dV.TuqmU9n2pZ6Euteqlo/9VsZm', 'PARENT');
 
 -- IDs AUTOMATIQUES :
 -- 1 = Admin
@@ -241,9 +241,8 @@ INSERT INTO user_infos (user_id, city, address, code, tel) VALUES
 (4, 'Paris',     '25 Rue des Parents',  '75000', '0600000003'),
 (5, 'Lille',     '8 Rue des Enfants',   '59000', '0600000004');
 
-
 -- =============================================================================
--- SUBJECTS
+-- SUBJECTS 677777777777777777777777777777777777777777777777777777777
 -- =============================================================================
 INSERT INTO subjects (name) VALUES
 ('Mathématiques'),
@@ -338,30 +337,66 @@ VALUES (2, 4, NOW() - INTERVAL '2 days', NOW() - INTERVAL '1 day');
 INSERT INTO conversations (prof_id, parent_id, created_at, updated_at) 
 VALUES (3, 4, NOW() - INTERVAL '5 days', NOW() - INTERVAL '1 hour');
 
--- 3. Conversation entre Paul (Prof, ID 2) et Thomas (Parent, ID 5)
--- Date : Très vieux
+-- 4. Conversation entre Claire (Prof, ID 3) et Thomas (Parent, ID 5)
+-- Date : Très récent
 INSERT INTO conversations (prof_id, parent_id, created_at, updated_at) 
-VALUES (2, 5, NOW() - INTERVAL '10 days', NOW() - INTERVAL '9 days');
+VALUES (3, 5, NOW() - INTERVAL '3 days', NOW() - INTERVAL '10 minutes');
 
 
 -- =============================================================================
 -- MESSAGES (SEED)
 -- =============================================================================
 
--- MESSAGES DE LA CONVERSATION 1 (Paul & Julie) - Tout est lu
-INSERT INTO messages (conversation_id, sender_id, content, is_read, created_at) VALUES
-(1, 4, 'Bonjour Monsieur Martin, êtes-vous disponible pour Lucas ?', TRUE, NOW() - INTERVAL '2 days'),
-(1, 2, 'Bonjour Madame Dupont. Oui, je peux le prendre mercredi.', TRUE, NOW() - INTERVAL '1 day 23 hours'),
-(1, 4, 'C''est parfait, merci beaucoup.', TRUE, NOW() - INTERVAL '1 day 22 hours'),
-(1, 2, 'À mercredi !', TRUE, NOW() - INTERVAL '1 day'); -- Dernier message
+-- IDs RAPPEL :
+-- 2 = Paul (Prof)
+-- 3 = Claire (Prof)
+-- 4 = Julie (Parent de Lucas/Emma)
+-- 5 = Thomas (Parent de Noah/Léa)
 
--- MESSAGES DE LA CONVERSATION 2 (Claire & Julie) - Dernier message NON LU !
+-- CONVERSATION 1 : Paul (2) & Julie (4)
+-- Sujet : Soutien Maths Lucas
 INSERT INTO messages (conversation_id, sender_id, content, is_read, created_at) VALUES
-(2, 3, 'Bonjour, je voulais vous parler des progrès d''Emma.', TRUE, NOW() - INTERVAL '5 days'),
-(2, 4, 'Ah bon ? Il y a un problème ?', TRUE, NOW() - INTERVAL '2 days'),
-(2, 3, 'Non pas du tout ! Elle a eu 18/20.', FALSE, NOW() - INTERVAL '1 hour'); -- <-- Message non lu par Julie (ID 4)
+(1, 4, 'Bojor ce serait pour kbb soce blosh.', TRUE, NOW() - INTERVAL '5 days 10 hours'),
+(1, 2, 'ya pu soce blosh degage de mon kbb.', TRUE, NOW() - INTERVAL '5 days 9 hours'),
+(1, 2, 'sac a merde.', TRUE, NOW() - INTERVAL '5 days 9 hours'),
+(1, 4, 'mousiou me parle pas comme ca jvais trenvoyer a istanbul.', TRUE, NOW() - INTERVAL '5 days 8 hours'),
+(1, 4, 'je vais prendre panini nutella supplement nutella ', TRUE, NOW() - INTERVAL '5 days 8 hours'),
+(1, 2, 'oui donc ya pa nutella non plus', TRUE, NOW() - INTERVAL '5 days 7 hours'),
+(1, 4, 'wsh ya rien ici ou quoi.', TRUE, NOW() - INTERVAL '2 days'),
+(1, 2, 'prend veggie bourgir comme tout le monde tu casses les couilles pour rien la', TRUE, NOW() - INTERVAL '1 day 18 hours'),
+(1, 4, 'vsy 48 vggi burgir svp .', TRUE, NOW() - INTERVAL '1 day 17 hours'),
+(1, 2, 'tres bien ce sera la commande 30485472415663.', TRUE, NOW() - INTERVAL '1 day 16 hours');
 
--- MESSAGES DE LA CONVERSATION 3 (Paul & Thomas) - Courte
+-- CONVERSATION 2 : Claire (3) & Julie (4)
+-- Sujet : Anglais Emma
 INSERT INTO messages (conversation_id, sender_id, content, is_read, created_at) VALUES
-(3, 5, 'Pouvez-vous m''envoyer la facture ?', TRUE, NOW() - INTERVAL '10 days'),
-(3, 2, 'C''est envoyé par mail.', TRUE, NOW() - INTERVAL '9 days');
+(2, 3, 'Bonjour Madame Dupont. Juste un petit mot pour vous dire qu''Emma participe beaucoup en classe.', TRUE, NOW() - INTERVAL '7 days'),
+(2, 4, 'Bonjour Madame Durand. Elle adore vos cours d''anglais !', TRUE, NOW() - INTERVAL '7 days'),
+(2, 4, 'Elle chante même les chansons à la maison.', TRUE, NOW() - INTERVAL '6 days'),
+(2, 3, 'Ahah c''est génial !', TRUE, NOW() - INTERVAL '6 days'),
+(2, 3, 'Par contre, elle a oublié son cahier la dernière fois.', TRUE, NOW() - INTERVAL '2 days 10 hours'),
+(2, 4, 'Oh mince, je vais vérifier son cartable ce soir.', TRUE, NOW() - INTERVAL '2 days 9 hours'),
+(2, 3, 'Rien de grave.', TRUE, NOW() - INTERVAL '2 days'),
+(2, 3, 'Je voulais aussi vous parler des prochains devoirs.', FALSE, NOW() - INTERVAL '1 hour 30 minutes'),
+(2, 3, 'Il faudrait qu''elle lise le petit livre que je lui ai prêté.', FALSE, NOW() - INTERVAL '1 hour');
+
+-- CONVERSATION 3 : Paul (2) & Thomas (5)
+-- Sujet : Administratif
+INSERT INTO messages (conversation_id, sender_id, content, is_read, created_at) VALUES
+(3, 5, 'Bonjour, avez-vous reçu mon virement pour les cours de Noah ?', TRUE, NOW() - INTERVAL '15 days'),
+(3, 2, 'Bonjour Monsieur Bernard. Laissez-moi vérifier.', TRUE, NOW() - INTERVAL '14 days'),
+(3, 2, 'Oui, tout est bon, merci.', TRUE, NOW() - INTERVAL '14 days'),
+(3, 5, 'Parfait. Noah sera absent la semaine prochaine (voyage scolaire).', TRUE, NOW() - INTERVAL '10 days'),
+(3, 2, 'C''est noté, merci de me prévenir.', TRUE, NOW() - INTERVAL '9 days'),
+(3, 2, 'On rattrapera ça à son retour.', TRUE, NOW() - INTERVAL '9 days');
+
+-- CONVERSATION 4 : Claire (3) & Thomas (5)
+-- Sujet : Histoire 6e (Nouvelle couv)
+INSERT INTO messages (conversation_id, sender_id, content, is_read, created_at) VALUES
+(4, 5, 'Bonjour, je suis le père de Noah (6e).', TRUE, NOW() - INTERVAL '3 days'),
+(4, 3, 'Bonjour Monsieur. Enchantée.', TRUE, NOW() - INTERVAL '3 days'),
+(4, 5, 'Noah a des difficultés à retenir les dates en Histoire.', TRUE, NOW() - INTERVAL '3 days'),
+(4, 3, 'Je peux lui donner des fiches mémo, ça aide beaucoup.', TRUE, NOW() - INTERVAL '2 days'),
+(4, 5, 'Ce serait super, merci.', TRUE, NOW() - INTERVAL '2 days'),
+(4, 3, 'Je lui donnerai demain.', TRUE, NOW() - INTERVAL '1 day'),
+(4, 5, 'Merci !', FALSE, NOW() - INTERVAL '10 minutes');

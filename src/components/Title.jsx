@@ -12,7 +12,7 @@ export default function Title ({ children }) {
             alt="cercles"
         />
       </div>
-      <h2 className="relative z-10 text-2xl font-bold left-3.25 text-neutral">
+      <h2 className="relative z-9 text-2xl font-bold left-3.25 text-neutral">
         {children} 
       </h2>
       

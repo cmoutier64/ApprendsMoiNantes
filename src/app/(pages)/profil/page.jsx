@@ -2,18 +2,47 @@
 
 import InputField from "@/components/InputField";
 import { useAuthUser } from "@/components/providers/userProvider";
+import SelectField from "@/components/SelectField";
+import { subjectService } from "@/services/SubjectService";
 import { userService } from "@/services/UserService";
 import Image from "next/image";
-import { userAgent } from "next/server";
-import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 
 export default function ProfilPage () {
     const authUser = useAuthUser();
-    const [userData, setUserData] = useState({
-        firstname: authUser.firstname,
-        lastname:  authUser.lastname,
-        email: authUser.email,
+    const didFetch = useRef(false);
+    const router = useRouter();
+    
+    // STATES
+    const isTeacher = authUser.role === "PROFESSEUR"
+    const [initialUser, setInitialUser] = useState({
+        firstname: "",
+        lastname: "",
+        email: "",
     });
+    const [userData, setUserData] = useState(initialUser);
+
+    const [initialInfos, setInitialInfos] = useState({
+        tel: "",
+        city: "",
+        address: "",
+        code: "",
+    });
+    const [infos, setInfos] = useState(initialInfos);
+    const [newInfos, setNewInfos] = useState(false);
+    
+    const [editing, setEditing] = useState({
+        profile: false,
+        email: false,
+        password: false,
+        infos: false,
+    });
+
+    const [userSubjects, setUserSubjects] = useState([]);
+    const [subjectOptions, setSubjectOptions] = useState ([])
+    const [currentSubject, setCurrentSubject] = useState ([])
+    const [isEdit, setIsEdit] = useState(false);
 
     const handleChangeUser = (field) => (e) => {
         setUserData((prev) => ({
@@ -22,64 +51,95 @@ export default function ProfilPage () {
         }));
     };
 
-    const [emailModifiable, setEmailModifiable] = useState(false);
-    const [passwordModifiable, setPasswordModifiable] = useState(false);
-    const [profileModifiable, setProfileModifiable] = useState(false);
-    const [infosModifiable, setInfosModifiable] = useState(false);
-    const [infos, setInfos] = useState({
-        tel: "",
-        city: "",
-        address: "",
-        code: "",
-    });
-    const [newInfos, setNewInfos] = useState(false)
-
     const handleChangeInfos = (field) => (e) => {
         setInfos((prev) => ({
             ...prev,
             [field]: e.target.value,
         }));
     };
+    
+
+    // LOADERS
 
     const loadInfos = async () => {
         const data = await userService.fetchUserInfosById(authUser.id);
-        if (data) setInfos(data);
+        if (data) {
+            setInfos(data);
+            setInitialInfos(data);
+        }
+            
         else setNewInfos(true)
     };
 
-    useEffect(() => {
-        loadInfos();
-    }, []);
+    const loadSubjectOptions = async () => {
+        const data = await subjectService.fetchAllSubjects();
+        if (data) setSubjectOptions(data)
+        console.log(data)
+    };
+
+    const loadUserSubjects = async () => {
+        const data = await userService.fetchProfessorSubjectsById(authUser.id);
+        if (data) setUserSubjects(data);
+        console.log(data)
+    };
     
+    useEffect(() => {
+        if (didFetch.current) return
+        if (isTeacher) loadUserSubjects();
+        loadInfos();
+        loadSubjectOptions();
+        didFetch.current = true;
+    }, [])
 
-    const [editing, setEditing] = useState({
-        profile: false,
-        email: false,
-        password: false,
-        infos: false,
-    });
+    useEffect(() => {
+        const refreshedUser = {
+            firstname: authUser.firstname,
+            lastname:  authUser.lastname,
+            email: authUser.email,
+        }
+        setInitialUser(refreshedUser);
+        setUserData(refreshedUser);
+    }, [authUser]);
 
+    
+    // ACTIONS BOUTONS
 
-    const enableEditing = (key) => {
-        setEditing((prev) => ({
-            ...prev,
-            [key]: true,
-        }));
+    const toggleEditing = (field) => setEditing((prev) => ({ ...prev, [field]: !editing[field] }));
+
+    const cancelEditing = (key) => {
+        if (key === "infos")
+            setInfos(initialInfos);
+        else
+            setUserData(initialUser);
+        toggleEditing(key);
     };
 
-    const disableEditing = (key) => {
-        setEditing((prev) => ({
-            ...prev,
-            [key]: false,
-        }));
-    };
 
-    const handleSaveInfos = async () => {
-        console.log(infos, newInfos)
+    const registerInfos = async () => {
         if (newInfos) 
             await userService.addUserInfosById(authUser.id, infos);
         else
             await userService.updateUserInfosById(authUser.id, infos)
+
+        setInitialInfos(infos);
+        toggleEditing("infos")
+    };
+
+    const registerUser = async (key) => {
+        await userService.updateUserById(authUser.id, userData);
+
+        toggleEditing(key)
+        router.refresh();
+    };
+
+    const openAddModal = () => {
+        setIsEdit(false);
+        document.getElementById("subject_modal").showModal();
+    };
+
+    const openEditModal = () => {
+        setIsEdit(true);
+        document.getElementById("subject_modal").showModal();
     };
 
     return (
@@ -98,7 +158,7 @@ export default function ProfilPage () {
                         type="text"
                         label="Prénom"
                         readOnly={!editing.profile}
-                        defaultValue={userData.firstname}
+                        value={userData.firstname}
                         onChange={handleChangeUser("firstname")}
                     />
 
@@ -106,21 +166,24 @@ export default function ProfilPage () {
                         type="text"
                         label="Nom"
                         readOnly={!editing.profile}
-                        defaultValue={userData.lastname}
+                        value={userData.lastname}
                         onChange={handleChangeUser("lastname")}
                     />
                     {editing.profile ? (
                         <div className="flex justify-end gap-4">
                             <button 
-                                onClick={() => disableEditing("profile")}
+                                onClick={() => cancelEditing("profile")}
                                 className="px-6 py-2 text-neutral hover:text-black cursor-pointer"
                             >
                                 Annuler
                             </button>
-                            <button className="btn btn-primary flex grow-0 text-white">
-                                Enregistrer les modifications
+                            <button 
+                                onClick={() => registerUser("profile")}
+                                className="btn btn-primary flex grow-0 text-white">
+                                Enregistrer
                             </button>
                         </div>
+                        
                         )
                     : (
                         <Image
@@ -128,11 +191,24 @@ export default function ProfilPage () {
                             className="cursor-pointer"
                             width={40}
                             height={40}
-                            onClick={() => enableEditing("profile")}
+                            onClick={() => toggleEditing("profile")}
                             alt="modify"
                         /> 
                     )}
                 </div>
+                {isTeacher && (<div className="flex items-center gap-15">
+                    <button onClick={() => openAddModal()}>
+                        +
+                    </button>
+                    {userSubjects.map((s) => (
+                        <div key={s.id} className="card card-xs bg-base-100 shadow-sm">
+                            <div className="card-body">
+                                <h2 className="card-title">{s.name}</h2>
+                                <div className="badge badge-soft badge-primary">{s.level}</div>
+                            </div>
+                        </div>
+                    ))}
+                </div>)}
             </div>
             <div>
                 <h3 className="text-xl font-bold text-neutral">Informations de compte</h3>
@@ -142,21 +218,21 @@ export default function ProfilPage () {
                         type="email"
                         label="Adresse mail"
                         modifiable
-                        defaultValue={userData.email}
+                        value={userData.email}
                         readOnly={!editing.email}
                         onChange={handleChangeUser("email")}
-                        handleClick={() => enableEditing("email")}
+                        handleClick={() => toggleEditing("email")}
                     />
                     {editing.email && (
                         <div className="flex justify-end gap-4">
                             <button 
-                                onClick={() => disableEditing("email")}
+                                onClick={() => cancelEditing("email")}
                                 className="px-6 py-2 text-neutral hover:text-black cursor-pointer"
                             >
                                 Annuler
                             </button>
                             <button 
-                                onClick={() => registerEmail()}
+                                onClick={() => registerUser("email")}
                                 className="btn btn-primary flex grow-0 text-white"
                             >
                                 Enregistrer l'adresse mail
@@ -168,13 +244,13 @@ export default function ProfilPage () {
                         label="Mot de passe"
                         modifiable
                         readOnly
-                        defaultValue='***********'
-                        handleClick={() => enableEditing("password")}
+                        value='***********'
+                        handleClick={() => toggleEditing("password")}
                     />
                     {editing.password && (
                         <div className="flex justify-end gap-4">
                             <button 
-                                onClick={() => disableEditing("password")}
+                                onClick={() => toggleEditing("password")}
                                 className="px-6 py-2 text-neutral hover:text-black cursor-pointer"
                             >
                                 Annuler
@@ -190,7 +266,7 @@ export default function ProfilPage () {
                 <h3 className="text-xl font-bold text-neutral">Informations personnelles</h3>
                 <div className="grow h-[3px]  bg-[#F6F6F6] my-5"></div>
 
-                <form className="flex flex-col gap-5">
+                <div className="flex flex-col gap-5">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-5">
 
                         <InputField
@@ -235,14 +311,14 @@ export default function ProfilPage () {
                     
                         {editing.infos ? (
                             <><button
-                                onClick={() => disableEditing("infos")}
+                                onClick={() => cancelEditing("infos")}
                                 type="button"
                                 className="px-6 py-2 text-neutral hover:text-black cursor-pointer"
                             >
                                 Annuler
                             </button>
                             <button 
-                                onClick={() => handleSaveInfos()}
+                                onClick={() => registerInfos()}
                                 className="btn btn-primary flex grow-0 text-white"
                             >
                                 Enregistrer les modifications
@@ -250,15 +326,55 @@ export default function ProfilPage () {
                         ) : (
                             <button 
                                 type="button"
-                                onClick={() => enableEditing("infos")}
+                                onClick={() => toggleEditing("infos")}
                                 className="btn btn-primary flex grow-0 text-white"
                             >
                                Modifier
                             </button>
                         )}
                     </div>
-                </form>
+                </div>
             </div>
+            <dialog id="subject_modal" className="modal">
+                <div className="modal-box">
+                    <h3 className="font-bold text-lg mb-4">
+                        {isEdit ? "Modifier la matière" : "Ajouter une matière"}
+                    </h3>
+
+                    <div className="flex flex-col gap-4">
+                        <SelectField
+                            value={currentSubject.name}
+                            options={subjectOptions}
+                            onChange={(e) =>
+                                setCurrentSubject({
+                                ...currentSubject,
+                                name: e.target.value
+                                })
+                            }
+                        />
+                    </div>
+
+                    <div className="modal-action">
+                        <button
+                            className="btn btn-ghost"
+                            onClick={() =>
+                                document.getElementById("subject_modal").close()
+                            }
+                        >
+                            Annuler
+                        </button>
+                        <button
+                            className="btn btn-primary text-white"
+                        >
+                            Valider
+                        </button>
+                    </div>
+                </div>
+
+                <form method="dialog" className="modal-backdrop">
+                    <button></button>
+                </form>
+            </dialog>
         </div>
     )
 }

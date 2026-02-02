@@ -207,4 +207,17 @@ export const userService = {
       return null;
     }
   },
+
+    // Récupérer tous les professeurs
+  fetchAllProfessors: async () => {
+    try {
+      const { data } = await api.get("/users/professors");
+      toast.success("Professeurs chargés !");
+      return data;
+    } catch (err) {
+      console.error(err);
+      toast.error("Erreur lors du chargement des professeurs");
+      return null;
+    }
+  },
 };

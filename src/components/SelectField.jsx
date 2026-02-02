@@ -2,7 +2,7 @@
 
 export default function SelectField({
   label,
-  placeholder,
+  placeholder = "un élément",
   containerClassName = "",
   className = "",
   value,
@@ -10,7 +10,7 @@ export default function SelectField({
   options = [],
   ...props
 }) {
-  const defaultText = placeholder || label || "Sélectionner";
+
   return (
     <div className="select select-lg w-full focus-within:outline-primary rounded-lg">
       <select
@@ -22,7 +22,7 @@ export default function SelectField({
           ${className}
         `}
       > 
-        <option value="" disabled hidden>Sélectionner un élément</option>
+        <option value="" disabled hidden>Sélectionner {placeholder}</option>
         {options.map((opt) => (
           <option key={opt.id || opt} value={opt.id || opt}>
             {opt.name || opt}

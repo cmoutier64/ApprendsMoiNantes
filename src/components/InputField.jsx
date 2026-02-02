@@ -9,7 +9,7 @@ export default function InputField({
   ...props
 }) {
   return (
-    <div>
+    <div className="w-full">
       {label && (
         <label className="block text-sm font-medium text-neutral mb-2">
           {label}

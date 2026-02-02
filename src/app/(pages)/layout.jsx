@@ -11,7 +11,7 @@ export default async function PageLayout({ children }) {
   return (
     <>
       <Header isConnect={user} />
-      <div className="flex justify-center min-h-screen mt-16 bg-base-200">
+      <div className="flex justify-center mt-16 min-h-[calc(100vh-4rem)] bg-base-200">
         <UserProvider initialUser={user}>
           <AOSProvider>
             {children}

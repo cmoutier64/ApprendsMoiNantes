@@ -2,8 +2,27 @@
 import Image from "next/image";
 import SearchBar from "./SearchBar";
 import Title from "../Title";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 export default function Hero() {
+    const [filters, setFilters] = useState({
+        level: "",
+        subject: "",
+        city: ""
+    });
+
+    const router = useRouter();
+
+    const handleSearch = () => {
+        const params = new URLSearchParams();
+
+        if (filters.level) params.set("level", filters.level);
+        if (filters.subject) params.set("subject", filters.subject);
+        if (filters.city) params.set("city", filters.city);
+
+        router.push(`/search?${params.toString()}`);
+    };
     return (
         <section className="w-full min-h-[350px] md:min-h-[400px] rounded-4xl p-6
             bg-[#FFE2C6] flex justify-center items-center flex-col ">
@@ -14,7 +33,7 @@ export default function Hero() {
                 </Title>
             </div>
             <div className="text-center font-light justify-center text-slate-800 text-2xl italic mb-8">Des cours particuliers personnalisés, 100% sécurisés et éligibles à la réduction d’impôts</div>
-            <SearchBar />
+            <SearchBar filters={filters} onFiltersChange={setFilters} onValidate={handleSearch}/>
 
         </section>
     );

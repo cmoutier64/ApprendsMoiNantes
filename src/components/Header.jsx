@@ -7,11 +7,11 @@ import { usePathname } from "next/navigation";
 export default function Header({ isConnect }) {
 
 
-    const path = usePathname(); 
+    const path = usePathname();
     const pageName = path.split('/')[1];
 
     return (
-        <header className="w-full bg-base-200 shadow-lg fixed top-0 left-0 z-10">
+        <header className="w-full bg-base-200 shadow-lg fixed top-0 left-0 z-1000">
             <div className="navbar justify-between px-20">
                 <div className="flex items-center">
                     <Image

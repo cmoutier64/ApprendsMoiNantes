@@ -1,6 +1,7 @@
 import Header from "@/components/Header";
 import { cookies } from "next/headers";
-import UserProvider from "../../components/providers/userProvider";
+import UserProvider from "@/components/providers/userProvider";
+import AOSProvider from "@/components/providers/AOSProvider";
 
 export default async function PageLayout({ children }) {
   const token = (await cookies()).get("authToken")?.value;
@@ -10,9 +11,11 @@ export default async function PageLayout({ children }) {
   return (
     <>
       <Header isConnect={user} />
-      <div className="flex justify-center min-h-screen mt-16 bg-base-200">
+      <div className="flex justify-center mt-16 min-h-[calc(100vh-4rem)] bg-base-200">
         <UserProvider initialUser={user}>
-          {children}
+          <AOSProvider>
+            {children}
+          </AOSProvider>
         </UserProvider>
       </div>
     </>

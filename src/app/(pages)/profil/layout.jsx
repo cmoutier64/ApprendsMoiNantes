@@ -15,8 +15,8 @@ export default async function Profil({children}) {
     }
 
     return (
-        <div className="flex min-h-screen w-full flex-row p-5 gap-5">
-            <div className="w-[30%] min-h-screen px-6 py-8 flex flex-col gap-8 fixed">
+        <div className="flex w-full flex-row p-5 gap-5">
+            <div className="w-[30%] px-6 py-8 flex flex-col gap-8 fixed">
                 <div className="flex flex-col ">
                     <Title>
                         Bonjour {user.firstname}

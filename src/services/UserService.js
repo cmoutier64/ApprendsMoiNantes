@@ -129,14 +129,14 @@ export const userService = {
     try {
       const { data, status } = await api.get(`/users/${id}/infos`);
       if (status === 200) {
-        toast.success("Infos récupérées !");
+        // toast.success("Infos récupérées !");
         return data;
       } else {
-        toast.error(data.error || "Erreur lors de la récupération des infos");
+        // toast.error(data.error || "Erreur lors de la récupération des infos");
         return null;
       }
     } catch (err) {
-      toast.error("Erreur serveur lors de la récupération des infos");
+      // toast.error("Erreur serveur lors de la récupération des infos");
       return null;
     }
   },
@@ -179,14 +179,14 @@ export const userService = {
     try {
       const { data, status } = await api.get(`/users/${id}/subjects`);
       if (status === 200) {
-        toast.success("Matières enseignées récupérées !");
+        // toast.success("Matières enseignées récupérées !");
         return data;
       } else {
-        toast.error(data.error || "Erreur lors de la récupération des matières enseignées");
+        // toast.error(data.error || "Erreur lors de la récupération des matières enseignées");
         return null;
       }
     } catch (err) {
-      toast.error("Erreur serveur lors de la récupération des matières enseignées");
+      // toast.error("Erreur serveur lors de la récupération des matières enseignées");
       return null;
     }
   },
@@ -204,6 +204,19 @@ export const userService = {
       }
     } catch (err) {
       toast.error("Erreur serveur lors de l'ajout");
+      return null;
+    }
+  },
+
+    // Récupérer tous les professeurs
+  fetchAllProfessors: async () => {
+    try {
+      const { data } = await api.get("/users/professors");
+      toast.success("Professeurs chargés !");
+      return data;
+    } catch (err) {
+      console.error(err);
+      toast.error("Erreur lors du chargement des professeurs");
       return null;
     }
   },

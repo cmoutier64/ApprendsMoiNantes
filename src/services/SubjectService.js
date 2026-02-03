@@ -6,11 +6,11 @@ export const subjectService = {
   fetchAllSubjects: async () => {
     try {
       const { data } = await api.get("/subjects");
-      toast.success("Matières chargés !");
+      // toast.success("Matières chargés !");
       return data;
     } catch (err) {
       console.error(err);
-      toast.error("Erreur lors du chargement des matières");
+      // toast.error("Erreur lors du chargement des matières");
       return null;
     }
   },

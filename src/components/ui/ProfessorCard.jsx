@@ -1,7 +1,13 @@
-import { useEffect, useState } from "react";
+import { userService } from "@/services/UserService";
+import { useEffect, useState } from "react"; 
+import { SkeletonProfessorCard } from "./SkeletonProfessorCard";
 
-export default function ProfessorCard() {
+export default function ProfessorCard({expand = false, skeleton = false, professor={firstname: 'Prenom', lastname: 'Nom', city: 'Ville'}}) {
+
+    if (skeleton) return (<SkeletonProfessorCard/>);
+
     return (
+        
         <div className="flex-col align-center justify-center items-center card h-auto w-[508px] shrink-0">
 
             <div className="w-full relative rounded-[2rem] overflow-hidden cursor-pointer group h-auto mb-4">
@@ -10,7 +16,7 @@ export default function ProfessorCard() {
                     alt="Diego Profile"
                     className="w-full h-80 object-cover rounded-3xl group-hover:scale-105 transition-all duration-300" />
 
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
+                <div className="absolute inset-0 bg-linear-to-t from-black/70 via-black/20 to-transparent"></div>
 
                 <div className="absolute h-70 bottom-5 left-6 text-white flex flex-col justify-between">
                     <div className="badge badge-ghost">Premium</div>
@@ -18,7 +24,7 @@ export default function ProfessorCard() {
 
 
                         <div className="flex items-center gap-1.5">
-                            <h2 className="text-3xl font-bold tracking-tight">Diego</h2>
+                            <h2 className="text-3xl font-bold tracking-tight">{professor.firstname} {professor.lastname}</h2>
                             {/* Badge Vérifié (Badge Bleu) */}
                             <div className="tooltip tooltip-right" data-tip="Profil vérifié">
                                 <svg className="w-6 h-6 text-blue-400 fill-current" viewBox="0 0 24 24">
@@ -31,7 +37,7 @@ export default function ProfessorCard() {
                                 </svg>
                             </div>
                         </div>
-                        <p className="text-xl font-light opacity-95">&nbsp;Mathématique</p>
+                        <p className="text-xl font-light opacity-95">&nbsp;matière</p>
                     </div>
                 </div>
 
@@ -39,27 +45,31 @@ export default function ProfessorCard() {
             </div>
 
             <div className="w-full flex justify-between items-center px-2">
+                {/* Ville (Gauche) */}
+                <div className="flex items-center gap-1.5">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5 text-blue-500">
+                        <path fillRule="evenodd" d="M11.54 22.351l.07.04.028.016a.76.76 0 00.723 0l.028-.015.071-.041a16.975 16.975 0 001.144-.742 19.58 19.58 0 002.683-2.282c1.944-1.99 3.963-4.98 3.963-8.827a8.25 8.25 0 00-16.5 0c0 3.846 2.02 6.837 3.963 8.827a19.58 19.58 0 002.682 2.282 16.975 16.975 0 001.145.742zM12 13.5a3 3 0 100-6 3 3 0 000 6z" clipRule="evenodd" />
+                    </svg>
+                    <span className="font-bold text-xl">{professor.city}</span>
+                </div>
 
-                {/* Note (Gauche) */}
+                {/* Note (Droite) */}
                 <div className="flex items-center gap-2">
                     {/* Étoile */}
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-6 h-6 text-amber-400">
                         <path fillRule="evenodd" d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006z" clipRule="evenodd" />
                     </svg>
-                    <div className="flex items-baseline gap-1.5 text-slate-800">
+                    <div className="flex items-center gap-1.5 text-neutrals">
                         <span className="font-bold text-xl">4.5</span>
-                        <span className="text-base text-gray-500 font-normal">(18 avis - 30h données)</span>
+                        <span className="text-base text-accent font-normal">(18 avis - 30h données)</span>
                     </div>
                 </div>
 
-                {/* Ville (Droite) */}
-                <div className="flex items-center gap-1.5">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5 text-blue-500">
-                        <path fillRule="evenodd" d="M11.54 22.351l.07.04.028.016a.76.76 0 00.723 0l.028-.015.071-.041a16.975 16.975 0 001.144-.742 19.58 19.58 0 002.683-2.282c1.944-1.99 3.963-4.98 3.963-8.827a8.25 8.25 0 00-16.5 0c0 3.846 2.02 6.837 3.963 8.827a19.58 19.58 0 002.682 2.282 16.975 16.975 0 001.145.742zM12 13.5a3 3 0 100-6 3 3 0 000 6z" clipRule="evenodd" />
-                    </svg>
-                    <span className="text-slate-600 font-medium text-lg italic">Nantes</span>
-                </div>
+                {(expand) && (
+                    <span>Je suis expand</span>
+                )}
 
+        
             </div>
 
         </div>

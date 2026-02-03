@@ -104,16 +104,16 @@ export default function MessagesPage() {
     }
 
     return (
-        <div className="fixed inset-0 top-[64px] bg-white overflow-hidden flex font-sans">
+        <div className="fixed inset-0 top-16 bg-white overflow-hidden flex font-sans">
             
             {/* SIDEBAR */}
             <div className={`w-full md:w-[30%] flex-col border-r border-gray-200 bg-white h-full ${selectedConvId ? 'hidden md:flex' : 'flex'}`}>
-                <div className="p-10 pb-4 flex-shrink-0">
+                <div className="p-10 pb-4 shrink-0">
                     <Title>Conversations</Title>
                 </div>
                 <div className="flex-1 overflow-y-auto px-10 pb-4 space-y-2">
                     {conversations.length === 0 ? (
-                        <div className="p-4 text-center text-gray-400">Aucune conversation</div>
+                        <div className="p-4 text-center text-accent">Aucune conversation</div>
                     ) : (
                         conversations.map((conv) => {
                             const isSelected = conv.id === selectedConvId;
@@ -123,12 +123,12 @@ export default function MessagesPage() {
                                     onClick={() => setSelectedConvId(conv.id)}
                                     className={`flex items-center gap-3 p-3 cursor-pointer transition-all rounded-xl shadow-sm border
                                         ${isSelected
-                                            ? 'bg-orange-400 border-orange-400 text-white'
-                                            : 'bg-orange-50/50 border-transparent hover:bg-orange-100 text-gray-700'}
+                                            ? 'bg-primary/70 border-primary text-white'
+                                            : 'bg-primary/5 border-transparent hover:bg-primary/30 text-neutral'}
                                     `}
                                 >
-                                    <div className={`w-12 h-12 rounded-full flex items-center justify-center font-bold text-lg flex-shrink-0 border-2 overflow-hidden
-                                        ${isSelected ? 'bg-white text-orange-500 border-white' : 'bg-white text-gray-600 border-gray-200'}
+                                    <div className={`w-12 h-12 rounded-full flex items-center justify-center font-bold text-lg shrink-0 border-2 overflow-hidden
+                                        ${isSelected ? 'bg-white text-primary border-white' : 'bg-white text-neutral border-gray-200'}
                                     `}>
                                         <img src="/profil_icon.svg" alt="photo de profil" className="w-full h-full object-cover" />
                                     </div>
@@ -136,12 +136,12 @@ export default function MessagesPage() {
                                         <div className="flex justify-between items-baseline">
                                             <h3 className="text-sm truncate font-bold">{conv.other_user_name}</h3>
                                             {conv.last_message_date && (
-                                                <span className={`text-[10px] whitespace-nowrap ml-2 ${isSelected ? 'text-white/80' : 'text-gray-400'}`}>
+                                                <span className={`text-[10px] whitespace-nowrap ml-2 ${isSelected ? 'text-white/80' : 'text-accent'}`}>
                                                     {formatRelativeDate(conv.last_message_date)}
                                                 </span>
                                             )}
                                         </div>
-                                        <p className={`text-xs truncate ${isSelected ? 'text-white/90' : 'text-gray-500'}`}>
+                                        <p className={`text-xs truncate ${isSelected ? 'text-white/90' : 'text-neutral'}`}>
                                             {conv.last_message_content || "Aucun message"}
                                         </p>
                                     </div>
@@ -157,31 +157,31 @@ export default function MessagesPage() {
                 {selectedConvId ? (
                     <>
                         {/* Header Mobile */}
-                        <div className="md:hidden p-4 bg-white border-b flex items-center gap-2 flex-shrink-0">
-                             <button onClick={() => setSelectedConvId(null)} className="text-gray-600 font-medium">← Retour</button>
+                        <div className="md:hidden p-4 bg-white border-b flex items-center gap-2 shrink-0">
+                             <button onClick={() => setSelectedConvId(null)} className="text-neutral font-medium">← Retour</button>
                             <span className="font-bold ml-2 truncate">{selectedConversation?.other_user_name}</span>
                         </div>
 
                         {/* MESSAGES (SCROLL) */}
                         <div className="flex-1 overflow-y-auto p-6 space-y-3">
                             {loadingMessages ? (
-                                <div className="text-center py-10 text-gray-400">Chargement...</div>
+                                <div className="text-center py-10 text-accent">Chargement...</div>
                             ) : messages.length === 0 ? (
-                                <div className="text-center py-10 text-gray-400">Début de la conversation</div>
+                                <div className="text-center py-10 text-accent">Début de la conversation</div>
                             ) : (
                                 <>
                                     <div className="text-center mb-4">
-                                        <span className="text-xs font-bold text-gray-400 uppercase tracking-wider px-4">Aujourd'hui</span>
+                                        <span className="text-xs font-bold text-accent uppercase tracking-wider px-4">Aujourd'hui</span>
                                     </div>
                                     {messages.map((msg, idx) => {
                                         const isMe = Number(msg.sender_id) === Number(authUser.id);
                                         return (
                                             <div key={idx} className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}>
                                                 <div className={`max-w-[75%] px-6 pt-4 pb-2 rounded-[2rem] text-sm shadow-sm
-                                                    ${isMe ? 'bg-orange-400 text-white rounded-br-sm' : 'bg-white text-gray-800 rounded-bl-sm'}`}
+                                                    ${isMe ? 'bg-primary text-white rounded-br-sm' : 'bg-white text-neutral rounded-bl-sm'}`}
                                                 >
                                                     <p className="leading-relaxed whitespace-pre-wrap">{msg.content}</p>
-                                                    <div className={`text-[10px] text-right mt-1 ${isMe ? 'text-white/80' : 'text-gray-400'}`}>
+                                                    <div className={`text-[10px] text-right mt-1 ${isMe ? 'text-white/80' : 'text-accent'}`}>
                                                         {new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                                                     </div>
                                                 </div>
@@ -194,19 +194,19 @@ export default function MessagesPage() {
                         </div>
 
                         {/* INPUT (FIXE) */}
-                        <div className="p-6 bg-gray-50 flex-shrink-0 pb-8 md:pb-6">
+                        <div className="p-6 bg-gray-50 shrink-0 pb-8 md:pb-6">
                             <div className="bg-white rounded-[2rem] shadow-sm p-2 flex items-center gap-2">
                                 <input
                                     type="text"
                                     placeholder="Écrivez votre message..."
-                                    className="flex-1 bg-transparent border-none px-6 py-3 focus:outline-none text-gray-700 placeholder-gray-400"
+                                    className="flex-1 bg-transparent border-none px-6 py-3 focus:outline-none text-neutral placeholder-accent"
                                     value={newMessage}
                                     onChange={(e) => setNewMessage(e.target.value)}
                                     onKeyDown={(e) => e.key === "Enter" && handleSendMessage()}
                                 />
                                 <button
                                     onClick={handleSendMessage}
-                                    className="bg-orange-400 text-white rounded-full p-3 w-12 h-12 flex items-center justify-center hover:bg-orange-500 transition-colors shadow-md flex-shrink-0"
+                                    className="bg-primary/50 text-white rounded-full p-3 w-12 h-12 flex items-center justify-center hover:bg-primary transition-colors shadow-md shrink-0"
                                 >
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5 ml-0.5">
                                         <path strokeLinecap="round" strokeLinejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
@@ -218,17 +218,17 @@ export default function MessagesPage() {
                 ) : (
                     <div className="flex-1 flex items-center justify-center p-6 h-full">
                         <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-12 max-w-md text-center">
-                            <div className="w-24 h-24 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-6 text-orange-500">
+                            <div className="w-24 h-24 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-6 text-primary">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-12 h-12">
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 01.865-.501 48.172 48.172 0 003.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z" />
                                 </svg>
                             </div>
-                            <h2 className="text-2xl font-bold text-gray-800 mb-3">Messagerie vide.</h2>
-                            <p className="text-gray-500 mb-8 leading-relaxed">
+                            <h2 className="text-2xl font-bold text-neutral mb-3">Messagerie vide.</h2>
+                            <p className="text-accent mb-8 leading-relaxed">
                                 Sélectionnez une conversation ou commencez en une avec un professeur.
                             </p>
                             <button
-                                className="px-6 py-3 bg-orange-400 hover:bg-orange-500 text-white font-medium rounded-lg transition-colors shadow-sm cursor-pointer"
+                                className="px-6 py-3 btn btn-primary text-white font-medium rounded-lg transition-colors shadow-sm cursor-pointer"
                                 onClick={() => router.push('/search')} 
                             >
                                 Rechercher un professeur

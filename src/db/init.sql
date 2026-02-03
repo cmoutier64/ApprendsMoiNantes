@@ -356,15 +356,15 @@ VALUES (3, 5, NOW() - INTERVAL '3 days', NOW() - INTERVAL '10 minutes');
 -- CONVERSATION 1 : Paul (2) & Julie (4)
 -- Sujet : Soutien Maths Lucas
 INSERT INTO messages (conversation_id, sender_id, content, is_read, created_at) VALUES
-(1, 4, 'Bojor ce serait pour kbb soce blosh.', TRUE, NOW() - INTERVAL '5 days 10 hours'),
-(1, 2, 'ya pu soce blosh degage de mon kbb.', TRUE, NOW() - INTERVAL '5 days 9 hours'),
-(1, 2, 'sac a merde.', TRUE, NOW() - INTERVAL '5 days 9 hours'),
-(1, 4, 'mousiou me parle pas comme ca jvais trenvoyer a istanbul.', TRUE, NOW() - INTERVAL '5 days 8 hours'),
-(1, 4, 'je vais prendre panini nutella supplement nutella ', TRUE, NOW() - INTERVAL '5 days 8 hours'),
-(1, 2, 'oui donc ya pa nutella non plus', TRUE, NOW() - INTERVAL '5 days 7 hours'),
-(1, 4, 'wsh ya rien ici ou quoi.', TRUE, NOW() - INTERVAL '2 days'),
-(1, 2, 'prend veggie bourgir comme tout le monde tu casses les couilles pour rien la', TRUE, NOW() - INTERVAL '1 day 18 hours'),
-(1, 4, 'vsy 48 vggi burgir svp .', TRUE, NOW() - INTERVAL '1 day 17 hours'),
+(1, 4, 'Bonjour.', TRUE, NOW() - INTERVAL '5 days 10 hours'),
+(1, 2, 'oui.', TRUE, NOW() - INTERVAL '5 days 9 hours'),
+(1, 2, 'quoi.', TRUE, NOW() - INTERVAL '5 days 9 hours'),
+(1, 4, 'super.', TRUE, NOW() - INTERVAL '5 days 8 hours'),
+(1, 4, 'à plus tard la team', TRUE, NOW() - INTERVAL '5 days 8 hours'),
+(1, 2, 'oui y''a pas cours', TRUE, NOW() - INTERVAL '5 days 7 hours'),
+(1, 4, 'okk.', TRUE, NOW() - INTERVAL '2 days'),
+(1, 2, 'vous prendez combien de cours de patron de conceptions, cest 3 achetés un offert ', TRUE, NOW() - INTERVAL '1 day 18 hours'),
+(1, 4, 'yep 50 svp.', TRUE, NOW() - INTERVAL '1 day 17 hours'),
 (1, 2, 'tres bien ce sera la commande 30485472415663.', TRUE, NOW() - INTERVAL '1 day 16 hours');
 
 -- CONVERSATION 2 : Claire (3) & Julie (4)

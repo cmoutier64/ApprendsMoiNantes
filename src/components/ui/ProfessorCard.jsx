@@ -37,7 +37,7 @@ export default function ProfessorCard({expand = false, skeleton = false, profess
                                 </svg>
                             </div>
                         </div>
-                        <p className="text-xl font-light opacity-95">&nbsp;Mathématique</p>
+                        <p className="text-xl font-light opacity-95">&nbsp;matière</p>
                     </div>
                 </div>
 

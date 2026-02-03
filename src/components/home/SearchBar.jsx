@@ -35,7 +35,7 @@ export default function SearchBar({filters, onFiltersChange, onValidate}) {
                 onChange={(e) =>
                     onFiltersChange({
                         ...filters,
-                        level: e.target.value
+                        level: e.target.vaxlue
                     })
                 }
             />

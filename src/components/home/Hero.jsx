@@ -24,16 +24,16 @@ export default function Hero() {
         router.push(`/search?${params.toString()}`);
     };
     return (
-        <section className="w-full min-h-[350px] md:min-h-[400px] rounded-4xl p-6
-            bg-[#FFE2C6] flex justify-center items-center flex-col ">
+        <section className="w-full min-h-[500px] md:min-h-[500px] rounded-4xl p-6
+            bg-[#FFE2C6] flex justify-center items-center flex-col mb-16">
 
             <div className="relative inline-flex items-center mb-4">
                 <Title >
-                    <span className="text-4xl font-bold tracking-tighter">Trouvez le professeur idéal pour vos enfants, à domicile ou en visio </span>
+                    <span className="text-5xl font-bold tracking-tighter">Trouvez le professeur idéal pour vos enfants, à domicile ou en visio </span>
                 </Title>
             </div>
-            <div className="text-center font-light justify-center text-slate-800 text-2xl italic mb-8">Des cours particuliers personnalisés, 100% sécurisés et éligibles à la réduction d’impôts</div>
-            <SearchBar filters={filters} onFiltersChange={setFilters} onValidate={handleSearch}/>
+            <div className="text-center font-light justify-center text-slate-800 text-3xl italic mb-8">Des cours particuliers personnalisés, 100% sécurisés et éligibles à la réduction d’impôts</div>
+            <SearchBar filters={filters} onFiltersChange={setFilters} onValidate={handleSearch} />
 
         </section>
     );

@@ -162,7 +162,7 @@ export async function POST(req, res) {
     const body = await req.json();
     const id = (await res.params).id;
     const newUserInfos = await UserDAO.createUserInfos(body, id);
-    return new Response(JSON.stringify(newUserInfos), { status: 201 });
+    return new Response(JSON.stringify(newUserInfos), { status: 200 });
   } catch (err) {
     console.error("POST /users/[id]/infos error:", err.message);
     return new Response(JSON.stringify({ error: "Server Error" }), { status: 500 });

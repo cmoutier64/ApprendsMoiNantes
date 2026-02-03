@@ -29,7 +29,7 @@ export default function Hero() {
 
             <div className="relative inline-flex items-center mb-4">
                 <Title >
-                    <span className="text-5xl font-bold tracking-tighter">Trouvez le professeur idéal pour vos enfants, à domicile ou en visio </span>
+                    <span className="text-4xl font-bold tracking-tighter">Trouvez le professeur idéal pour vos enfants, à domicile ou en visio </span>
                 </Title>
             </div>
             <div className="text-center font-light justify-center text-slate-800 text-3xl italic mb-8">Des cours particuliers personnalisés, 100% sécurisés et éligibles à la réduction d’impôts</div>

@@ -16,15 +16,26 @@ export default function Accueil() {
             <Hero />
 
             <h2 className="justify-center section-title animate-fade-in-up">{SECTION_PROF_TITLE}</h2>
-            <div className="flex gap-8 mb-16 scroll-smooth overflow-x-scroll no-scrollbar animate-fade-in-up delay-200">
-                <ProfessorCard expand={false} />
-                <ProfessorCard />
-                <ProfessorCard />
-                <ProfessorCard />
+            <div className="w-full overflow-hidden mb-16 animate-fade-in-up delay-200">
+                <div className="flex gap-8 animate-scroll">
+                    {/* First set of cards */}
+                    <ProfessorCard expand={false} />
+                    <ProfessorCard />
+                    <ProfessorCard />
+                    <ProfessorCard />
+                    <ProfessorCard />
+
+                    {/* Duplicate set for seamless scrolling */}
+                    <ProfessorCard expand={false} />
+                    <ProfessorCard />
+                    <ProfessorCard />
+                    <ProfessorCard />
+                    <ProfessorCard />
+                </div>
             </div>
 
             <HowItWorks />
-            <ParentReviews /> 
+            <ParentReviews />
             <WhyUs />
 
 

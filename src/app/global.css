@@ -67,6 +67,8 @@ body {
     color: var(--color-base-content);
     font-family: var(--font-sans);
     letter-spacing: -1px !important;
+    overflow-x: hidden;
+
 }
 
 * {
@@ -88,8 +90,27 @@ body {
     }
 }
 
+@keyframes scroll {
+    0% {
+        transform: translateX(0);
+    }
+
+    100% {
+        transform: translateX(-50%);
+    }
+}
+
 .animate-fade-in-up {
     animation: fadeInUp 0.8s ease-out both;
+}
+
+.animate-scroll {
+    animation: scroll 60s linear infinite;
+    width: max-content;
+}
+
+.animate-scroll:hover {
+    animation-play-state: paused;
 }
 
 .delay-100 {

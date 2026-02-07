@@ -3,7 +3,7 @@
 import InputField from "@/components/InputField";
 import { useAuthUser } from "@/components/providers/userProvider";
 import SelectField from "@/components/SelectField";
-import { childService } from "@/services/ChildService";
+import { profileService } from "@/services/ProfileService";
 import { userService } from "@/services/UserService";
 import Image from "next/image";
 import { useEffect, useState } from "react";
@@ -21,8 +21,11 @@ export default function ChildsProfil() {
     const LEVELS_OPTIONS = ['PS', 'MS', 'GS', 'CP', 'CE1', 'CE2', 'CM1', 'CM2', '6e', '5e', '4e', '3e']
 
     const loadChilds = async () => {
-        const data = await userService.fetchChildsByParentId(id);
-        if (data) setChilds(data);
+        const data = await userService.fetchProfilesByParentId(id);
+        if (data) {
+            const students = data.filter((c) => c.role === 'STUDENT')
+            setChilds(students)
+        }
     };
 
     useEffect(() => {
@@ -47,18 +50,18 @@ export default function ChildsProfil() {
     };
 
     const handleDelete = async () => {
-        await childService.deleteChildById(currentChild.id);
+        await profileService.deleteProfileById(currentChild.id);
 
         await loadChilds();
         document.getElementById("child_del_modal").close();
     };
 
     const handleSave = async () => {
-        console.log(currentChild)
         if (isEdit) {
-            await childService.updateChildById(currentChild.id, {
+            await profileService.updateProfileById(currentChild.id, {
                 firstname: currentChild.firstname,
-                level: currentChild.level
+                level: currentChild.level,
+                owner_id: id
             });
         } else {
             await userService.addChildOnParentId(id, {

@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 
 /**
  * @swagger
- * /api/users/login:
+ * /api/users/logout:
  *   get:
  *     tags:
  *       - Utilisateurs

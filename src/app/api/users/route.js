@@ -1,3 +1,4 @@
+import { ProfileDAO } from "@/dao/ProfileDao";
 import { UserDAO } from "@/dao/UserDao";
 
 
@@ -71,7 +72,14 @@ export async function POST(req) {
   try {
     const body = await req.json();
     const newUser = await UserDAO.createUser(body);
-    return new Response(JSON.stringify(newUser), { status: 201 });
+
+    const newProfile = await ProfileDAO.createProfile({
+      owner_id: newUser.id,
+      firstname: body.firstname,
+      role: body.role,        
+      level: null
+    });
+    return new Response(JSON.stringify({ newUser, newProfile }), { status: 201 });
   } catch (err) {
     console.error("POST /users error:", err.message);
     return new Response(JSON.stringify({ error: "Server Error" }), { status: 500 });

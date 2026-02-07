@@ -36,10 +36,10 @@ import { cookies } from "next/headers";
 // POST /api/users/login
 export async function POST(req) {
   try {
-    const { email, password } = await req.json();
+    const loginUser = await req.json();
 
     // ✅ Appel au DAO pour vérifier login
-    const user = await UserDAO.verifyLogin(email, password);
+    const user = await UserDAO.verifyLogin(loginUser.email, loginUser.password);
     if (!user)
       return new Response(
         JSON.stringify({ error: "Email ou mot de passe incorrect" }),
@@ -47,7 +47,7 @@ export async function POST(req) {
       );
 
     // Créer token simple (base64)
-    const token = Buffer.from(JSON.stringify(user)).toString("base64");
+    const token = Buffer.from(JSON.stringify(loginUser)).toString("base64");
     
     const cookieStore = await cookies()
     cookieStore.set("authToken", token, {

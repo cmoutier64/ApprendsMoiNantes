@@ -2,12 +2,12 @@ import { SessionDAO } from '@/dao/SessionDao';
 
 /**
  * @swagger
- * /api/sessions/{id}/childs:
+ * /api/sessions/{id}/students:
  *   get:
  *     tags:
  *       - Sessions
- *     summary: Lister les enfants d’une session
- *     description: Retourne tous les enfants inscrits à une session
+ *     summary: Lister les profils/étudiants d’une session
+ *     description: Retourne tous les profils inscrits à une session
  *     parameters:
  *       - name: id
  *         in: path
@@ -18,30 +18,30 @@ import { SessionDAO } from '@/dao/SessionDao';
  *           example: "1"
  *     responses:
  *       200:
- *         description: Liste des enfants
+ *         description: Liste des profils
  *       500:
  *         description: Server error
  */
-// GET /api/sessions/[id]/childs
+// GET /api/sessions/[id]/students
 export async function GET(req, res) {
   try {
-    const id = (await res.params).id;
-    const childs = await SessionDAO.getChildsBySession(id);
-    return new Response(JSON.stringify(childs), { status: 200 });
+    const session_id = (await res.params).id;
+    const students = await SessionDAO.getProfilesBySession(session_id);
+    return new Response(JSON.stringify(students), { status: 200 });
   } catch (err) {
-    console.error("GET /sessions/[id]/childs", err.message);
+    console.error("GET /sessions/[id]/students error:", err.message);
     return new Response(JSON.stringify({ error: "Server Error" }), { status: 500 });
   }
 }
 
 /**
  * @swagger
- * /api/sessions/{id}/childs:
+ * /api/sessions/{id}/students:
  *   post:
  *     tags:
  *       - Sessions
- *     summary: Inscrire un enfant à une session
- *     description: Ajoute un enfant à une session existante
+ *     summary: Inscrire un profil/étudiant à une session
+ *     description: Ajoute un profil existant à une session
  *     parameters:
  *       - name: id
  *         in: path
@@ -57,30 +57,26 @@ export async function GET(req, res) {
  *           schema:
  *             type: object
  *             required:
- *               - child_id
- *               - notes
+ *               - profile_id
  *             properties:
- *               child_id:
+ *               profile_id:
  *                 type: int
  *                 example: "2"
- *               notes:
- *                 type: string
- *                 example: "oui"
  *     responses:
  *       201:
- *         description: Enfant inscrit avec succès
+ *         description: Profil inscrit avec succès
  *       500:
  *         description: Server error
  */
-// POST /api/sessions/[id]/childs
+// POST /api/sessions/[id]/students
 export async function POST(req, res) {
   try {
     const body = await req.json();
-    const id = (await res.params).id;
-    const newRegister = await SessionDAO.registerChildInSession(body, id);
+    const session_id = (await res.params).id;
+    const newRegister = await SessionDAO.registerProfileInSession(body, session_id);
     return new Response(JSON.stringify(newRegister), { status: 201 });
   } catch (err) {
-    console.error("POST /sessions/[id]/childs error:", err.message);
+    console.error("POST /sessions/[id]/students error:", err.message);
     return new Response(JSON.stringify({ error: "Server Error" }), { status: 500 });
   }
 }

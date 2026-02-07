@@ -1,13 +1,13 @@
-import { ChildDAO } from '@/dao/ChildDao';
+import { ProfileDAO } from '@/dao/ProfileDao';
 
 /**
  * @swagger
- * /api/childs/{id}/sessions:
+ * /api/profiles/{id}/sessions:
  *   get:
  *     tags:
- *       - Enfants
- *     summary: Récupérer les sessions d’un enfant
- *     description: Retourne toutes les sessions associées à un enfant
+ *       - Profils
+ *     summary: Récupérer les sessions d’un profil
+ *     description: Retourne toutes les sessions associées à un profil
  *     parameters:
  *       - name: id
  *         in: path
@@ -20,25 +20,25 @@ import { ChildDAO } from '@/dao/ChildDao';
  *       200:
  *         description: Liste des sessions
  *       404:
- *         description: Enfant non trouvé
+ *         description: Profil non trouvé
  *       500:
  *         description: Server error
  */
-// GET /api/childs/[id]/sessions
+// GET /api/profiles/[id]/sessions
 export async function GET(req, res) {
   try {
     const id = (await res.params).id;
-    const child = await ChildDAO.getById(id);
-    if (!child) {
+    const profile = await ProfileDAO.getById(id);
+    if (!profile) {
       return new Response(
-        JSON.stringify({ error: `Child with ID ${id} not found` }),
+        JSON.stringify({ error: `Profile with ID ${id} not found` }),
         { status: 404 }
       );
     }
-    const sessions = await ChildDAO.getSessionsById(id);
+    const sessions = await ProfileDAO.getSessionsByProfileId(id);
     return new Response(JSON.stringify(sessions), { status: 200 });
   } catch (err) {
-    console.error("GET /childs/[id]/sessions", err.message);
+    console.error("GET /profiles/[id]/sessions error:", err.message);
     return new Response(JSON.stringify({ error: "Server Error" }), { status: 500 });
   }
 }

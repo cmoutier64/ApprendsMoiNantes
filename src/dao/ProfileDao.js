@@ -1,0 +1,74 @@
+import pool from "@/db/db";
+
+export const ProfileDAO = {
+  // Récupérer un profile par ID
+  getById: async (id) => {
+    const result = await pool.query(
+      "SELECT * FROM profiles WHERE id = $1",
+      [id]
+    );
+    return result.rows[0];
+  },
+
+  // Récupérer les sessions d’un étudiant
+  getSessionsByProfileId: async (id) => {
+    const result = await pool.query(
+      `SELECT s.*
+       FROM session_student ss
+       JOIN sessions s ON ss.session_id = s.id
+       WHERE ss.student_id = $1`,
+      [id]
+    );
+    return result.rows;
+  },
+
+  // Récupérer les profiles appartenant à un user (ex parent -> enfants)
+  getByOwnerId: async (ownerId) => {
+    const result = await pool.query(
+      "SELECT * FROM profiles WHERE owner_id = $1",
+      [ownerId]
+    );
+    return result.rows;
+  },
+
+  // Créer un profile
+  createProfile: async ({ owner_id, firstname, role, level }) => {
+    const result = await pool.query(
+      `INSERT INTO profiles (owner_id, firstname, role, level)
+       VALUES ($1, $2, $3, $4)
+       RETURNING *;`,
+      [owner_id, firstname, role, level]
+    );
+    return result.rows[0];
+  },
+
+  // Modifier un profile
+  modifyProfile: async ({ owner_id, firstname, role, level }, profile_id) => {
+    const result = await pool.query(
+      `UPDATE profiles
+       SET owner_id = $1,
+           firstname = $2,
+           role = $3,
+           level = $4
+       WHERE id = $5
+       RETURNING *;`,
+      [owner_id, firstname, role, level, profile_id]
+    );
+    return result.rows[0];
+  },
+
+  // Supprimer un profile
+  deleteProfile: async (profile_id) => {
+    const result = await pool.query(
+      "DELETE FROM profiles WHERE id = $1 RETURNING *;",
+      [profile_id]
+    );
+    return result.rows[0];
+  },
+
+    // Retourne tous les professeurs
+  getProfessors: async () => {
+    const result = await pool.query("SELECT * FROM profiles WHERE role = 'PROFESSOR';");
+    return result.rows;
+  },
+};

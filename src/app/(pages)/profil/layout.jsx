@@ -25,7 +25,7 @@ export default async function Profil({children}) {
                         Bienvenue sur votre compte.
                     </p>
                 </div>
-                <Menu MenuList={menuList} />
+                <Menu MenuList={menuList} authUser={user} />
 
             </div>
             <div className="ml-[30%] w-full">

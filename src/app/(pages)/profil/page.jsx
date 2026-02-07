@@ -16,6 +16,7 @@ export default function ProfilPage () {
     
     // STATES
     const isTeacher = authUser.role === "PROFESSEUR"
+    const isStudent = authUser.role === "STUDENT"
     const [initialUser, setInitialUser] = useState({
         firstname: "",
         lastname: "",
@@ -80,7 +81,6 @@ export default function ProfilPage () {
     const loadUserSubjects = async () => {
         const data = await userService.fetchProfessorSubjectsById(authUser.id);
         if (data) setUserSubjects(data);
-        console.log(data)
     };
     
     useEffect(() => {
@@ -90,15 +90,20 @@ export default function ProfilPage () {
         loadSubjectOptions();
         didFetch.current = true;
     }, [])
-
-    useEffect(() => {
+    
+    const loadUser = async () => {
+        const fetchUser = await userService.fetchUserById(authUser.id)
         const refreshedUser = {
-            firstname: authUser.firstname,
-            lastname:  authUser.lastname,
-            email: authUser.email,
+            firstname: fetchUser.firstname,
+            lastname:  fetchUser.lastname,
+            email: fetchUser.email,
         }
         setInitialUser(refreshedUser);
         setUserData(refreshedUser);
+    }
+
+    useEffect(() => {
+        loadUser();
     }, [authUser]);
 
     
@@ -185,7 +190,7 @@ export default function ProfilPage () {
                         </div>
                         
                         )
-                    : (
+                    : !isStudent && (
                         <Image
                             src="/edit_icon.svg"
                             className="cursor-pointer"
@@ -217,7 +222,7 @@ export default function ProfilPage () {
                     <InputField
                         type="email"
                         label="Adresse mail"
-                        modifiable
+                        modifiable={!isStudent}
                         value={userData.email}
                         readOnly={!editing.email}
                         onChange={handleChangeUser("email")}
@@ -242,7 +247,7 @@ export default function ProfilPage () {
                     <InputField
                         type="password"
                         label="Mot de passe"
-                        modifiable
+                        modifiable={!isStudent}
                         readOnly
                         value='***********'
                         handleClick={() => toggleEditing("password")}
@@ -265,7 +270,6 @@ export default function ProfilPage () {
             <div>
                 <h3 className="text-xl font-bold text-neutral">Informations personnelles</h3>
                 <div className="grow h-[3px]  bg-[#F6F6F6] my-5"></div>
-
                 <div className="flex flex-col gap-5">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-5">
 
@@ -323,7 +327,7 @@ export default function ProfilPage () {
                             >
                                 Enregistrer les modifications
                             </button></>
-                        ) : (
+                        ) : !isStudent && (
                             <button 
                                 type="button"
                                 onClick={() => toggleEditing("infos")}

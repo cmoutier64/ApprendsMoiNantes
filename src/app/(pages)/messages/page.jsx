@@ -33,9 +33,8 @@ export default function MessagesPage() {
     // -------------------------------------------
 
     const loadConversations = async () => {
-        if (!authUser?.id) return;
         setLoadingConvs(true);
-        const data = await conversationService.fetchConversationsByUser(authUser.id);
+        const data = await conversationService.fetchConversationsByProfile(authUser.profile_id);
         setConversations(data || []);
         setLoadingConvs(false);
     };
@@ -86,9 +85,9 @@ export default function MessagesPage() {
     };
 
     const handleSendMessage = async () => {
-        if (!newMessage.trim() || !selectedConvId || !authUser?.id) return;
+        if (!newMessage.trim() || !selectedConvId || !authUser?.profile_id) return;
         try {
-            const msg = await conversationService.sendMessage(selectedConvId, authUser.id, newMessage);
+            const msg = await conversationService.sendMessage(selectedConvId, authUser.profile_id, newMessage);
             setMessages([...messages, msg]);
             setNewMessage("");
             loadConversations();
@@ -134,7 +133,7 @@ export default function MessagesPage() {
                                     </div>
                                     <div className="flex-1 min-w-0">
                                         <div className="flex justify-between items-baseline">
-                                            <h3 className="text-sm truncate font-bold">{conv.other_user_name}</h3>
+                                            <h3 className="text-sm truncate font-bold">{conv.other_profile_name}</h3>
                                             {conv.last_message_date && (
                                                 <span className={`text-[10px] whitespace-nowrap ml-2 ${isSelected ? 'text-white/80' : 'text-accent'}`}>
                                                     {formatRelativeDate(conv.last_message_date)}
@@ -159,7 +158,7 @@ export default function MessagesPage() {
                         {/* Header Mobile */}
                         <div className="md:hidden p-4 bg-white border-b flex items-center gap-2 shrink-0">
                              <button onClick={() => setSelectedConvId(null)} className="text-neutral font-medium">← Retour</button>
-                            <span className="font-bold ml-2 truncate">{selectedConversation?.other_user_name}</span>
+                            <span className="font-bold ml-2 truncate">{selectedConversation?.other_profile_name}</span>
                         </div>
 
                         {/* MESSAGES (SCROLL) */}
@@ -174,7 +173,7 @@ export default function MessagesPage() {
                                         <span className="text-xs font-bold text-accent uppercase tracking-wider px-4">Aujourd'hui</span>
                                     </div>
                                     {messages.map((msg, idx) => {
-                                        const isMe = Number(msg.sender_id) === Number(authUser.id);
+                                        const isMe = Number(msg.sender_id) === Number(authUser.profile_id);
                                         return (
                                             <div key={idx} className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}>
                                                 <div className={`max-w-[75%] px-6 pt-4 pb-2 rounded-[2rem] text-sm shadow-sm

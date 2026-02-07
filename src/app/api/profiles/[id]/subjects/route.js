@@ -2,14 +2,14 @@ import { SubjectDAO } from "@/dao/SubjectDao";
 
 /**
  * @swagger
- * /api/users/{prof_id}/subjects:
+ * /api/profiles/{id}/subjects:
  *   get:
  *     tags:
  *       - Subjects
  *     summary: Lister les matières d’un professeur
- *     description: Retourne toutes les matières associées à un professeur
+ *     description: Retourne toutes les matières associées à un profil (professeur)
  *     parameters:
- *       - name: prof_id
+ *       - name: id
  *         in: path
  *         required: true
  *         allowEmptyValue: false
@@ -22,28 +22,28 @@ import { SubjectDAO } from "@/dao/SubjectDao";
  *       500:
  *         description: Server error
  */
-// GET /users/[prof_id]/subjects
-export async function GET(req,res) {
-    try {
-      const prof_id = (await res.params).id;
-      const subjects = await SubjectDAO.getByProfId(prof_id);
-      return new Response(JSON.stringify(subjects), { status: 200 })
-    } catch (err) {
-      console.error("GET /users/[prof_id]/subjects error:", err.message)
-      return new Response(JSON.stringify({ error: "Server Error" }), { status: 500 });
-    }
+// GET /profiles/[id]/subjects
+export async function GET(req, res) {
+  try {
+    const id = (await res.params).id;
+    const subjects = await SubjectDAO.getByProfId(id);
+    return new Response(JSON.stringify(subjects), { status: 200 });
+  } catch (err) {
+    console.error("GET /profiles/[id]/subjects error:", err.message);
+    return new Response(JSON.stringify({ error: "Server Error" }), { status: 500 });
+  }
 }
 
 /**
  * @swagger
- * /api/users/{prof_id}/subjects:
+ * /api/profiles/{id}/subjects:
  *   post:
  *     tags:
  *       - Subjects
  *     summary: Associer une matière à un professeur
- *     description: Crée un lien entre une matière et un professeur existant
+ *     description: Crée un lien entre une matière et un profil (professeur) existant
  *     parameters:
- *       - name: prof_id
+ *       - name: id
  *         in: path
  *         required: true
  *         allowEmptyValue: false
@@ -72,15 +72,15 @@ export async function GET(req,res) {
  *       500:
  *         description: Server error
  */
-// POST /users/[prof_id]/subjects
-export async function POST(req,res) {
-    try {
-      const body = await req.json();
-      const prof_id = (await res.params).id;
-      const newLink = await SubjectDAO.createLink(body, prof_id);
-      return new Response(JSON.stringify(newLink), { status: 201 })
-    } catch (err) {
-      console.error("POST /users/[prof_id]/subjects error:", err.message)
-      return new Response(JSON.stringify({ error: "Server Error" }), { status: 500 });
-    }
+// POST /profiles/[id]/subjects
+export async function POST(req, res) {
+  try {
+    const body = await req.json();
+    const id = (await res.params).id;
+    const newLink = await SubjectDAO.createLink(body, id);
+    return new Response(JSON.stringify(newLink), { status: 201 });
+  } catch (err) {
+    console.error("POST /profiles/[id]/subjects error:", err.message);
+    return new Response(JSON.stringify({ error: "Server Error" }), { status: 500 });
+  }
 }

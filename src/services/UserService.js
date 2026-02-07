@@ -28,6 +28,19 @@ export const userService = {
     }
   },
 
+  // Récupérer un utilisateur par id
+  fetchUserById: async (id) => {
+    try {
+      const { data } = await api.get(`/users/${id}`);
+      toast.success("Utilisateur trouvé !");
+      return data;
+    } catch (err) {
+      console.error(err);
+      toast.error("Erreur lors de la recherche de l'utilisateur");
+      return null;
+    }
+  },
+
   updateUserById: async (id, newUser) => {
     try {
       const { data, status } = await api.put(`/users/${id}`, newUser);
@@ -45,10 +58,31 @@ export const userService = {
     }
   },
 
-  // Login
-  login: async (email, password) => {
+  preLogin: async (email, password) => {
     try {
-      const { data, status } = await api.post("/users/login", { email, password });
+      const { data, status } = await api.post("/users/pre-login", { email, password });
+
+      if (status === 200) {
+        return data; 
+      } else {
+        toast.error(data.error || "Identifiants incorrects");
+        return null;
+      }
+    } catch (err) {
+      console.error(err);
+      if (err.response && err.response.status === 401) {
+        toast.error("Email ou mot de passe incorrect");
+      } else {
+        toast.error("Erreur serveur lors de la pré-connexion");
+      }
+      return null;
+    }
+  },
+  
+  // Login
+  login: async (loginUser) => {
+    try {
+      const { data, status } = await api.post("/users/login", loginUser);
       if (status === 200) {
         toast.success("Connecté !");
         return data.user || data;
@@ -65,16 +99,24 @@ export const userService = {
 
   signup: async (user) => {
     try {
-      console.log(user)
       if (user.password == user.repeatPassord) {
         toast.error(data.error || "Mot de passes non identiques");
         return null;
       }
-      console.log(user)
+      
       const { data, status } = await api.post("/users", { ...user });
+      console.log('test', data)
       if (status === 201) {
         toast.success("Compte créé !");
-        await userService.login(user.email, user.password);
+        await userService.login({ 
+          id: data.newUser.id,
+          profile_id: data.newProfile.id,
+          role: data.newProfile.role,
+          firstname: data.newUser.firstname,
+          lastname: data.newUser.lastname,
+          email: user.email,
+          password: user.password
+        });
       }
     }  catch (err) {
       console.error(err);
@@ -93,25 +135,25 @@ export const userService = {
     }
   },
 
-  fetchChildsByParentId: async (id) => {
+  fetchProfilesByParentId: async (id) => {
     try {
-      const { data, status } = await api.get(`/users/${id}/childs`);
+      const { data, status } = await api.get(`/users/${id}/profiles`);
       if (status === 200) {
-        toast.success("Enfants récupérés !");
+        toast.success("Profils récupérés !");
         return data;
       } else {
-        toast.error(data.error || "Erreur lors de la récupération des enfants");
+        toast.error(data.error || "Erreur lors de la récupération des profils");
         return null;
       }
     } catch (err) {
-      toast.error("Erreur lors de la récupération des enfants");
+      toast.error("Erreur lors de la récupération des profils");
       return null;
     }
   },
 
   addChildOnParentId: async (id, child) => {
     try {
-      const { data, status } = await api.post(`/users/${id}/childs`, child);
+      const { data, status } = await api.post(`/users/${id}/profiles`, {...child, role: 'STUDENT'});
       if (status === 201) {
         toast.success("Enfant ajouté !");
         return data.user || data;
@@ -204,19 +246,6 @@ export const userService = {
       }
     } catch (err) {
       toast.error("Erreur serveur lors de l'ajout");
-      return null;
-    }
-  },
-
-    // Récupérer tous les professeurs
-  fetchAllProfessors: async () => {
-    try {
-      const { data } = await api.get("/users/professors");
-      toast.success("Professeurs chargés !");
-      return data;
-    } catch (err) {
-      console.error(err);
-      toast.error("Erreur lors du chargement des professeurs");
       return null;
     }
   },

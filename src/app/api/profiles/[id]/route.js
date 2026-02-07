@@ -1,59 +1,59 @@
-import { ChildDAO } from '@/dao/ChildDao';
+import { ProfileDAO } from '@/dao/ProfileDao';
 
 /**
  * @swagger
- * /api/childs/{id}:
+ * /api/profiles/{id}:
  *   get:
  *     tags:
- *       - Enfants
- *     summary: Récupérer un enfant
- *     description: Retourne un enfant à partir de son identifiant
+ *       - Profils
+ *     summary: Récupérer un profil
+ *     description: Retourne un profil à partir de son identifiant
  *     parameters:
  *       - in: path
  *         name: id
  *         required: true
- *         description: ID de l’enfant
+ *         description: ID du profil
  *         schema:
  *           type: string
  *           example: "1"
  *     responses:
  *       200:
- *         description: Enfant trouvé
+ *         description: Profil trouvé
  *       404:
- *         description: Enfant non trouvé
+ *         description: Profil non trouvé
  *       500:
  *         description: Server error
  */
 export async function GET(req, res) {
   try {
     const id = (await res.params).id;
-    const child = await ChildDAO.getById(id);
-    if (!child) {
+    const profile = await ProfileDAO.getById(id);
+    if (!profile) {
       return new Response(
-        JSON.stringify({ error: `Child with ID ${id} not found` }),
+        JSON.stringify({ error: `Profile with ID ${id} not found` }),
         { status: 404 }
       );
     }
-    return new Response(JSON.stringify(child), { status: 200 });
+    return new Response(JSON.stringify(profile), { status: 200 });
   } catch (err) {
-    console.error("GET /childs/[id]", err.message);
+    console.error("GET /profiles/[id] error:", err.message);
     return new Response(JSON.stringify({ error: "Server Error" }), { status: 500 });
   }
 }
 
 /**
  * @swagger
- * /api/childs/{id}:
+ * /api/profiles/{id}:
  *   put:
  *     tags:
- *       - Enfants
- *     summary: Modifier un enfant
- *     description: Met à jour les informations d’un enfant existant
+ *       - Profils
+ *     summary: Modifier un profil
+ *     description: Met à jour les informations d’un profil existant
  *     parameters:
  *       - in: path
  *         name: id
  *         required: true
- *         description: ID de l’enfant
+ *         description: ID du profil
  *         schema:
  *           type: string
  *           example: "1"
@@ -64,11 +64,11 @@ export async function GET(req, res) {
  *           schema:
  *             type: object
  *             required:
- *               - parent_id
+ *               - owner_id
  *               - firstname
  *               - level
  *             properties:
- *               parent_id:
+ *               owner_id:
  *                 type: int
  *                 example: "1"
  *               firstname:
@@ -79,9 +79,9 @@ export async function GET(req, res) {
  *                 example: "6e"
  *     responses:
  *       200:
- *         description: Enfant mis à jour
+ *         description: Profil mis à jour
  *       404:
- *         description: Enfant non trouvé
+ *         description: Profil non trouvé
  *       500:
  *         description: Server error
  */
@@ -90,64 +90,64 @@ export async function PUT(req, res) {
     const body = await req.json();
     const id = (await res.params).id;
 
-    const child = await ChildDAO.getById(id);
-    if (!child) {
+    const profile = await ProfileDAO.getById(id);
+    if (!profile) {
       return new Response(
-        JSON.stringify({ error: `Child with ID ${id} not found` }),
+        JSON.stringify({ error: `Profile with ID ${id} not found` }),
         { status: 404 }
       );
     }
 
-    const updatedChild = await ChildDAO.modifyChild(
-      { ...child, ...body },
+    const updatedProfile = await ProfileDAO.modifyProfile(
+      { ...profile, ...body },
       id
     );
 
-    return new Response(JSON.stringify(updatedChild), { status: 200 });
+    return new Response(JSON.stringify(updatedProfile), { status: 200 });
   } catch (err) {
-    console.error("PUT /childs/[id] error:", err.message);
+    console.error("PUT /profiles/[id] error:", err.message);
     return new Response(JSON.stringify({ error: "Server Error" }), { status: 500 });
   }
 }
 
 /**
  * @swagger
- * /api/childs/{id}:
+ * /api/profiles/{id}:
  *   delete:
  *     tags:
- *       - Enfants
- *     summary: Supprimer un enfant
- *     description: Supprime un enfant à partir de son identifiant
+ *       - Profils
+ *     summary: Supprimer un profil
+ *     description: Supprime un profil à partir de son identifiant
  *     parameters:
  *       - in: path
  *         name: id
  *         required: true
- *         description: ID de l’enfant
+ *         description: ID du profil
  *         schema:
  *           type: string
  *           example: "1"
  *     responses:
  *       200:
- *         description: Enfant supprimé
+ *         description: Profil supprimé
  *       404:
- *         description: Enfant non trouvé
+ *         description: Profil non trouvé
  *       500:
  *         description: Server error
  */
 export async function DELETE(req, res) {
   try {
     const id = (await res.params).id;
-    const child = await ChildDAO.getById(id);
-    if (!child) {
+    const profile = await ProfileDAO.getById(id);
+    if (!profile) {
       return new Response(
-        JSON.stringify({ error: `Child with ID ${id} not found` }),
+        JSON.stringify({ error: `Profile with ID ${id} not found` }),
         { status: 404 }
       );
     }
-    const deletedChild = await ChildDAO.deleteChild(id);
-    return new Response(JSON.stringify(deletedChild), { status: 200 });
+    const deletedProfile = await ProfileDAO.deleteProfile(id);
+    return new Response(JSON.stringify(deletedProfile), { status: 200 });
   } catch (err) {
-    console.error("DELETE /childs/[id] error:", err);
+    console.error("DELETE /profiles/[id] error:", err);
     return new Response(JSON.stringify({ error: "Server Error" }), { status: 500 });
   }
 }

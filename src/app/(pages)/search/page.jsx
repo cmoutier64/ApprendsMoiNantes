@@ -5,6 +5,7 @@ import Title from "@/components/Title";
 import ProfessorCard from "@/components/ui/ProfessorCard";
 import { SkeletonProfessorCard } from "@/components/ui/SkeletonProfessorCard";
 import { userService } from "@/services/UserService";
+import { profileService } from "@/services/ProfileService";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -27,7 +28,7 @@ export default function SearchPage(){
 
     const loadProfessorList = async () => {
         setLoading(true)
-        const professors = await userService.fetchAllProfessors();
+        const professors = await profileService.fetchAllProfessors();
 
         if (professors) {
             const fullProfessors = await Promise.all(

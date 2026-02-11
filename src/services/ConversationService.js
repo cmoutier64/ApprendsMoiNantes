@@ -3,9 +3,9 @@ import api from "@/app/api/api";
 
 export const conversationService = {
     // Récupérer les conversations d'un user
-    fetchConversationsByUser: async (userId) => {
+    fetchConversationsByProfile: async (profileId) => {
         try {
-            const { data, status } = await api.get(`/users/${userId}/conversations`);
+            const { data, status } = await api.get(`profiles/${profileId}/conversations`);
 
             if (status === 200) {
                 toast.success("Conversations chargées");

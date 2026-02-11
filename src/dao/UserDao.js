@@ -33,13 +33,14 @@ export const UserDAO = {
   },
 
   // Crée un utilisateur
-  createUser: async ({ email, password, firstname, lastname, role }) => {
+  createUser: async ({ email, password, firstname, lastname }) => {
     const hashedPassword = await bcrypt.hash(password, 10);
+    console.log("test")
     const result = await pool.query(
-      `INSERT INTO users (email, password, firstname, lastname, role)
-       VALUES ($1, $2, $3, $4, $5)
+      `INSERT INTO users (email, password, firstname, lastname)
+       VALUES ($1, $2, $3, $4)
        RETURNING *`,
-      [email, hashedPassword, firstname, lastname, role]
+      [email, hashedPassword, firstname, lastname]
     );
     return result.rows[0];
   },
@@ -76,11 +77,5 @@ export const UserDAO = {
   updateInfos: async (user) => {
     const result = await pool.query("UPDATE user_infos SET city = $2, address = $3, code = $4 , tel = $5, profile_pic = $6 WHERE user_id = $1;", [user.user_id, user.city, user.address, user.code, user.tel, user.profile_pic]);
     return result.rows[0];
-  },
-
-  // Retourne tous les professeurs
-  getProfessors: async () => {
-    const result = await pool.query("SELECT * FROM users WHERE role = 'PROFESSEUR';");
-    return result.rows;
   },
 };

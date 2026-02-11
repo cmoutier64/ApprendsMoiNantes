@@ -6,19 +6,39 @@ import { useRouter } from "next/navigation";
 import { userService } from "@/services/UserService";
 import Image from "next/image";
 import Title from "@/components/Title";
+import SelectProfileDialog from "@/components/login/SelectProfileDialog";
 
 export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const expand = useState(false);
+  const [profiles, setProfiles] = useState([]);
 
-  async function handleLogin() {
-    await userService.login(email, password);
+
+  async function handleLogin(profile) {
+    await userService.login({ 
+          id: profile.owner_id,
+          profile_id: profile.id,
+          role: profile.role,
+          firstname: profile.firstname,
+          lastname: profile.lastname,
+          email,
+          password
+    });
     router.push("/")
   }
 
-     return (
+  const openProfilesModal = async () => {
+    const datas = await userService.preLogin(email, password);
+    if (datas) {
+      setProfiles(datas)
+      document.getElementById("profiles_modal").showModal();
+    }
+    
+  };
+
+
+  return (<>
     <div className="flex min-h-screen flex-row"> 
       <div className="relative w-1/2">
       <Image 
@@ -85,7 +105,7 @@ export default function LoginPage() {
 
           <div>
             <button
-              onClick={handleLogin}
+              onClick={openProfilesModal}
               className="btn btn-primary flex grow-0 text-white"
             >
               Se connecter
@@ -100,6 +120,7 @@ export default function LoginPage() {
         </div>
       </div>
     </div>
-    
+    <SelectProfileDialog handleLogin={handleLogin} profiles={profiles}/>
+    </>
   );
 }

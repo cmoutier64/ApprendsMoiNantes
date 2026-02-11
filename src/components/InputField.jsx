@@ -18,7 +18,9 @@ export default function InputField({
 
       <div className="input input-lg w-full focus-within:outline-primary rounded-lg">
         <input
+          
           {...props}
+          value={props.value || ''}
           onChange={onChange}
           className={`
             ${props.disabled ? "bg-gray-100 cursor-not-allowed" : "bg-white"}

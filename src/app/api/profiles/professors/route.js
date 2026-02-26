@@ -6,8 +6,8 @@ import { ProfileDAO } from "@/dao/ProfileDao";
  *   get:
  *     tags: 
  *       - Profils
- *     summary: Lister tous les profils de type PROFESSEUR
- *     description: Récupère uniquement les profils associés à des utilisateurs possédant le rôle PROFESSEUR.
+ *     summary: Lister tous les profils de type PROFESSOR
+ *     description: Récupère uniquement les profils associés à des utilisateurs possédant le rôle PROFESSOR.
  *     responses:
  *       200:
  *         description: Succès - Liste des profils professeurs retournée

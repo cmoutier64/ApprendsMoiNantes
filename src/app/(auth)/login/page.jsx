@@ -31,10 +31,13 @@ export default function LoginPage() {
   const openProfilesModal = async () => {
     const datas = await userService.preLogin(email, password);
     if (datas) {
-      setProfiles(datas)
-      document.getElementById("profiles_modal").showModal();
+      if (datas.length === 1)
+        handleLogin(datas[0])
+      else {
+        setProfiles(datas)
+        document.getElementById("profiles_modal").showModal()
+      }
     }
-    
   };
 
 

@@ -1,63 +1,107 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import Title from "../Title";
 import Image from "next/image";
+import InputField from "../InputField";
+import { userService } from "@/services/UserService";
 
-export default function SelectProfileDialog({handleLogin, profiles}) {
-    const [currentChoice, setCurrentChoice] = useState({});
+export default function SelectProfileDialog({ handleLogin, profiles = [] }) {
+    const [currentChoice, setCurrentChoice] = useState(null)
+    const [parentalPin, setParentalPin] = useState("")
+
     const closeModal = () => {
-        document.getElementById("profiles_modal").close()
+        document.getElementById("profiles_modal")?.close();
     }
 
-    return (<dialog id="profiles_modal" className="modal">
-                    <div className="modal-box">
-                        <Title>
-                           Choisissez un profil
-                        </Title>
-    
-                        <div className="flex items-center justify-between p-5">
-                            {profiles.map((p) => (
-                                <div 
-                                    key={p.id} 
-                                    onClick={() => setCurrentChoice(p)}
-                                    className='flex flex-col items-center'
-                                >
-                                    <Image
-                                        src="/profil_icon.svg"
-                                        width={80}
-                                        height={80}
-                                        className={`rounded-full` + (currentChoice?.id === p.id ? ` border-4 border-primary` : '')}
-                                        alt="photo de profil"
-                                    />
-                                    <p className="font-bold">{p.firstname}</p>
-                                    <p className="text-accent">({p.role})</p>
-                                </div>
-                            ))}
-                        </div>
-                        <div className="modal-action">
-                            <button
-                                className="btn btn-ghost"
-                                onClick={() =>
-                                    closeModal()
+
+    const hasStudents = useMemo(
+        () => profiles.some((p) => p.role === "STUDENT"),
+        [profiles]
+    )
+
+    const requiresParentalPin = hasStudents && currentChoice?.role !== "STUDENT"
+
+    const verifyParentalPin = () =>
+        userService.verifyParentalPin(
+            profiles[0]?.owner_id,
+            parentalPin
+        );
+
+    const handleValidate = async () => {
+        if (requiresParentalPin) {
+            const isValid = await verifyParentalPin()
+            if (!isValid) return;
+        }
+
+        handleLogin(currentChoice)
+        closeModal()
+    };
+
+    return (
+        <dialog id="profiles_modal" className="modal">
+            <div className="modal-box">
+                <Title>Choisissez un profil</Title>
+
+                <div className="flex items-center justify-between p-5">
+                    {profiles.map((p) => (
+                        <div
+                            key={p.id}
+                            onClick={() => setCurrentChoice(p)}
+                            className="flex flex-col items-center cursor-pointer"
+                        >
+                            <Image
+                                src="/profil_icon.svg"
+                                width={80}
+                                height={80}
+                                className={
+                                    "rounded-full " +
+                                    (currentChoice?.id === p.id
+                                        ? "border-4 border-primary"
+                                        : "")
                                 }
-                            >
-                                Annuler
-                            </button>
-                            <button
-                                className={`btn text-white ` +
-                                    (!currentChoice?.id ? 'btn-disabled' : 'btn-primary')
-                                }
-                                onClick={() => {
-                                    handleLogin(currentChoice)
-                                    closeModal()
-                                }}
-                            >
-                                Valider
-                            </button>
+                                alt="photo de profil"
+                            />
+                            <p className="font-bold">{p.firstname}</p>
+                            <p className="text-accent">({p.role})</p>
                         </div>
-                    </div>
-    
-                    <form method="dialog" className="modal-backdrop">
-                        <button></button>
-                    </form>
-                </dialog>)
+                    ))}
+                </div>
+
+                {!currentChoice || requiresParentalPin && (
+                    <InputField
+                        type="text"
+                        label="Saisissez votre code parental (4 chiffres)"
+                        placeholder="ex : 1234"
+                        value={parentalPin}
+                        onChange={(e) => setParentalPin(e.target.value)}
+                    />
+                )}
+
+                <div className="modal-action">
+                    <button
+                        className="btn btn-ghost"
+                        onClick={closeModal}
+                    >
+                        Annuler
+                    </button>
+
+                    <button
+                        className={`btn btn-primary text-white ${
+                            !currentChoice ||
+                            (requiresParentalPin &&
+                                parentalPin.length !== 4)
+                                ? "btn-disabled"
+                                : ""
+                        }`}
+                        onClick={handleValidate}
+                    >
+                        Valider
+                    </button>
+                </div>
+            </div>
+
+            <form method="dialog" className="modal-backdrop">
+                <button />
+            </form>
+        </dialog>
+    );
 }

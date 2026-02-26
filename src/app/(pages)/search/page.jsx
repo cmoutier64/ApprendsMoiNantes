@@ -3,10 +3,8 @@
 import SearchBar from "@/components/home/SearchBar";
 import Title from "@/components/Title";
 import ProfessorCard from "@/components/ui/ProfessorCard";
-import { SkeletonProfessorCard } from "@/components/ui/SkeletonProfessorCard";
 import { userService } from "@/services/UserService";
 import { profileService } from "@/services/ProfileService";
-import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
@@ -37,7 +35,7 @@ export default function SearchPage(){
                 const infos = await userService.fetchUserInfosById(id);
                 const { user_id, ...cleanInfos } = infos ?? {};
 
-                const profSubjects = await userService.fetchProfessorSubjectsById(id);
+                const profSubjects = await profileService.fetchProfessorSubjectsById(id);
                 const subjects = {};
 
                 profSubjects?.forEach(({ name, level }) => {
@@ -80,26 +78,40 @@ export default function SearchPage(){
     
 
     const handleFindProfessor = () => {
-        
-        console.log(professorList)
-        // On filtre professorList selon ce que l'utilisateur a choisi
         let temp = [...professorList];
 
+        // filtre niveau 
         if (filters.level) {
-            temp = temp.filter(prof =>
-                Object.values(prof.subjects || {}).some(levels => levels.includes(filters.level))
-            );
+            const levelToCheck = filters.level;
+
+            if (filters.subject) {
+                // vérif niveau par matière
+                temp = temp.filter(prof =>
+                    prof.subjects?.[filters.subject]?.includes(levelToCheck)
+                );
+            } else {
+                // vérif niveau pour toutes les matières
+                temp = temp.filter(prof =>
+                    Object.values(prof.subjects || {}).some(levels =>
+                        levels.includes(levelToCheck)
+                    )
+                );
+            }
         }
 
-        if (filters.subject) {
+        // filtre matière
+        if (filters.subject && !filters.level) {
             temp = temp.filter(prof => prof.subjects?.[filters.subject]);
         }
 
+        // filtre ville
         if (filters.city) {
-            temp = temp.filter(prof => prof.city?.toLowerCase().includes(filters.city.toLowerCase()));
+            temp = temp.filter(prof =>
+                prof.city?.toLowerCase().includes(filters.city.toLowerCase())
+            );
         }
 
-        setFilteredProfessorList(temp); // On met à jour la liste filtrée
+        setFilteredProfessorList(temp);
     };
     
     return (<div className="flex flex-col w-full p-18">

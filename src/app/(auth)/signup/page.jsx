@@ -18,7 +18,7 @@ export default function LoginPage() {
   const [toggleRole, setToggleRole] = useState(false);
 
   async function handleLogin() {
-    const role = !toggleRole ? "PARENT" : "PROFESSEUR"
+    const role = !toggleRole ? "PARENT" : "PROFESSOR"
     await userService.signup({firstname, lastname, email, password, repeatPassword, role})
     
     router.push("/");

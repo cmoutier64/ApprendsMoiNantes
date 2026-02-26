@@ -3,6 +3,7 @@
 import InputField from "@/components/InputField";
 import { useAuthUser } from "@/components/providers/userProvider";
 import SelectField from "@/components/SelectField";
+import { profileService } from "@/services/ProfileService";
 import { subjectService } from "@/services/SubjectService";
 import { userService } from "@/services/UserService";
 import Image from "next/image";
@@ -15,7 +16,7 @@ export default function ProfilPage () {
     const router = useRouter();
     
     // STATES
-    const isTeacher = authUser.role === "PROFESSEUR"
+    const isTeacher = authUser.role === "PROFESSOR"
     const isStudent = authUser.role === "STUDENT"
     const [initialUser, setInitialUser] = useState({
         firstname: "",
@@ -29,6 +30,7 @@ export default function ProfilPage () {
         city: "",
         address: "",
         code: "",
+        parental_pin: "",
     });
     const [infos, setInfos] = useState(initialInfos);
     const [newInfos, setNewInfos] = useState(false);
@@ -79,7 +81,7 @@ export default function ProfilPage () {
     };
 
     const loadUserSubjects = async () => {
-        const data = await userService.fetchProfessorSubjectsById(authUser.id);
+        const data = await profileService.fetchProfessorSubjectsById(authUser.profile_id);
         if (data) setUserSubjects(data);
     };
     
@@ -125,7 +127,7 @@ export default function ProfilPage () {
             await userService.addUserInfosById(authUser.id, infos);
         else
             await userService.updateUserInfosById(authUser.id, infos)
-
+        
         setInitialInfos(infos);
         toggleEditing("infos")
     };
@@ -135,16 +137,6 @@ export default function ProfilPage () {
 
         toggleEditing(key)
         router.refresh();
-    };
-
-    const openAddModal = () => {
-        setIsEdit(false);
-        document.getElementById("subject_modal").showModal();
-    };
-
-    const openEditModal = () => {
-        setIsEdit(true);
-        document.getElementById("subject_modal").showModal();
     };
 
     return (
@@ -201,10 +193,7 @@ export default function ProfilPage () {
                         /> 
                     )}
                 </div>
-                {isTeacher && (<div className="flex items-center gap-15">
-                    <button onClick={() => openAddModal()}>
-                        +
-                    </button>
+                {isTeacher && (<div className="flex items-center gap-10">
                     {userSubjects.map((s) => (
                         <div key={s.id} className="card card-xs bg-base-100 shadow-sm">
                             <div className="card-body">
@@ -339,6 +328,11 @@ export default function ProfilPage () {
                     </div>
                 </div>
             </div>
+            {!isStudent && <div>
+                <h3 className="text-xl font-bold text-neutral">Code PIN parental</h3>
+                <div className="grow h-[3px]  bg-[#F6F6F6] my-5"></div>
+                <p>{infos.parental_pin || `Non renseigné (voir onglet "Enfants")`}</p>
+            </div>}
             <dialog id="subject_modal" className="modal">
                 <div className="modal-box">
                     <h3 className="font-bold text-lg mb-4">

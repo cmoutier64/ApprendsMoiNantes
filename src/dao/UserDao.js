@@ -48,10 +48,10 @@ export const UserDAO = {
   // Crée des users infos
   createUserInfos: async ({ city, address, code, tel, profile_pic }, id) => {
     const result = await pool.query(
-      `INSERT INTO user_infos (user_id, city, address, code, tel, profile_pic)
-       VALUES ($1, $2, $3, $4, $5, $6)
+      `INSERT INTO user_infos (user_id, city, address, code, tel, parental_pin, profile_pic)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)
        RETURNING *`,
-      [id, city, address, code, tel, profile_pic]
+      [id, city || "", address || "", code || "", tel || "", null, profile_pic || ""]
     );
     return result.rows[0];
   },
@@ -75,7 +75,7 @@ export const UserDAO = {
 
   // Modifie les infos d'un utilisateur par ID
   updateInfos: async (user) => {
-    const result = await pool.query("UPDATE user_infos SET city = $2, address = $3, code = $4 , tel = $5, profile_pic = $6 WHERE user_id = $1;", [user.user_id, user.city, user.address, user.code, user.tel, user.profile_pic]);
+    const result = await pool.query("UPDATE user_infos SET city = $2, address = $3, code = $4 , tel = $5, parental_pin = $6, profile_pic = $7 WHERE user_id = $1;", [user.user_id, user.city, user.address, user.code, user.tel, user.parental_pin, user.profile_pic]);
     return result.rows[0];
   },
 };

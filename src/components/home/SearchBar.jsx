@@ -1,7 +1,7 @@
 "use client"
 
 import InputField from "../InputField";
-import { LEVELS_OPTIONS, CITY_OPTIONS } from "@/utils/const";
+import { LEVELS_OPTIONS } from "@/utils/const";
 import SelectField from "../SelectField";
 import { useEffect, useState } from "react";
 import { subjectService } from "@/services/SubjectService";
@@ -18,7 +18,7 @@ export default function SearchBar({filters, onFiltersChange, onValidate}) {
     useEffect (()=> {
         loadSubjectOptions();
     },[]);
-    console.log(subjectOptions)
+
     return (
         <form 
             className="flex items-center gap-4 w-full mt-8" 
@@ -35,7 +35,7 @@ export default function SearchBar({filters, onFiltersChange, onValidate}) {
                 onChange={(e) =>
                     onFiltersChange({
                         ...filters,
-                        level: e.target.vaxlue
+                        level: e.target.value
                     })
                 }
             />

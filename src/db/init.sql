@@ -65,6 +65,7 @@ CREATE TABLE user_infos (
     address VARCHAR(255),
     code VARCHAR(20),
     tel VARCHAR(30),
+    parental_pin SMALLINT,
     profile_pic TEXT,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
@@ -207,12 +208,12 @@ INSERT INTO users (firstname, lastname, email, password) VALUES
 ('Thomas','Bernard','parent2@example.com','$2b$10$Selk.xWxU6glyRqowRqEmeomk9dV.TuqmU9n2pZ6Euteqlo/9VsZm');
 
 -- USER_INFOS
-INSERT INTO user_infos (user_id, city, address, code, tel) VALUES
-(1,'Paris','1 Rue Admin','75000','0600000000'),
-(2,'Lyon','10 Rue des Profs','69000','0600000001'),
-(3,'Marseille','20 Avenue Savoirs','13000','0600000002'),
-(4,'Paris','25 Rue des Parents','75000','0600000003'),
-(5,'Lille','8 Rue des Enfants','59000','0600000004');
+INSERT INTO user_infos (user_id, city, address, code, tel, parental_pin) VALUES
+(1,'Paris','1 Rue Admin','75000','0600000000', NULL),
+(2,'Lyon','10 Rue des Profs','69000','0600000001', NULL),
+(3,'Marseille','20 Avenue Savoirs','13000','0600000002', NULL),
+(4,'Paris','25 Rue des Parents','75000','0600000003', 1234),
+(5,'Lille','8 Rue des Enfants','59000','0600000004', 1234);
 
 -- PROFILES
 INSERT INTO profiles (owner_id, firstname, role, level) VALUES

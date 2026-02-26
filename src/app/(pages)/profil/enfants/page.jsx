@@ -13,6 +13,7 @@ export default function ChildsProfil() {
 
     const [childs, setChilds] = useState([]);
     const [isEdit, setIsEdit] = useState(false);
+    const [parentalPin, setParentalPin] = useState(null);
     const [currentChild, setCurrentChild] = useState({
         firstname: "",
         level: ""
@@ -28,9 +29,28 @@ export default function ChildsProfil() {
         }
     };
 
+    const loadParentalPin = async () => {
+        const data = await userService.fetchUserInfosById(id);
+        if (!data) {
+            await userService.addUserInfosById(id, {})
+            setParentalPin("");
+            
+        } else {
+            if (!data.parental_pin) {
+                setParentalPin("");
+            }     
+        }
+    };
+
+
     useEffect(() => {
         loadChilds();
+        loadParentalPin();
     }, []);
+    
+    const registerParentalPin = async () => {
+        await userService.updateUserInfosById(id, {parental_pin: parentalPin})
+    }
 
     const openDeleteModal = (child) => {
         setCurrentChild(child);
@@ -136,10 +156,24 @@ export default function ChildsProfil() {
                             Ajoutez un profil enfant pour suivre des cours.
                         </p>
                     </div>
-
+                    {parentalPin!=null && (
+                        <InputField
+                            type="text"
+                            label="Définir un code parental (4 chiffres)"
+                            placeholder="ex : 1234"
+                            value={parentalPin}
+                            onChange={(e) =>
+                                setParentalPin(e.target.value)
+                            }
+                        />
+                    )}
                     <button
-                        onClick={openAddModal}
-                        className="btn btn-primary text-white"
+                        onClick={() => {
+                            if (parentalPin)
+                                registerParentalPin();
+                            openAddModal();
+                        }}
+                        className={`btn btn-primary text-white ${ parentalPin!=null && (parentalPin && parentalPin.length!=4)  ? "btn-disabled" : ""}`}
                     >
                         Ajouter un enfant
                     </button>

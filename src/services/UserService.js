@@ -217,22 +217,6 @@ export const userService = {
     }
   },
 
-  fetchProfessorSubjectsById: async (id) => {
-    try {
-      const { data, status } = await api.get(`/users/${id}/subjects`);
-      if (status === 200) {
-        // toast.success("Matières enseignées récupérées !");
-        return data;
-      } else {
-        // toast.error(data.error || "Erreur lors de la récupération des matières enseignées");
-        return null;
-      }
-    } catch (err) {
-      // toast.error("Erreur serveur lors de la récupération des matières enseignées");
-      return null;
-    }
-  },
-
   addProfessorSubjectById: async (id, infos) => {
     try {
       const { data, status } = await api.post(`/users/${id}/infos`, infos);
@@ -246,6 +230,23 @@ export const userService = {
       }
     } catch (err) {
       toast.error("Erreur serveur lors de l'ajout");
+      return null;
+    }
+  },
+
+  // comparer le bon parentalId VS celui rentré dans le champs de texte
+  verifyParentalPin: async (id, parentalPin) => {
+    try {
+      const { data } = await api.get(`/users/${id}/infos`);
+
+      if (data.parental_pin == parentalPin)
+        return true
+      
+      toast.error("Réessayez : votre code pin est incorrect");
+      return false
+
+    } catch (err) {
+      toast.error("Erreur serveur lors de la recuperation des infos");
       return null;
     }
   },

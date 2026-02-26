@@ -88,7 +88,7 @@ export async function GET(req, res) {
  *                 example: "123"
  *               role:
  *                 type: string
- *                 example: "PROFESSEUR"
+ *                 example: "PROFESSOR"
  *     responses:
  *       201:
  *         description: Utilisateur mis à jour

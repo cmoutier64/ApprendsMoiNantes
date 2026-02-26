@@ -61,7 +61,7 @@ export async function GET() {
  *                 example: "Dupont"
  *               role:
  *                 type: string
- *                 example: "PROFESSEUR"
+ *                 example: "PROFESSOR"
  *     responses:
  *       201:
  *         description: Utilisateur créé avec succès

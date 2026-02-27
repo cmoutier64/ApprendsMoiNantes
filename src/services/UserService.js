@@ -1,4 +1,5 @@
 import toast from "react-hot-toast";
+import {validationService} from "./ValidationService";
 import api from "@/app/api/api"; // ton api.js centralisé
 
 export const userService = {
@@ -63,7 +64,7 @@ export const userService = {
       const { data, status } = await api.post("/users/pre-login", { email, password });
 
       if (status === 200) {
-        return data; 
+        return data;
       } else {
         toast.error(data.error || "Identifiants incorrects");
         return null;
@@ -78,7 +79,7 @@ export const userService = {
       return null;
     }
   },
-  
+
   // Login
   login: async (loginUser) => {
     try {
@@ -103,12 +104,13 @@ export const userService = {
         toast.error(data.error || "Mot de passes non identiques");
         return null;
       }
-      
+
+
       const { data, status } = await api.post("/users", { ...user });
       console.log('test', data)
       if (status === 201) {
         toast.success("Compte créé !");
-        await userService.login({ 
+        await userService.login({
           id: data.newUser.id,
           profile_id: data.newProfile.id,
           role: data.newProfile.role,
@@ -117,8 +119,11 @@ export const userService = {
           email: user.email,
           password: user.password
         });
+        if (user.role == 'PROFESSOR'){
+          validationService.createValidation(data.newProfile.id);
+        }
       }
-    }  catch (err) {
+    } catch (err) {
       console.error(err);
       toast.error("Erreur lors de la création de compte");
       return null;
@@ -128,7 +133,7 @@ export const userService = {
   logout: async () => {
     try {
       const { data, status } = await api.get("/users/logout");
-    }  catch (err) {
+    } catch (err) {
       console.error(err);
       toast.error("Erreur lors de la création de compte");
       return null;
@@ -153,7 +158,7 @@ export const userService = {
 
   addChildOnParentId: async (id, child) => {
     try {
-      const { data, status } = await api.post(`/users/${id}/profiles`, {...child, role: 'STUDENT'});
+      const { data, status } = await api.post(`/users/${id}/profiles`, { ...child, role: 'STUDENT' });
       if (status === 201) {
         toast.success("Enfant ajouté !");
         return data.user || data;
@@ -241,7 +246,7 @@ export const userService = {
 
       if (data.parental_pin == parentalPin)
         return true
-      
+
       toast.error("Réessayez : votre code pin est incorrect");
       return false
 

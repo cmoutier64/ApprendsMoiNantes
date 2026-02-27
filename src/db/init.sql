@@ -19,14 +19,24 @@ DROP TABLE IF EXISTS profiles CASCADE;
 DROP TABLE IF EXISTS subjects CASCADE;
 DROP TABLE IF EXISTS user_infos CASCADE;
 DROP TABLE IF EXISTS users CASCADE;
+DROP TABLE IF EXISTS prof_validations CASCADE;
 
 DROP TYPE IF EXISTS class_level CASCADE;
 DROP TYPE IF EXISTS profile_role CASCADE;
 DROP TYPE IF EXISTS status_session CASCADE;
+DROP TYPE IF EXISTS validation_status CASCADE;
 
 -- =============================
 -- ENUMS
 -- =============================
+
+CREATE TYPE validation_status AS ENUM (
+    'BROUILLON',
+    'EN_ATTENTE_DE_VALIDATION',
+    'DOCUMENTS_MANQUANTS',
+    'VALIDE',
+    'REJETE'
+);
 
 CREATE TYPE profile_role AS ENUM (
   'PARENT',
@@ -126,6 +136,29 @@ CREATE TABLE sessions (
     FOREIGN KEY (prof_id) REFERENCES profiles(id) ON DELETE CASCADE,
     FOREIGN KEY (parent_id) REFERENCES profiles(id) ON DELETE CASCADE,
     FOREIGN KEY (subject_id) REFERENCES subjects(id) ON DELETE CASCADE
+);
+
+-- =============================
+-- PROF_VALIDATION
+-- =============================
+CREATE TABLE prof_validations (
+    id SERIAL PRIMARY KEY,
+    profile_id INT NOT NULL UNIQUE, -- Lien direct vers le profil
+    status validation_status NOT NULL DEFAULT 'BROUILLON',
+    
+    -- Documents
+    identity_card_url VARCHAR(255),
+    diploma_url VARCHAR(255),
+    
+    -- Drapeaux de vérification admin
+    id_is_valid BOOLEAN DEFAULT FALSE,
+    diploma_is_valid BOOLEAN DEFAULT FALSE,
+    
+    -- Feedback
+    admin_comment TEXT,
+    last_modified_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    
+    FOREIGN KEY (profile_id) REFERENCES profiles(id) ON DELETE CASCADE
 );
 
 -- =============================

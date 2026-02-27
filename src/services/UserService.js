@@ -1,5 +1,5 @@
 import toast from "react-hot-toast";
-import {validationService} from "./ValidationService";
+import { validationService } from "./ValidationService";
 import api from "@/app/api/api"; // ton api.js centralisé
 
 export const userService = {
@@ -119,7 +119,7 @@ export const userService = {
           email: user.email,
           password: user.password
         });
-        if (user.role == 'PROFESSOR'){
+        if (user.role == 'PROFESSOR') {
           validationService.createValidation(data.newProfile.id);
         }
       }
@@ -127,6 +127,10 @@ export const userService = {
       console.error(err);
       toast.error("Erreur lors de la création de compte");
       return null;
+    }
+
+    if (user.role === 'PROFESSOR') {
+      window.location.href = "profil/certification";
     }
   },
 

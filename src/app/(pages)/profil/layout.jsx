@@ -3,15 +3,19 @@ import { useAuthUser } from "@/components/providers/userProvider";
 import Title from "@/components/Title";
 import { cookies } from "next/headers";
 
-export default async function Profil({children}) {
+export default async function Profil({ children }) {
     const token = (await cookies()).get("authToken")?.value;
 
     const user = JSON.parse(Buffer.from(token, "base64").toString("utf-8"));
-    const menuList =  ['Profil']
+    const menuList = ['Profil']
 
-    switch(user.role) {
-        case "PARENT" : menuList.push("Enfants", "Reservations") 
-        case "PROFESSOR" : menuList.push()
+    if (user.role == 'PROFESSOR' && user.validation_status !== 'VALIDATED') {
+        menuList.push("Certification")
+    }
+
+    switch (user.role) {
+        case "PARENT": menuList.push("Enfants", "Reservations")
+        case "PROFESSOR": menuList.push()
     }
 
     return (

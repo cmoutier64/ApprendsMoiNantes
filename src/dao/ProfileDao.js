@@ -6,7 +6,7 @@ export const ProfileDAO = {
     const result = await pool.query(
       `SELECT profiles.*, levels.name AS level
       FROM profiles
-      JOIN levels ON profiles.level_id = levels.id WHERE profiles.id = $1`,
+      LEFT JOIN levels ON profiles.level_id = levels.id WHERE profiles.id = $1`,
       [id]
     );
     return result.rows[0];
@@ -29,7 +29,7 @@ export const ProfileDAO = {
     const result = await pool.query(
       `SELECT profiles.*, levels.name AS level
       FROM profiles
-      JOIN levels ON profiles.level_id = levels.id 
+      LEFT JOIN levels ON profiles.level_id = levels.id 
       WHERE owner_id = $1`,
       [ownerId]
     );

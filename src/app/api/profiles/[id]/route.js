@@ -66,7 +66,7 @@ export async function GET(req, res) {
  *             required:
  *               - owner_id
  *               - firstname
- *               - level
+ *               - level_id
  *             properties:
  *               owner_id:
  *                 type: int
@@ -74,9 +74,9 @@ export async function GET(req, res) {
  *               firstname:
  *                 type: string
  *                 example: "Samuel"
- *               level:
- *                 type: string
- *                 example: "6e"
+ *               level_id:
+ *                 type: int
+ *                 example: "0"
  *     responses:
  *       200:
  *         description: Profil mis à jour

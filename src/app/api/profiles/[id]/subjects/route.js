@@ -58,14 +58,14 @@ export async function GET(req, res) {
  *             type: object
  *             required:
  *               - subject_id
- *               - level
+ *               - level_id
  *             properties:
  *               subject_id:
  *                 type: int
  *                 example: "2"
- *               level:
- *                 type: string
- *                 example: "5e"
+ *               level_id:
+ *                 type: int
+ *                 example: "0"
  *     responses:
  *       201:
  *         description: Lien créé avec succès

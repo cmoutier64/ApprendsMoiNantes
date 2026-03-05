@@ -1,13 +1,14 @@
 "use client"
 
 import InputField from "../InputField";
-import { LEVELS_OPTIONS } from "@/utils/const";
 import SelectField from "../SelectField";
 import { useEffect, useState } from "react";
 import { subjectService } from "@/services/SubjectService";
+import { levelService } from "@/services/LevelService";
 
 export default function SearchBar({filters, onFiltersChange, onValidate}) {
     const [subjectOptions, setSubjectOptions] = useState([]);
+    const [levelOptions, setLevelOptions] = useState([]);
     
     const loadSubjectOptions = async () => {
         const data = await subjectService.fetchAllSubjects();
@@ -15,8 +16,16 @@ export default function SearchBar({filters, onFiltersChange, onValidate}) {
         console.log(data)
     };
 
+    const loadLevelOptions = async () => {
+        const data = await levelService.fetchAllLevels();
+        if (data) {
+            setLevelOptions(data)
+        }
+    };
+
     useEffect (()=> {
         loadSubjectOptions();
+        loadLevelOptions();
     },[]);
 
     return (
@@ -30,7 +39,7 @@ export default function SearchBar({filters, onFiltersChange, onValidate}) {
             <SelectField 
                 containerClassName="flex-1"
                 placeholder="un niveau"
-                options={LEVELS_OPTIONS}
+                options={levelOptions.map(o => o.name)}
                 value={filters.level}
                 onChange={(e) =>
                     onFiltersChange({

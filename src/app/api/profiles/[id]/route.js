@@ -77,6 +77,9 @@ export async function GET(req, res) {
  *               level:
  *                 type: string
  *                 example: "6e"
+ *               description:
+ *                 type: string
+ *                 example: "Description du profil"
  *     responses:
  *       200:
  *         description: Profil mis à jour

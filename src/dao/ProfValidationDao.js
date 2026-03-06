@@ -20,7 +20,7 @@ export const ProfValidationDao = {
     },
 
     // Créer une nouvelle entrée de validation pour un profil
-     createValidation: async (profileId) => {
+    createValidation: async (profileId) => {
         const result = await pool.query(
             `INSERT INTO prof_validations (profile_id, status)
        VALUES ($1, 'BROUILLON')
@@ -54,6 +54,19 @@ export const ProfValidationDao = {
        WHERE profile_id = $1
        RETURNING *;`,
             [profileId, status, adminComment]
+        );
+        return result.rows[0];
+    },
+
+    // Mettre à jour l'étape courante de validation
+    updateStep: async (profileId, step) => {
+        const result = await pool.query(
+            `UPDATE prof_validations
+       SET step = $2,
+           last_modified_at = CURRENT_TIMESTAMP
+       WHERE profile_id = $1
+       RETURNING *;`,
+            [profileId, step]
         );
         return result.rows[0];
     },

@@ -90,6 +90,7 @@ CREATE TABLE profiles (
     firstname VARCHAR(100) NOT NULL,
     role profile_role NOT NULL,
     level class_level,
+    description TEXT,
     click_rate INT DEFAULT 0,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE CASCADE
@@ -145,7 +146,7 @@ CREATE TABLE prof_validations (
     id SERIAL PRIMARY KEY,
     profile_id INT NOT NULL UNIQUE, -- Lien direct vers le profil
     status validation_status NOT NULL DEFAULT 'BROUILLON',
-    
+    step INT NOT NULL DEFAULT 1,
     -- Documents
     identity_card_url VARCHAR(255),
     diploma_url VARCHAR(255),
@@ -249,16 +250,16 @@ INSERT INTO user_infos (user_id, city, address, code, tel, parental_pin) VALUES
 (5,'Lille','8 Rue des Enfants','59000','0600000004', 1234);
 
 -- PROFILES
-INSERT INTO profiles (owner_id, firstname, role, level) VALUES
-(1,'Admin','ADMIN',NULL),
-(2,'Paul','PROFESSOR',NULL),
-(3,'Claire','PROFESSOR',NULL),
-(4,'Julie','PARENT',NULL),
-(5,'Thomas','PARENT',NULL),
-(4,'Lucas','STUDENT','CM1'),
-(4,'Emma','STUDENT','CE2'),
-(5,'Noah','STUDENT','6e'),
-(5,'Léa','STUDENT','CM2');
+INSERT INTO profiles (owner_id, firstname, role, level, description) VALUES
+(1,'Admin','ADMIN',NULL, 'Admin'),
+(2,'Paul','PROFESSOR',NULL, 'Prof 1'),
+(3,'Claire','PROFESSOR',NULL, 'Prof 2'),
+(4,'Julie','PARENT',NULL, 'Parent 1'),
+(5,'Thomas','PARENT',NULL, 'Parent 2'),
+(4,'Lucas','STUDENT','CM1', NULL),
+(4,'Emma','STUDENT','CE2', NULL),
+(5,'Noah','STUDENT','6e', NULL),
+(5,'Léa','STUDENT','CM2', NULL);
 
 -- SUBJECTS
 INSERT INTO subjects (name) VALUES

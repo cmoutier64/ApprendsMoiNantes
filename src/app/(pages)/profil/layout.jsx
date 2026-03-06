@@ -20,7 +20,7 @@ export default async function Profil({ children }) {
 
     return (
         <div className="flex w-full flex-row p-5 gap-5">
-            <div className="w-[30%] px-6 py-8 flex flex-col gap-8 fixed">
+            <div className="w-[25%] px-6 py-8 flex flex-col gap-8 fixed">
                 <div className="flex flex-col ">
                     <Title>
                         Bonjour {user.firstname}
@@ -32,7 +32,7 @@ export default async function Profil({ children }) {
                 <Menu MenuList={menuList} authUser={user} />
 
             </div>
-            <div className="ml-[30%] w-full">
+            <div className="ml-[25%] w-full">
                 {children}
             </div>
         </div>

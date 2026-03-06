@@ -10,11 +10,11 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-export default function ProfilPage () {
+export default function ProfilPage() {
     const authUser = useAuthUser();
     const didFetch = useRef(false);
     const router = useRouter();
-    
+
     // STATES
     const isTeacher = authUser.role === "PROFESSOR"
     const isStudent = authUser.role === "STUDENT"
@@ -34,7 +34,7 @@ export default function ProfilPage () {
     });
     const [infos, setInfos] = useState(initialInfos);
     const [newInfos, setNewInfos] = useState(false);
-    
+
     const [editing, setEditing] = useState({
         profile: false,
         email: false,
@@ -43,8 +43,8 @@ export default function ProfilPage () {
     });
 
     const [userSubjects, setUserSubjects] = useState([]);
-    const [subjectOptions, setSubjectOptions] = useState ([])
-    const [currentSubject, setCurrentSubject] = useState ([])
+    const [subjectOptions, setSubjectOptions] = useState([])
+    const [currentSubject, setCurrentSubject] = useState([])
     const [isEdit, setIsEdit] = useState(false);
 
     const handleChangeUser = (field) => (e) => {
@@ -60,7 +60,7 @@ export default function ProfilPage () {
             [field]: e.target.value,
         }));
     };
-    
+
 
     // LOADERS
 
@@ -70,7 +70,7 @@ export default function ProfilPage () {
             setInfos(data);
             setInitialInfos(data);
         }
-            
+
         else setNewInfos(true)
     };
 
@@ -84,7 +84,7 @@ export default function ProfilPage () {
         const data = await profileService.fetchProfessorSubjectsById(authUser.profile_id);
         if (data) setUserSubjects(data);
     };
-    
+
     useEffect(() => {
         if (didFetch.current) return
         if (isTeacher) loadUserSubjects();
@@ -92,12 +92,12 @@ export default function ProfilPage () {
         loadSubjectOptions();
         didFetch.current = true;
     }, [])
-    
+
     const loadUser = async () => {
         const fetchUser = await userService.fetchUserById(authUser.id)
         const refreshedUser = {
             firstname: fetchUser.firstname,
-            lastname:  fetchUser.lastname,
+            lastname: fetchUser.lastname,
             email: fetchUser.email,
         }
         setInitialUser(refreshedUser);
@@ -108,7 +108,7 @@ export default function ProfilPage () {
         loadUser();
     }, [authUser]);
 
-    
+
     // ACTIONS BOUTONS
 
     const toggleEditing = (field) => setEditing((prev) => ({ ...prev, [field]: !editing[field] }));
@@ -123,11 +123,11 @@ export default function ProfilPage () {
 
 
     const registerInfos = async () => {
-        if (newInfos) 
+        if (newInfos)
             await userService.addUserInfosById(authUser.id, infos);
         else
             await userService.updateUserInfosById(authUser.id, infos)
-        
+
         setInitialInfos(infos);
         toggleEditing("infos")
     };
@@ -168,34 +168,34 @@ export default function ProfilPage () {
                     />
                     {editing.profile ? (
                         <div className="flex justify-end gap-4">
-                            <button 
+                            <button
                                 onClick={() => cancelEditing("profile")}
                                 className="px-6 py-2 text-neutral hover:text-black cursor-pointer"
                             >
                                 Annuler
                             </button>
-                            <button 
+                            <button
                                 onClick={() => registerUser("profile")}
                                 className="btn btn-primary flex grow-0 text-white">
                                 Enregistrer
                             </button>
                         </div>
-                        
-                        )
-                    : !isStudent && (
-                        <Image
-                            src="/edit_icon.svg"
-                            className="cursor-pointer"
-                            width={40}
-                            height={40}
-                            onClick={() => toggleEditing("profile")}
-                            alt="modify"
-                        /> 
-                    )}
+
+                    )
+                        : !isStudent && (
+                            <Image
+                                src="/edit_icon.svg"
+                                className="cursor-pointer"
+                                width={40}
+                                height={40}
+                                onClick={() => toggleEditing("profile")}
+                                alt="modify"
+                            />
+                        )}
                 </div>
                 {isTeacher && (<div className="flex items-center gap-10">
                     {userSubjects.map((s) => (
-                        <div key={s.id} className="card card-xs bg-base-100 shadow-sm">
+                        <div key={`${s.id}-${s.level}`} className="card card-xs bg-base-100 shadow-sm">
                             <div className="card-body">
                                 <h2 className="card-title">{s.name}</h2>
                                 <div className="badge badge-soft badge-primary">{s.level}</div>
@@ -219,13 +219,13 @@ export default function ProfilPage () {
                     />
                     {editing.email && (
                         <div className="flex justify-end gap-4">
-                            <button 
+                            <button
                                 onClick={() => cancelEditing("email")}
                                 className="px-6 py-2 text-neutral hover:text-black cursor-pointer"
                             >
                                 Annuler
                             </button>
-                            <button 
+                            <button
                                 onClick={() => registerUser("email")}
                                 className="btn btn-primary flex grow-0 text-white"
                             >
@@ -243,7 +243,7 @@ export default function ProfilPage () {
                     />
                     {editing.password && (
                         <div className="flex justify-end gap-4">
-                            <button 
+                            <button
                                 onClick={() => toggleEditing("password")}
                                 className="px-6 py-2 text-neutral hover:text-black cursor-pointer"
                             >
@@ -300,8 +300,8 @@ export default function ProfilPage () {
                     </div>
 
                     <div className="flex justify-end gap-4">
-                
-                    
+
+
                         {editing.infos ? (
                             <><button
                                 onClick={() => cancelEditing("infos")}
@@ -310,19 +310,19 @@ export default function ProfilPage () {
                             >
                                 Annuler
                             </button>
-                            <button 
-                                onClick={() => registerInfos()}
-                                className="btn btn-primary flex grow-0 text-white"
-                            >
-                                Enregistrer les modifications
-                            </button></>
+                                <button
+                                    onClick={() => registerInfos()}
+                                    className="btn btn-primary flex grow-0 text-white"
+                                >
+                                    Enregistrer les modifications
+                                </button></>
                         ) : !isStudent && (
-                            <button 
+                            <button
                                 type="button"
                                 onClick={() => toggleEditing("infos")}
                                 className="btn btn-primary flex grow-0 text-white"
                             >
-                               Modifier
+                                Modifier
                             </button>
                         )}
                     </div>
@@ -345,8 +345,8 @@ export default function ProfilPage () {
                             options={subjectOptions}
                             onChange={(e) =>
                                 setCurrentSubject({
-                                ...currentSubject,
-                                name: e.target.value
+                                    ...currentSubject,
+                                    name: e.target.value
                                 })
                             }
                         />

@@ -7,7 +7,7 @@ export async function PUT(request, { params }) {
         const body = await request.json();
 
         // Identifier le type d'action par le corps de la requête
-        const { action, identityCardUrl, diplomaUrl, status, idIsValid, diplomaIsValid, adminComment } = body;
+        const { action, identityCardUrl, diplomaUrl, status, idIsValid, diplomaIsValid, adminComment, step } = body;
 
         let updatedValidation;
 
@@ -23,6 +23,11 @@ export async function PUT(request, { params }) {
                 status,
                 adminComment
             );
+        } else if (action === "updateStep") {
+            updatedValidation = await ProfValidationDao.updateStep(
+                profileId,
+                step
+            );
         } else if (action === "adminValidate") {
             updatedValidation = await ProfValidationDao.adminValidateDocuments(
                 profileId,
@@ -33,7 +38,7 @@ export async function PUT(request, { params }) {
             );
         } else {
             return NextResponse.json(
-                { message: "Action non spécifiée ou invalide (doit être 'updateDocuments', 'updateStatus', ou 'adminValidate')" },
+                { message: "Action non spécifiée ou invalide (doit être 'updateDocuments', 'updateStatus', 'updateStep' ou 'adminValidate')" },
                 { status: 400 }
             );
         }

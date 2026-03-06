@@ -69,6 +69,20 @@ export const validationService = {
         }
     },
 
+    // Mettre à jour l'étape côté prof
+    updateStep: async (profileId, step) => {
+        try {
+            const response = await api.put(`/validations/${profileId}`, {
+                action: "updateStep",
+                step,
+            });
+            return response.data;
+        } catch (error) {
+            console.error("Erreur lors de la mise à jour de l'étape :", error);
+            throw error;
+        }
+    },
+
     // Valider/Rejeter spécifiquement les documents (Côté Admin)
     adminValidateDocuments: async (profileId, idIsValid, diplomaIsValid, status, adminComment) => {
         try {

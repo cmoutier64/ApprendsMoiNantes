@@ -43,6 +43,15 @@ export const SubjectDAO = {
     return result.rows[0];
   },
 
+  // Supprimer tous les liens matières pour un profil (professeur)
+  clearLinksByProfId: async (profile_id) => {
+    const result = await pool.query(
+      `DELETE FROM prof_subjects WHERE prof_id = $1;`,
+      [profile_id]
+    );
+    return result.rowCount;
+  },
+
   // Créer une matière
   createSubject: async ({ name }) => {
     const result = await pool.query(

@@ -11,13 +11,13 @@ export default function DocumentsStep({ onNext, onPrevious }) {
     }
 
     return (
-        <div className="w-full max-w-2xl mx-auto py-8 animate-fade-in">
-            <h3 className="text-xl text-center font-bold mb-6 text-slate-800">
+        <div className="w-full mx-auto animate-fade-in">
+            <h3 className="text-xl text-center font-bold text-slate-800">
                 Étape 4 : Justificatifs
             </h3>
 
-            <div className="bg-white p-6 rounded-xl border border-base-200 shadow-sm">
-                <p className="text-slate-600 mb-6 font-medium">
+            <div className="bg-white p-6">
+                <p className="text-slate-600 mb-6 font-medium text-center">
                     Pour valider votre compte en tant que professeur, nous avons besoin de certains documents justificatifs.
                 </p>
 

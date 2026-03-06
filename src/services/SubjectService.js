@@ -16,11 +16,11 @@ export const subjectService = {
   },
 
   // Associer une matière et un niveau à un professeur
-  assignSubjectToProfessor: async (profileId, subjectId, level) => {
+  assignSubjectToProfessor: async (profileId, subjectId, levelId) => {
     try {
       const { data, status } = await api.post(`/profiles/${profileId}/subjects`, {
         subject_id: subjectId,
-        level: level,
+        level_id: levelId,
       });
       if (status === 201) {
         return data;

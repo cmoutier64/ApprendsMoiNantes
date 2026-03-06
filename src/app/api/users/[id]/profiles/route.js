@@ -25,7 +25,7 @@ import { ProfileDAO } from "@/dao/ProfileDao";
 export async function GET(req, res) {
   try {
     const id = (await res.params).id;
-    const profiles = await ProfileDAO.getByOwnerId(id); 
+    const profiles = await ProfileDAO.getByOwnerId(id);
     return new Response(JSON.stringify(profiles), { status: 200 });
   } catch (err) {
     console.error("GET /users/[id]/profiles error:", err.message);
@@ -79,7 +79,7 @@ export async function POST(req, res) {
   try {
     const body = await req.json();
     const id = (await res.params).id;
-    const newProfile = await ProfileDAO.createProfile({ ...body, owner_id: id }); 
+    const newProfile = await ProfileDAO.createProfile({ ...body, owner_id: id });
     return new Response(JSON.stringify(newProfile), { status: 201 });
   } catch (err) {
     console.error("POST /users/[id]/profiles error:", err.message);

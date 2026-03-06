@@ -9,6 +9,7 @@ export default function Header({ isConnect }) {
 
     const path = usePathname();
     const pageName = path.split('/')[1];
+    console.log(isConnect);
 
     return (
         <header className="w-full bg-base-200 shadow-lg fixed top-0 left-0 z-1000">

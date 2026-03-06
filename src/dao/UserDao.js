@@ -68,7 +68,7 @@ export const UserDAO = {
   },
 
   // Récupère les infos d'un utilisateur par ID
-  getUserInfosById : async (id) => {
+  getUserInfosById: async (id) => {
     const result = await pool.query("SELECT * FROM user_infos WHERE user_id = $1;", [id]);
     return result.rows[0];
   },

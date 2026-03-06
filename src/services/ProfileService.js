@@ -2,7 +2,7 @@ import toast from "react-hot-toast";
 import api from "@/app/api/api"; // ton api.js centralisé
 
 export const profileService = {
-   updateProfileById: async (id, profile) => {
+  updateProfileById: async (id, profile) => {
     try {
       const { data, status } = await api.put(`/profiles/${id}`, profile);
 
@@ -32,6 +32,20 @@ export const profileService = {
       }
     } catch (err) {
       toast.error("Erreur serveur lors de la supression");
+      return null;
+    }
+  },
+
+  // Récupérer un profil par id
+  fetchProfileById: async (id) => {
+    try {
+      const { data, status } = await api.get(`/profiles/${id}`);
+      if (status === 200) {
+        return data; // contiendra description, firstname, etc.
+      }
+      return null;
+    } catch (err) {
+      console.error(err);
       return null;
     }
   },

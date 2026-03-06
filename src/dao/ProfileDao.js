@@ -37,27 +37,27 @@ export const ProfileDAO = {
   },
 
   // Créer un profile
-  createProfile: async ({ owner_id, firstname, role, level }) => {
+  createProfile: async ({ owner_id, firstname, role, level_id, description }) => {
     const result = await pool.query(
-      `INSERT INTO profiles (owner_id, firstname, role, level_id)
-       VALUES ($1, $2, $3, $4)
+      `INSERT INTO profiles (owner_id, firstname, role, level_id, description)
+       VALUES ($1, $2, $3, $4, $5)
        RETURNING *;`,
-      [owner_id, firstname, role, level]
+      [owner_id, firstname, role, level_id, description || null]
     );
     return result.rows[0];
   },
 
   // Modifier un profile
-  modifyProfile: async ({ owner_id, firstname, role, level }, profile_id) => {
+  modifyProfile: async ({ owner_id, firstname, role, level, description }, profile_id) => {
     const result = await pool.query(
       `UPDATE profiles
        SET owner_id = $1,
            firstname = $2,
            role = $3,
-           level_id = $4
-       WHERE profiles.id = $5
+           level = $4
+       WHERE id = $5
        RETURNING *;`,
-      [owner_id, firstname, role, level, profile_id]
+      [owner_id, firstname, role, level, description || null, profile_id]
     );
     return result.rows[0];
   },
@@ -71,7 +71,7 @@ export const ProfileDAO = {
     return result.rows[0];
   },
 
-    // Retourne tous les professeurs
+  // Retourne tous les professeurs
   getProfessors: async () => {
     const result = await pool.query("SELECT * FROM profiles WHERE role = 'PROFESSOR';");
     return result.rows;

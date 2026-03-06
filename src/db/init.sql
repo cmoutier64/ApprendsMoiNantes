@@ -20,14 +20,24 @@ DROP TABLE IF EXISTS subjects CASCADE;
 DROP TABLE IF EXISTS user_infos CASCADE;
 DROP TABLE IF EXISTS levels CASCADE;
 DROP TABLE IF EXISTS users CASCADE;
+DROP TABLE IF EXISTS prof_validations CASCADE;
 
-
+DROP TYPE IF EXISTS class_level CASCADE;
 DROP TYPE IF EXISTS profile_role CASCADE;
 DROP TYPE IF EXISTS status_session CASCADE;
+DROP TYPE IF EXISTS validation_status CASCADE;
 
 -- =============================
 -- ENUMS
 -- =============================
+
+CREATE TYPE validation_status AS ENUM (
+    'BROUILLON',
+    'EN_ATTENTE_DE_VALIDATION',
+    'DOCUMENTS_MANQUANTS',
+    'VALIDE',
+    'REJETE'
+);
 
 CREATE TYPE profile_role AS ENUM (
   'PARENT',
@@ -87,6 +97,7 @@ CREATE TABLE profiles (
     firstname VARCHAR(100) NOT NULL,
     role profile_role NOT NULL,
     level_id INT,
+    description TEXT,
     click_rate INT DEFAULT 0,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE CASCADE,
@@ -135,6 +146,29 @@ CREATE TABLE sessions (
     FOREIGN KEY (prof_id) REFERENCES profiles(id) ON DELETE CASCADE,
     FOREIGN KEY (parent_id) REFERENCES profiles(id) ON DELETE CASCADE,
     FOREIGN KEY (subject_id) REFERENCES subjects(id) ON DELETE CASCADE
+);
+
+-- =============================
+-- PROF_VALIDATION
+-- =============================
+CREATE TABLE prof_validations (
+    id SERIAL PRIMARY KEY,
+    profile_id INT NOT NULL UNIQUE, -- Lien direct vers le profil
+    status validation_status NOT NULL DEFAULT 'BROUILLON',
+    step INT NOT NULL DEFAULT 1,
+    -- Documents
+    identity_card_url VARCHAR(255),
+    diploma_url VARCHAR(255),
+    
+    -- Drapeaux de vérification admin
+    id_is_valid BOOLEAN DEFAULT FALSE,
+    diploma_is_valid BOOLEAN DEFAULT FALSE,
+    
+    -- Feedback
+    admin_comment TEXT,
+    last_modified_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    
+    FOREIGN KEY (profile_id) REFERENCES profiles(id) ON DELETE CASCADE
 );
 
 -- =============================
@@ -229,16 +263,16 @@ INSERT INTO levels (name) VALUES
 ('Maternelle'),('Primaire'),('6e'),('5e'),('4e'),('3e'),('Seconde'),('Première'),('Terminale');
 
 -- PROFILES
-INSERT INTO profiles (owner_id, firstname, role, level_id) VALUES
-(1,'Admin','ADMIN',NULL),
-(2,'Paul','PROFESSOR',NULL),
-(3,'Claire','PROFESSOR',NULL),
-(4,'Julie','PARENT',NULL),
-(5,'Thomas','PARENT',NULL),
-(4,'Lucas','STUDENT',1),
-(4,'Emma','STUDENT',1),
-(5,'Noah','STUDENT',2),
-(5,'Léa','STUDENT',4);
+INSERT INTO profiles (owner_id, firstname, role, level_id, description) VALUES
+(1,'Admin','ADMIN',NULL, 'Admin'),
+(2,'Paul','PROFESSOR',NULL, 'Prof 1'),
+(3,'Claire','PROFESSOR',NULL, 'Prof 2'),
+(4,'Julie','PARENT',NULL, 'Parent 1'),
+(5,'Thomas','PARENT',NULL, 'Parent 2'),
+(4,'Lucas','STUDENT',1, NULL),
+(4,'Emma','STUDENT',1, NULL),
+(5,'Noah','STUDENT',2, NULL),
+(5,'Léa','STUDENT',4, NULL);
 
 -- SUBJECTS
 INSERT INTO subjects (name) VALUES

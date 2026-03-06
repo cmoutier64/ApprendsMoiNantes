@@ -14,20 +14,28 @@ export default function TeacherProfileStep({ onNext, onPrevious }) {
         subjects: [{ subject_id: '', levels: [] }]
     });
 
-    const availableLevels = ['CP', 'CE1', 'CE2', 'CM1', 'CM2', '6e', '5e', '4e', '3e'];
+    const availableLevels = [
+        { id: 1, name: 'Maternelle' },
+        { id: 2, name: 'Primaire' },
+        { id: 3, name: '6e' },
+        { id: 4, name: '5e' },
+        { id: 5, name: '4e' },
+        { id: 6, name: '3e' },
+        { id: 7, name: 'Seconde' },
+        { id: 8, name: 'Première' },
+        { id: 9, name: 'Terminale' },
+    ];
 
     const handleChange = (field) => (e) => {
         setProfile(prev => ({ ...prev, [field]: e.target.value }));
     };
 
     const toggleLevel = (subjectIndex, level) => {
-
-        console.log(profile);
         setProfile(prev => {
             const newSubjects = [...prev.subjects];
             const currentLevels = newSubjects[subjectIndex].levels;
-            const newLevels = currentLevels.includes(level)
-                ? currentLevels.filter(l => l !== level)
+            const newLevels = currentLevels.some(l => l.id === level.id)
+                ? currentLevels.filter(l => l.id !== level.id)
                 : [...currentLevels, level];
 
             newSubjects[subjectIndex] = { ...newSubjects[subjectIndex], levels: newLevels };
@@ -68,6 +76,8 @@ export default function TeacherProfileStep({ onNext, onPrevious }) {
             sub => sub.subject_id !== '' && sub.levels.length > 0
         );
 
+        //console.log(validSubjects);
+
         if (validSubjects.length === 0) {
             toast.error("Veuillez renseigner au moins une matière et un niveau.");
             return;
@@ -82,12 +92,13 @@ export default function TeacherProfileStep({ onNext, onPrevious }) {
                 setSubmitting(false);
                 return;
             }
-
+            console.log(validSubjects);
             // Vérification des doublons dans le formulaire avant d'envoyer à la DB
             const seen = new Set();
             for (const sub of validSubjects) {
                 for (const level of sub.levels) {
-                    const key = `${sub.subject_id}-${level}`;
+                    const key = `${sub.subject_id}-${level.id}`;
+                    //console.log(key);
                     if (seen.has(key)) {
                         toast.error("Vous avez sélectionné plusieurs fois la même matière et le même niveau.");
                         setSubmitting(false);
@@ -115,9 +126,9 @@ export default function TeacherProfileStep({ onNext, onPrevious }) {
             await subjectService.clearProfessorSubjects(profileId);
 
             for (const sub of validSubjects) {
-                for (const level of sub.levels) {
+                for (const levelObj of sub.levels) {
                     assignPromises.push(
-                        subjectService.assignSubjectToProfessor(profileId, parseInt(sub.subject_id), level)
+                        subjectService.assignSubjectToProfessor(profileId, parseInt(sub.subject_id), levelObj.id)
                     );
                 }
             }
@@ -152,11 +163,19 @@ export default function TeacherProfileStep({ onNext, onPrevious }) {
                     if (profSubjects && profSubjects.length > 0) {
                         // Grouper par ID de matière pour fusionner les niveaux d'une même matière
                         const subjectsMap = new Map();
+
+                        // Rechercher le bon objet "lvl" dans availableLevels d'après son nom (ou gérer en base plus proprement son id)
+                        const getLevelObj = (levelName) => {
+                            const found = availableLevels.find(l => l.name === levelName)
+                            return found ? found : { id: 0, name: levelName }
+                        }
+
                         profSubjects.forEach(s => {
                             if (!subjectsMap.has(s.id)) {
                                 subjectsMap.set(s.id, { subject_id: String(s.id), levels: [] });
                             }
-                            subjectsMap.get(s.id).levels.push(s.level);
+                            // On injecte l'objet level complet au lieu d'une string
+                            subjectsMap.get(s.id).levels.push(getLevelObj(s.level));
                         });
                         formattedSubjects = Array.from(subjectsMap.values());
                     }
@@ -179,7 +198,7 @@ export default function TeacherProfileStep({ onNext, onPrevious }) {
 
     return (
         <div className="w-full mx-auto animate-fade-in">
-            <h3 className="text-xl text-center font-bold mb-6 text-slate-800">
+            <h3 className="text-xl text-center font-bold text-slate-800">
                 Étape 3 : Profil professionnel
             </h3>
 
@@ -279,10 +298,10 @@ export default function TeacherProfileStep({ onNext, onPrevious }) {
 
                                     <div className="flex flex-wrap gap-2 flex-1">
                                         {availableLevels.map(lvl => {
-                                            const isActive = subjectItem.levels.includes(lvl);
+                                            const isActive = subjectItem.levels.some(l => l.id === lvl.id);
                                             return (
                                                 <button
-                                                    key={lvl}
+                                                    key={lvl.id}
                                                     onClick={() => toggleLevel(index, lvl)}
                                                     className={`px-4 py-2 rounded-md text-[14px] transition-colors flex items-center justify-center gap-[6px] h-[38px]
                                                         ${isActive
@@ -295,7 +314,7 @@ export default function TeacherProfileStep({ onNext, onPrevious }) {
                                                             <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                                                         </svg>
                                                     )}
-                                                    {lvl}
+                                                    {lvl.name}
                                                 </button>
                                             );
                                         })}

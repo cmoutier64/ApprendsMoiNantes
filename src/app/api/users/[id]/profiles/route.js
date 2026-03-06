@@ -56,7 +56,7 @@ export async function GET(req, res) {
  *             required:
  *               - firstname
  *               - role
- *               - level
+ *               - level_id
  *             properties:
  *               firstname:
  *                 type: string
@@ -65,13 +65,9 @@ export async function GET(req, res) {
  *                 type: string
  *                 enum: [STUDENT, PARENT, PROFESSOR, ADMIN]
  *                 example: "STUDENT"
- *               level:
- *                 type: string
- *                 enum: [PS, MS, GS, CP, CE1, CE2, CM1, CM2, 6e, 5e, 4e, 3e]
- *                 example: "CM1"
- *               description:
- *                 type: string
- *                 example: "Description du profil"
+ *               level_id:
+ *                 type: int
+ *                 example: "0"
  *     responses:
  *       201:
  *         description: Profil créé

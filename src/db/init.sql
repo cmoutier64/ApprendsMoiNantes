@@ -18,6 +18,7 @@ DROP TABLE IF EXISTS transactions CASCADE;
 DROP TABLE IF EXISTS profiles CASCADE;
 DROP TABLE IF EXISTS subjects CASCADE;
 DROP TABLE IF EXISTS user_infos CASCADE;
+DROP TABLE IF EXISTS levels CASCADE;
 DROP TABLE IF EXISTS users CASCADE;
 DROP TABLE IF EXISTS prof_validations CASCADE;
 
@@ -43,10 +44,6 @@ CREATE TYPE profile_role AS ENUM (
   'PROFESSOR',
   'STUDENT',
   'ADMIN'
-);
-
-CREATE TYPE class_level AS ENUM (
-  'CP','CE1','CE2','CM1','CM2','6e','5e','4e','3e'
 );
 
 CREATE TYPE status_session AS ENUM (
@@ -81,6 +78,16 @@ CREATE TABLE user_infos (
 );
 
 -- =============================
+-- LEVELS
+-- =============================
+
+CREATE TABLE levels (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL UNIQUE
+);
+
+
+-- =============================
 -- PROFILES
 -- =============================
 
@@ -89,11 +96,12 @@ CREATE TABLE profiles (
     owner_id INT NOT NULL,
     firstname VARCHAR(100) NOT NULL,
     role profile_role NOT NULL,
-    level class_level,
+    level_id INT,
     description TEXT,
     click_rate INT DEFAULT 0,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE CASCADE
+    FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (level_id) REFERENCES levels(id)
 );
 
 -- =============================
@@ -112,9 +120,10 @@ CREATE TABLE subjects (
 CREATE TABLE prof_subjects (
     prof_id INT NOT NULL,
     subject_id INT NOT NULL,
-    level class_level NOT NULL,
-    PRIMARY KEY (prof_id, subject_id, level),
+    level_id INT NOT NULL,
+    PRIMARY KEY (prof_id, subject_id, level_id),
     FOREIGN KEY (prof_id) REFERENCES profiles(id) ON DELETE CASCADE,
+    FOREIGN KEY (level_id) REFERENCES levels(id) ON DELETE CASCADE,
     FOREIGN KEY (subject_id) REFERENCES subjects(id) ON DELETE CASCADE
 );
 
@@ -249,26 +258,30 @@ INSERT INTO user_infos (user_id, city, address, code, tel, parental_pin) VALUES
 (4,'Paris','25 Rue des Parents','75000','0600000003', 1234),
 (5,'Lille','8 Rue des Enfants','59000','0600000004', 1234);
 
+-- SUBJECTS
+INSERT INTO levels (name) VALUES
+('Maternelle'),('Primaire'),('6e'),('5e'),('4e'),('3e'),('Seconde'),('Première'),('Terminale');
+
 -- PROFILES
-INSERT INTO profiles (owner_id, firstname, role, level, description) VALUES
+INSERT INTO profiles (owner_id, firstname, role, level_id, description) VALUES
 (1,'Admin','ADMIN',NULL, 'Admin'),
 (2,'Paul','PROFESSOR',NULL, 'Prof 1'),
 (3,'Claire','PROFESSOR',NULL, 'Prof 2'),
 (4,'Julie','PARENT',NULL, 'Parent 1'),
 (5,'Thomas','PARENT',NULL, 'Parent 2'),
-(4,'Lucas','STUDENT','CM1', NULL),
-(4,'Emma','STUDENT','CE2', NULL),
-(5,'Noah','STUDENT','6e', NULL),
-(5,'Léa','STUDENT','CM2', NULL);
+(4,'Lucas','STUDENT',1, NULL),
+(4,'Emma','STUDENT',1, NULL),
+(5,'Noah','STUDENT',2, NULL),
+(5,'Léa','STUDENT',4, NULL);
 
 -- SUBJECTS
 INSERT INTO subjects (name) VALUES
 ('Mathématiques'),('Français'),('Physique'),('Chimie'),('Anglais'),('Histoire');
 
 -- PROF_SUBJECTS
-INSERT INTO prof_subjects (prof_id, subject_id, level) VALUES
-(2,1,'CM1'),(2,2,'CE2'),(2,3,'6e'),
-(3,5,'CM2'),(3,6,'6e');
+INSERT INTO prof_subjects (prof_id, subject_id, level_id) VALUES
+(2,1,1),(2,2,1),(2,3,3),
+(3,5,4),(3,6,3);
 
 -- SESSIONS
 INSERT INTO sessions (prof_id, parent_id, subject_id, title, start_time, end_time, visio, price) VALUES

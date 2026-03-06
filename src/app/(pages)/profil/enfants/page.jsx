@@ -3,6 +3,7 @@
 import InputField from "@/components/InputField";
 import { useAuthUser } from "@/components/providers/userProvider";
 import SelectField from "@/components/SelectField";
+import { levelService } from "@/services/LevelService";
 import { profileService } from "@/services/ProfileService";
 import { userService } from "@/services/UserService";
 import Image from "next/image";
@@ -13,13 +14,19 @@ export default function ChildsProfil() {
 
     const [childs, setChilds] = useState([]);
     const [isEdit, setIsEdit] = useState(false);
+    const [levelOptions, setLevelOptions] = useState([]);
     const [parentalPin, setParentalPin] = useState(null);
     const [currentChild, setCurrentChild] = useState({
         firstname: "",
         level: ""
     });
 
-    const LEVELS_OPTIONS = ['PS', 'MS', 'GS', 'CP', 'CE1', 'CE2', 'CM1', 'CM2', '6e', '5e', '4e', '3e']
+    const loadLevelOptions = async () => {
+        const data = await levelService.fetchAllLevels();
+        if (data) {
+            setLevelOptions(data)
+        }
+    };
 
     const loadChilds = async () => {
         const data = await userService.fetchProfilesByParentId(id);
@@ -46,6 +53,7 @@ export default function ChildsProfil() {
     useEffect(() => {
         loadChilds();
         loadParentalPin();
+        loadLevelOptions();
     }, []);
     
     const registerParentalPin = async () => {
@@ -233,7 +241,7 @@ export default function ChildsProfil() {
 
                        <SelectField
                             value={currentChild.level}
-                            options={LEVELS_OPTIONS}
+                            options={levelOptions}
                             onChange={(e) =>
                                 setCurrentChild({
                                 ...currentChild,

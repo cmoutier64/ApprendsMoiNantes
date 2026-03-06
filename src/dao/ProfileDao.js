@@ -4,7 +4,9 @@ export const ProfileDAO = {
   // Récupérer un profile par ID
   getById: async (id) => {
     const result = await pool.query(
-      "SELECT * FROM profiles WHERE id = $1",
+      `SELECT profiles.*, levels.name AS level
+      FROM profiles
+      LEFT JOIN levels ON profiles.level_id = levels.id WHERE profiles.id = $1`,
       [id]
     );
     return result.rows[0];
@@ -25,19 +27,22 @@ export const ProfileDAO = {
   // Récupérer les profiles appartenant à un user (ex parent -> enfants)
   getByOwnerId: async (ownerId) => {
     const result = await pool.query(
-      "SELECT * FROM profiles WHERE owner_id = $1",
+      `SELECT profiles.*, levels.name AS level
+      FROM profiles
+      LEFT JOIN levels ON profiles.level_id = levels.id 
+      WHERE owner_id = $1`,
       [ownerId]
     );
     return result.rows;
   },
 
   // Créer un profile
-  createProfile: async ({ owner_id, firstname, role, level, description }) => {
+  createProfile: async ({ owner_id, firstname, role, level_id, description }) => {
     const result = await pool.query(
-      `INSERT INTO profiles (owner_id, firstname, role, level, description)
+      `INSERT INTO profiles (owner_id, firstname, role, level_id, description)
        VALUES ($1, $2, $3, $4, $5)
        RETURNING *;`,
-      [owner_id, firstname, role, level, description || null]
+      [owner_id, firstname, role, level_id, description || null]
     );
     return result.rows[0];
   },
@@ -49,9 +54,8 @@ export const ProfileDAO = {
        SET owner_id = $1,
            firstname = $2,
            role = $3,
-           level = $4,
-           description = $5
-       WHERE id = $6
+           level = $4
+       WHERE id = $5
        RETURNING *;`,
       [owner_id, firstname, role, level, description || null, profile_id]
     );

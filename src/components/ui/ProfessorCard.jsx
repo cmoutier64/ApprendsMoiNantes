@@ -1,14 +1,18 @@
-import { userService } from "@/services/UserService";
-import { useEffect, useState } from "react"; 
 import { SkeletonProfessorCard } from "./SkeletonProfessorCard";
+import { useRouter } from "next/navigation";
 
 export default function ProfessorCard({expand = false, skeleton = false, professor={firstname: 'Prenom', lastname: 'Nom', city: 'Ville'}}) {
 
     if (skeleton) return (<SkeletonProfessorCard/>);
 
+    const router = useRouter()
+
+    const ShowProfProfile = () => {
+        router.push(`/search/${professor.id}`)
+    }
     return (
         
-        <div className="flex-col align-center justify-center items-center card h-auto w-[508px] shrink-0">
+        <div className="flex-col align-center justify-center items-center card h-auto w-[508px] shrink-0" onClick={ShowProfProfile}>
 
             <div className="w-full relative rounded-[2rem] overflow-hidden cursor-pointer group h-auto mb-4">
                 <img

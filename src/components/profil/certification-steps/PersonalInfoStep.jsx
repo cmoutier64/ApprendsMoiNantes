@@ -140,12 +140,12 @@ export default function PersonalInfoStep({ onNext, onPrevious }) {
 
     return (
         <div className="w-full mx-auto animate-fade-in">
-            <h3 className="text-xl text-center font-bold mb-6 text-slate-800">
+            <h3 className="text-xl text-center font-bold mb-6">
                 Étape 2 : Informations personnelles
             </h3>
 
             <div className="bg-white p-6 rounded-xl">
-                <p className="text-slate-600 mb-6 text-center">
+                <p className="text-accent mb-6 text-center">
                     Renseignez vos coordonnées, votre adresse, et d'autres informations d'identité.
                 </p>
 
@@ -220,7 +220,7 @@ export default function PersonalInfoStep({ onNext, onPrevious }) {
                 </div>
 
                 <div className="flex justify-between mt-8 pt-4 border-t border-base-200">
-                    <button onClick={onPrevious} className="btn btn-outline text-slate-600" disabled={submitting}>
+                    <button onClick={onPrevious} className="btn btn-outline" disabled={submitting}>
                         Retour
                     </button>
                     <button onClick={handleNextStep} className="btn btn-primary text-white px-8" disabled={submitting}>

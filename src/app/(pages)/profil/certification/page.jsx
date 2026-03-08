@@ -111,11 +111,14 @@ export default function Certification() {
     }
 
     return (
-        <div className="w-full min-h-[600px] p-4  bg-base-100 rounded-xl flex flex-col items-center">
-            {/* Header / Stepper Progress */}
-            <div className="w-full mb-8">
-                <ValidationStepper currentStep={currentStep} />
+       <div className="bg-white p-6 rounded-lg flex flex-col gap-15">
+            <div>
+                <h3 className="text-xl font-bold text-neutral">Validation</h3>
+                <div className="grow h-[3px]  bg-[#F6F6F6] my-5"></div>
             </div>
+
+            {/* Header / Stepper Progress */}
+            <ValidationStepper currentStep={currentStep} />
 
             {/* Content Area for Steps */}
             <div className="w-full px-4 md:px-10 flex-1 flex items-start justify-center">

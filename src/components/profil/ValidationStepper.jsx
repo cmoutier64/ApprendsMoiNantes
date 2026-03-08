@@ -10,8 +10,8 @@ export default function ValidationStepper({ currentStep = 1 }) {
     ];
 
     return (
-        <div className="w-full max-w-4xl mx-auto py-10 px-0">
-            <h2 className="text-xl md:text-2xl font-bold text-center text-slate-700 mb-16">
+        <div>
+            <h2 className="text-xl md:text-2xl font-bold text-center mb-16">
                 Plus que quelques étapes pour valider ton compte  et commencer à enseigner !
             </h2>
 
@@ -50,12 +50,12 @@ export default function ValidationStepper({ currentStep = 1 }) {
                     return (
                         <div key={index} className="flex flex-col items-center w-1/5 relative z-10">
                             <div className={`w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center transition-colors duration-500 shadow-sm border-[4px] border-base-100
-                                ${isActive ? 'bg-orange-500 text-white' : 'bg-orange-200 text-white'}`}>
+                                ${isActive ? 'bg-primary text-white' : 'bg-primary text-white'}`}>
                                 <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 md:h-6 md:w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3.5}>
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                                 </svg>
                             </div>
-                            <span className="mt-3 text-[10px] md:text-sm font-medium text-center text-slate-600 px-1 leading-tight">
+                            <span className="mt-3 text-[10px] md:text-sm font-medium text-center px-1 leading-tight">
                                 {step}
                             </span>
                         </div>

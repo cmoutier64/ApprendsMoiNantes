@@ -12,12 +12,12 @@ export default function DocumentsStep({ onNext, onPrevious }) {
 
     return (
         <div className="w-full mx-auto animate-fade-in">
-            <h3 className="text-xl text-center font-bold text-slate-800">
+            <h3 className="text-xl text-center font-bold">
                 Étape 4 : Justificatifs
             </h3>
 
             <div className="bg-white p-6">
-                <p className="text-slate-600 mb-6 font-medium text-center">
+                <p className="text-accent mb-6 font-medium text-center">
                     Pour valider votre compte en tant que professeur, nous avons besoin de certains documents justificatifs.
                 </p>
 

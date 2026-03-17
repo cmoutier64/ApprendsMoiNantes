@@ -1,60 +1,85 @@
 import toast from "react-hot-toast";
 import api from "@/app/api/api";
+import { io } from "socket.io-client";
+
+let socket = null;
 
 export const conversationService = {
-    // Récupérer les conversations d'un user
-    fetchConversationsByProfile: async (profileId) => {
-        try {
-            const { data, status } = await api.get(`profiles/${profileId}/conversations`);
+  // --- REST API ---
 
-            if (status === 200) {
-                toast.success("Conversations chargées");
-                console.log("CONVERSATIONS TROUVEES : ", data)
-                return data;
-            } else {
-                toast.error("Impossible de récupérer les conversations");
-                return [];
-            }
-        } catch (err) {
-            console.error(err);
-            toast.error("Erreur connexion serveur");
-            return [];
-        }
-    },
-
-    // Récupérer les messages d'une conversation
-    fetchMessages: async (conversationId) => {
-        try {
-            const { data, status } = await api.get(`/conversations/${conversationId}/messages`);
-            if (status === 200) {
-                return data;
-            } else {
-                toast.error("Impossible de récupérer les messages");
-                return [];
-            }
-        } catch (err) {
-            console.error(err);
-            toast.error("Erreur serveur");
-            return [];
-        }
-    },
-
-    sendMessage: async (conversationId, senderId, content) => {
-        try {
-            const { data, status } = await api.post(`/conversations/${conversationId}/messages`, {
-                senderId,
-                content
-            });
-            if (status === 201) {
-                return data;
-            } else {
-                toast.error("Erreur lors de l'envoi");
-                return null;
-            }
-        } catch (err) {
-            console.error(err);
-            toast.error("Erreur serveur");
-            return null;
-        }
+  fetchConversationsByProfile: async (profileId) => {
+    try {
+      const { data, status } = await api.get(`profiles/${profileId}/conversations`);
+      if (status === 200) return data;
+      toast.error("Impossible de récupérer les conversations");
+      return [];
+    } catch (err) {
+      console.error(err);
+      toast.error("Erreur connexion serveur");
+      return [];
     }
+  },
+
+  fetchMessages: async (conversationId) => {
+    try {
+      const { data, status } = await api.get(`/conversations/${conversationId}/messages`);
+      if (status === 200) return data;
+      toast.error("Impossible de récupérer les messages");
+      return [];
+    } catch (err) {
+      console.error(err);
+      toast.error("Erreur serveur");
+      return [];
+    }
+  },
+
+  sendMessage: async (conversationId, senderId, content) => {
+    try {
+      const { data, status } = await api.post(`/conversations/${conversationId}/messages`, { senderId, content });
+      if (status === 201) return data;
+      toast.error("Erreur lors de l'envoi");
+      return null;
+    } catch (err) {
+      console.error(err);
+      toast.error("Erreur serveur");
+      return null;
+    }
+  },
+
+  // --- SOCKET.IO ---
+
+  initSocket: (profileId, onNewMessage) => {
+    if (socket) return socket; // déjà initialisé
+
+    socket = io("http://localhost:4000"); // adapter si port différent
+
+    socket.on("connect", () => {
+      console.log("Socket connecté:", socket.id);
+      if (profileId) socket.emit("register", profileId);
+    });
+
+    socket.on("newMessage", (msg) => {
+      if (onNewMessage) onNewMessage(msg);
+    });
+
+    return socket;
+  },
+
+  disconnectSocket: () => {
+    if (socket) {
+      socket.disconnect();
+      socket = null;
+    }
+  },
+
+  emitMessage: (msg, receiverId) => {
+    if (socket) {
+        socket.emit("sendMessage", {
+            conversationId: msg.conversation_id,
+            senderId: msg.sender_id,
+            content: msg.content,
+            receiverId: receiverId
+        });
+    }
+  }
 };

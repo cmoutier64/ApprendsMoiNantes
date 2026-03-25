@@ -88,13 +88,13 @@ export default function ChildsProfil() {
         if (isEdit) {
             await profileService.updateProfileById(currentChild.id, {
                 firstname: currentChild.firstname,
-                level: currentChild.level,
+                level_id: currentChild.level,
                 owner_id: id
             });
         } else {
             await userService.addChildOnParentId(id, {
                 firstname: currentChild.firstname,
-                level: currentChild.level,
+                level_id: currentChild.level,
             });
         }
 

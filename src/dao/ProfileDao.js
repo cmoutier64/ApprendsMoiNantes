@@ -48,17 +48,18 @@ export const ProfileDAO = {
   },
 
   // Modifier un profile
-  modifyProfile: async ({ owner_id, firstname, role, level_id, description }, profile_id) => {
+  modifyProfile: async ({ owner_id, firstname, role, level_id, description, profile_pic }, profile_id) => {
     const result = await pool.query(
       `UPDATE profiles
        SET owner_id = $1,
            firstname = $2,
            role = $3,
            level_id = $4,
-           description = $5
-       WHERE id = $6
+           description = $5,
+           profile_pic = $6
+       WHERE id = $7
        RETURNING *;`,
-      [owner_id, firstname, role, level_id || null, description || null, profile_id]
+      [owner_id, firstname, role, level_id || null, description || null, profile_pic || null, profile_id]
     );
     return result.rows[0];
   },
@@ -75,6 +76,12 @@ export const ProfileDAO = {
   // Retourne tous les professeurs
   getProfessors: async () => {
     const result = await pool.query("SELECT * FROM profiles WHERE role = 'PROFESSOR';");
+    return result.rows;
+  },
+
+  // Retourne tous les professeurs certifiés
+  getCertifiedProfessors: async () => {
+    const result = await pool.query("SELECT * FROM profiles WHERE role = 'PROFESSOR' AND is_certified = TRUE;");
     return result.rows;
   },
 };

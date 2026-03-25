@@ -73,7 +73,6 @@ CREATE TABLE user_infos (
     code VARCHAR(20),
     tel VARCHAR(30),
     parental_pin SMALLINT,
-    profile_pic TEXT,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
@@ -100,6 +99,8 @@ CREATE TABLE profiles (
     description TEXT,
     click_rate INT DEFAULT 0,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    profile_pic TEXT,
+    is_certified BOOLEAN DEFAULT FALSE,
     FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (level_id) REFERENCES levels(id)
 );
@@ -263,16 +264,16 @@ INSERT INTO levels (name) VALUES
 ('Maternelle'),('Primaire'),('6e'),('5e'),('4e'),('3e'),('Seconde'),('Première'),('Terminale');
 
 -- PROFILES
-INSERT INTO profiles (owner_id, firstname, role, level_id, description) VALUES
-(1,'Admin','ADMIN',NULL, 'Admin'),
-(2,'Paul','PROFESSOR',NULL, 'Prof 1'),
-(3,'Claire','PROFESSOR',NULL, 'Prof 2'),
-(4,'Julie','PARENT',NULL, 'Parent 1'),
-(5,'Thomas','PARENT',NULL, 'Parent 2'),
-(4,'Lucas','STUDENT',1, NULL),
-(4,'Emma','STUDENT',1, NULL),
-(5,'Noah','STUDENT',2, NULL),
-(5,'Léa','STUDENT',4, NULL);
+INSERT INTO profiles (owner_id, firstname, role, level_id,is_certified, description) VALUES
+(1,'Admin','ADMIN',NULL, TRUE, 'Admin'),
+(2,'Paul','PROFESSOR',NULL, TRUE, 'Prof 1'),
+(3,'Claire','PROFESSOR',NULL, TRUE, 'Prof 2'),
+(4,'Julie','PARENT',NULL, TRUE, 'Parent 1'),
+(5,'Thomas','PARENT',NULL, TRUE, 'Parent 2'),
+(4,'Lucas','STUDENT',1, TRUE, NULL),
+(4,'Emma','STUDENT',1, TRUE, NULL),
+(5,'Noah','STUDENT',2, TRUE, NULL),
+(5,'Léa','STUDENT',4, TRUE, NULL);
 
 -- SUBJECTS
 INSERT INTO subjects (name) VALUES

@@ -2,33 +2,114 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState, useEffect } from "react";
+import { validationService } from "@/services/ValidationService";
 
+const STATUS_CONFIG = {
+    BROUILLON: {
+        icon: "fa-solid fa-pen-to-square",
+        text: "Certification à compléter", 
+        textHover: "Veuillez compléter votre certification pour enseigner",
+        badgeBg: "bg-slate-100",
+        badgeText: "text-slate-700",
+        badgeBorder: "border-slate-300",
+        ringColor: "ring-slate-400",
+    },
+    EN_ATTENTE_DE_VALIDATION: {
+        icon: "fa-solid fa-hourglass-half",
+        text: "Profil en cours d'examen",
+        textHover: "Votre profil est en cours d'examen",
+        badgeBg: "bg-amber-100",
+        badgeText: "text-amber-700",
+        badgeBorder: "border-amber-300",
+        ringColor: "ring-amber-400",
+    },
+    DOCUMENTS_MANQUANTS: {
+        icon: "fa-solid fa-file-circle-exclamation",
+        text: "Documents requis",
+        textHover: "Veuillez fournir les documents requis pour enseigner",
+        badgeBg: "bg-orange-100",
+        badgeText: "text-orange-700",
+        badgeBorder: "border-orange-300",
+        ringColor: "ring-orange-400",
+    },
+    REJETE: {
+        icon: "fa-solid fa-circle-xmark",
+        text: "Refusée",
+        textHover: "Votre profil a été refusé",
+        badgeBg: "bg-red-100",
+        badgeText: "text-red-700",
+        badgeBorder: "border-red-300",
+        ringColor: "ring-red-500",
+    },
+};
 
 export default function Header({ isConnect }) {
 
-
     const path = usePathname();
     const pageName = path.split('/')[1];
-    console.log(isConnect);
+    const [profilePic, setProfilePic] = useState(null);
+    const [picError, setPicError] = useState(false);
+    const [validationStatus, setValidationStatus] = useState(null);
+
+    // Récupérer la photo de profil via l'API et le statut de validation
+    useEffect(() => {
+        if (!isConnect?.profile_id) return;
+        
+        const fetchProfileData = async () => {
+            try {
+                // Fetch profile pic
+                const res = await fetch(`/api/profiles/${isConnect.profile_id}`);
+                if (res.ok) {
+                    const data = await res.json(); 
+                    if (data.profile_pic) {
+                        setProfilePic(data.profile_pic);
+                    }
+                }
+
+                // Fetch validation status if user is a professor
+                if (isConnect.role === 'PROFESSOR') {
+                    const validation = await validationService.getValidationByProfileId(isConnect.profile_id);
+                    if (validation?.status) {
+                        setValidationStatus(validation.status);
+                    }
+                }
+            } catch (err) {
+                console.error("Erreur lors de la récupération des données de profil:", err);
+            }
+        };
+
+        fetchProfileData();
+    }, [isConnect?.profile_id, isConnect?.role]);
+
+    const statusConfig = validationStatus ? STATUS_CONFIG[validationStatus] : null;
+    const ringClass = (isConnect?.role === 'PROFESSOR' && statusConfig) 
+        ? `ring-2 ring-offset-2 ring-offset-base-200 ${statusConfig.ringColor}` 
+        : '';
 
     return (
-        <header className="w-full bg-base-200 shadow-lg fixed top-0 left-0 z-1000">
-            <div className="navbar justify-between px-20">
-                <div className="flex items-center">
-                    <Image
-                        src="/logo.svg"
-                        width={40}
-                        height={40}
-                        className="rounded-md"
-                        alt="logo app"
-                    />
-                    <div className="flex-1">
-                        <Link href="/" className="text-xl font-bold">
-                            Apprends<span className="text-primary">Moi</span>
-                        </Link>
+        <header className="w-full bg-base-200 shadow-lg fixed top-0 left-0 z-[1000]">
+            <div className="navbar justify-between px-6 md:px-20">
+                <div className="flex items-center gap-6">
+                    <div className="flex items-center">
+                        <Image
+                            src="/logo.svg"
+                            width={40}
+                            height={40}
+                            className="rounded-md"
+                            alt="logo app"
+                        />
+                        <div className="flex-1 ml-2">
+                            <Link href="/" className="text-xl font-bold">
+                                Apprends<span className="text-primary">Moi</span>
+                            </Link>
+                        </div>
                     </div>
+                    
+                    
                 </div>
-                <div className="flex-none">
+                
+                <div className="flex-none hidden lg:flex">
                     <ul className="menu menu-horizontal text-base font-medium px-1 gap-2">
                         <li className={pageName === '' ? 'font-bold' : ''}><Link href="/">Accueil</Link></li>
                         <li className={pageName === 'search' ? 'font-bold' : ''}><Link href="/search">Recherche</Link></li>
@@ -38,7 +119,21 @@ export default function Header({ isConnect }) {
                             <li className={pageName === 'messages' ? 'font-bold' : ''}><Link href="/messages">Messagerie</Link></li>
                         )}
                     </ul>
-                </div>
+                </div> 
+
+                {/* Badge de certification dans la navbar à gauche */}
+                    {isConnect?.role === 'PROFESSOR' && statusConfig && validationStatus !== 'VALIDE' && (
+                        <Link href="/profil/certification" className="hidden sm:flex" title={statusConfig.textHover}>
+                            <div className={`
+                                flex items-center gap-1.5 px-3 py-1.5 rounded-full border shadow-sm
+                                ${statusConfig.badgeBg} ${statusConfig.badgeText} ${statusConfig.badgeBorder}
+                                text-xs font-semibold tracking-wide hover:opacity-80 transition-opacity cursor-pointer
+                            `}>
+                                <i className={`${statusConfig.icon} text-[10px]`} />
+                                {statusConfig.text}
+                            </div>
+                        </Link>
+                    )}
                 {!isConnect ? (
                     <div className="flex-none">
                         <ul className="menu menu-horizontal gap-2">
@@ -47,14 +142,30 @@ export default function Header({ isConnect }) {
                         </ul>
                     </div>
                 ) : (
-                    <Link href="/profil">
-                        <Image
-                            src="/profil_icon.svg"
-                            width={35}
-                            height={35}
-                            alt="profil icon"
-                        />
-                    </Link>
+                    <div className="flex-none pl-4">
+                        <Link href="/profil" className="block p-1">
+                            {profilePic && !picError ? (
+                                <img
+                                    src={profilePic}
+                                    width={35}
+                                    height={35}
+                                    alt="profil"
+                                    className={`rounded-full object-cover w-[35px] h-[35px] transition-transform hover:scale-105 ${ringClass}`}
+                                    onError={() => setPicError(true)}
+                                />
+                            ) : (
+                                <div className={`rounded-full bg-white transition-transform hover:scale-105 ${ringClass}`}>
+                                    <Image
+                                        src="/profil_icon.svg"
+                                        width={35}
+                                        height={35}
+                                        alt="profil icon"
+                                        className="rounded-full"
+                                    />
+                                </div>
+                            )}
+                        </Link>
+                    </div>
                 )}
             </div>
         </header>

@@ -7,8 +7,8 @@ import { useRouter } from "next/navigation";
 
 export default function Hero() {
     const [filters, setFilters] = useState({
-        level: "",
-        subject: "",
+        level: [],
+        subject: [],
         city: ""
     });
 
@@ -17,8 +17,8 @@ export default function Hero() {
     const handleSearch = () => {
         const params = new URLSearchParams();
 
-        if (filters.level) params.set("level", filters.level);
-        if (filters.subject) params.set("subject", filters.subject);
+        if (filters.level && filters.level.length > 0) params.set("level", filters.level.join(","));
+        if (filters.subject && filters.subject.length > 0) params.set("subject", filters.subject.join(","));
         if (filters.city) params.set("city", filters.city);
 
         router.push(`/search?${params.toString()}`);

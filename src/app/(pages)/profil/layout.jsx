@@ -1,7 +1,7 @@
 import Menu from "@/components/profil/Menu";
-import { useAuthUser } from "@/components/providers/userProvider";
 import Title from "@/components/Title";
 import { cookies } from "next/headers";
+
 
 export default async function Profil({ children }) {
     const token = (await cookies()).get("authToken")?.value;
@@ -30,6 +30,7 @@ export default async function Profil({ children }) {
                     </p>
                 </div>
                 <Menu MenuList={menuList} authUser={user} />
+
 
             </div>
             <div className="ml-[25%] w-full">

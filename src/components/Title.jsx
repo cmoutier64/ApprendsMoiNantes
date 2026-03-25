@@ -1,9 +1,9 @@
 import Image from "next/image";
 
-export default function Title ({ children }) {
+export default function Title ({ children, className }) {
   
   return (
-    <div className="relative inline-flex items-center mb-4">
+    <div className={`relative inline-flex items-center ${className}`}>
       <div className="absolute top-1/2 left-0 transform -translate-y-1/2 z-0">
         <Image
             src="/Circles_title.svg"

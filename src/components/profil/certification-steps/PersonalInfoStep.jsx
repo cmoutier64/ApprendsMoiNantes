@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import InputField from '@/components/InputField';
+import AddressAutocomplete from '@/components/AddressAutocomplete';
+import CityAutocomplete from '@/components/CityAutocomplete';
 import { userService } from "@/services/UserService";
 import { subjectService } from "@/services/SubjectService";
 import { useAuthUser } from '@/components/providers/userProvider';
@@ -77,6 +79,15 @@ export default function PersonalInfoStep({ onNext, onPrevious }) {
         setInfos((prev) => ({
             ...prev,
             tel: groups.join(' '),
+        }));
+    };
+
+    const handleChangeCode = (e) => {
+        const digits = e.target.value.replace(/\D/g, '').slice(0, 5);
+        //const groups = digits.match(/.{1,2}/g) || [];
+        setInfos((prev) => ({
+            ...prev,
+            code: digits,
         }));
     };
 
@@ -168,39 +179,43 @@ export default function PersonalInfoStep({ onNext, onPrevious }) {
 
                     <div className='col-span-2 grid grid-cols-3 gap-4'>
 
-                        <InputField
-                            type="text"
-                            label="Adresse"
+                        <AddressAutocomplete
                             value={infos.address}
                             readOnly={false}
-                            width='full'
-                            placeholder="27 rue de la Margueritte"
                             onChange={handleChangeInfos("address")}
+                            onSelect={(selected) => setInfos(prev => ({
+                                ...prev,
+                                address: selected.address,
+                                city: selected.city,
+                                code: selected.code,
+                            }))}
                             error={!!fieldErrors.address}
                             errorMessage={fieldErrors.address}
                         />
 
-                        <InputField
-                            type="text"
-                            label="Ville"
+                        <CityAutocomplete
                             value={infos.city}
                             readOnly={false}
-                            placeholder="Paris"
                             width='70%'
                             onChange={handleChangeInfos("city")}
+                            onSelect={(selected) => setInfos(prev => ({
+                                ...prev,
+                                city: selected.city,
+                                code: selected.code,
+                            }))}
                             error={!!fieldErrors.city}
                             errorMessage={fieldErrors.city}
                         />
 
 
                         <InputField
-                            type="number"
+                            type="tel"
                             label="Code postal"
                             value={infos.code}
                             readOnly={false}
                             width="1/2"
                             placeholder="75000"
-                            onChange={handleChangeInfos("code")}
+                            onChange={handleChangeCode}
                             error={!!fieldErrors.code}
                             errorMessage={fieldErrors.code}
                         />
@@ -212,7 +227,7 @@ export default function PersonalInfoStep({ onNext, onPrevious }) {
                         value={infos.tel}
                         width='1/2'
                         readOnly={false}
-                        placeholder="+33 06 00 00 00 00"
+                        placeholder="06 00 00 00 00"
                         onChange={handleChangeTel}
                         error={!!fieldErrors.tel}
                         errorMessage={fieldErrors.tel}

@@ -63,7 +63,7 @@ export default function DocumentsStep({ onNext, onPrevious }) {
 
 
                     <div className="flex flex-col gap-2">
-                        <label className="font-semibold text-slate-700">Justificatif de domicile (moins de 3 mois)</label>
+                        <label className="font-semibold text-slate-700">Diplôme</label>
                         <input type="file" className="file-input file-input-bordered w-full max-w-xs" />
                     </div>
 

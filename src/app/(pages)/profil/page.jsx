@@ -4,6 +4,8 @@ import InputField from "@/components/InputField";
 import { useAuthUser } from "@/components/providers/userProvider";
 import SelectField from "@/components/SelectField";
 import { profileService } from "@/services/ProfileService";
+import AddressAutocomplete from "@/components/AddressAutocomplete";
+import CityAutocomplete from "@/components/CityAutocomplete";
 import { subjectService } from "@/services/SubjectService";
 import { userService } from "@/services/UserService";
 import Image from "next/image";
@@ -47,6 +49,42 @@ export default function ProfilPage() {
     const [currentSubject, setCurrentSubject] = useState([])
     const [isEdit, setIsEdit] = useState(false);
 
+    const [profilePic, setProfilePic] = useState(null);
+
+    const loadProfilePic = async () => {
+        if (!authUser?.profile_id) return;
+        const profile = await profileService.fetchProfileById(authUser.profile_id);
+        if (profile?.profile_pic) {
+            setProfilePic(profile.profile_pic);
+        }
+    };
+
+    const handleProfilePicUpload = async (e) => {
+        const file = e.target.files?.[0];
+        if (!file || !authUser?.profile_id) return;
+
+        const formData = new FormData();
+        formData.append("file", file);
+        formData.append("documentType", "picture");
+
+        try {
+            const res = await fetch(`/api/upload/${authUser.profile_id}`, {
+                method: "POST",
+                body: formData,
+            });
+
+            if (res.ok) {
+                const data = await res.json();
+                setProfilePic(data.path);
+                router.refresh();
+            } else {
+                console.error("Erreur lors de l'upload de la photo de profil");
+            }
+        } catch (error) {
+            console.error("Erreur d'upload", error);
+        }
+    };
+
     const handleChangeUser = (field) => (e) => {
         setUserData((prev) => ({
             ...prev,
@@ -70,14 +108,13 @@ export default function ProfilPage() {
             setInfos(data);
             setInitialInfos(data);
         }
-
         else setNewInfos(true)
+        console.log(data);
     };
 
     const loadSubjectOptions = async () => {
         const data = await subjectService.fetchAllSubjects();
         if (data) setSubjectOptions(data)
-        console.log(data)
     };
 
     const loadUserSubjects = async () => {
@@ -106,6 +143,7 @@ export default function ProfilPage() {
 
     useEffect(() => {
         loadUser();
+        loadProfilePic();
     }, [authUser]);
 
 
@@ -144,54 +182,79 @@ export default function ProfilPage() {
             <div>
                 <h3 className="text-xl font-bold text-neutral">Profil</h3>
                 <div className="grow h-[3px]  bg-[#F6F6F6] my-5"></div>
-                <div className="flex items-center gap-15">
-                    <Image
-                        src="/profil_icon.svg"
-                        width={160}
-                        height={160}
-                        alt="photo de profil"
-                    />
-                    <InputField
-                        type="text"
-                        label="Prénom"
-                        readOnly={!editing.profile}
-                        value={userData.firstname}
-                        onChange={handleChangeUser("firstname")}
-                    />
+                <div className="flex flex-col md:flex-row items-start md:items-center gap-6 md:gap-8 w-full">
+                    {/* Profile Picture */}
+                    <div className="relative group rounded-full w-24 h-24 md:w-32 md:h-32 overflow-hidden bg-base-200 border border-gray-100 shrink-0 shadow-sm mx-auto md:mx-0">
+                        <img
+                            src={profilePic || "/profil_icon.svg"} 
+                            alt="photo de profil"
+                            className="w-full h-full object-cover"
+                        />
+                        <label className="absolute inset-0 bg-black/50 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
+                            <i className="fa-solid fa-camera text-white text-3xl mb-1"></i>
+                            <span className="text-white text-xs font-medium">Modifier</span>
+                            <input 
+                                type="file" 
+                                className="hidden" 
+                                accept="image/png, image/jpeg, image/webp" 
+                                onChange={handleProfilePicUpload} 
+                            />
+                        </label>
+                    </div>
 
-                    <InputField
-                        type="text"
-                        label="Nom"
-                        readOnly={!editing.profile}
-                        value={userData.lastname}
-                        onChange={handleChangeUser("lastname")}
-                    />
-                    {editing.profile ? (
-                        <div className="flex justify-end gap-4">
-                            <button
-                                onClick={() => cancelEditing("profile")}
-                                className="px-6 py-2 text-neutral hover:text-black cursor-pointer"
-                            >
-                                Annuler
-                            </button>
-                            <button
-                                onClick={() => registerUser("profile")}
-                                className="btn btn-primary flex grow-0 text-white">
-                                Enregistrer
-                            </button>
+                    {/* Inputs & Buttons side by side */}
+                    <div className="flex-1 w-full flex flex-col sm:flex-row items-center sm:items-end gap-4">
+                        <div className="flex-1 w-full">
+                            <InputField
+                                type="text"
+                                label="Prénom"
+                                readOnly={!editing.profile}
+                                value={userData.firstname}
+                                onChange={handleChangeUser("firstname")}
+                            />
                         </div>
 
-                    )
-                        : !isStudent && (
-                            <Image
-                                src="/edit_icon.svg"
-                                className="cursor-pointer"
-                                width={40}
-                                height={40}
-                                onClick={() => toggleEditing("profile")}
-                                alt="modify"
+                        <div className="flex-1 w-full">
+                            <InputField
+                                type="text"
+                                label="Nom"
+                                readOnly={!editing.profile}
+                                value={userData.lastname}
+                                onChange={handleChangeUser("lastname")}
                             />
-                        )}
+                        </div>
+
+                        {/* Actions block aligned at the end */}
+                        <div className="mt-4 sm:mt-0 sm:ml-2 shrink-0 pb-1">
+                            {editing.profile ? (
+                                <div className="flex justify-end gap-4 h-[48px] items-center">
+                                    <button
+                                        onClick={() => cancelEditing("profile")}
+                                        className="text-neutral hover:text-black cursor-pointer text-sm font-medium"
+                                    >
+                                        Annuler
+                                    </button>
+                                    <button
+                                        onClick={() => registerUser("profile")}
+                                        className="btn btn-primary text-white shrink-0">
+                                        Enregistrer
+                                    </button>
+                                </div>
+                            )
+                            : !isStudent && (
+                                <div className="h-[48px] flex items-center justify-center">
+                                    <Image
+                                        src="/edit_icon.svg"
+                                        className="cursor-pointer hover:scale-110 transition-transform"
+                                        width={40}
+                                        height={40}
+                                        onClick={() => toggleEditing("profile")}
+                                        alt="modify"
+                                    />
+                                </div>
+                            )}
+                        </div>
+                    </div>
                 </div>
                 {isTeacher && (<div className="flex items-center gap-10">
                     {userSubjects.map((s) => (
@@ -271,22 +334,27 @@ export default function ProfilPage() {
                             onChange={handleChangeInfos("tel")}
                         />
 
-                        <InputField
-                            type="text"
-                            label="Ville"
+                        <CityAutocomplete
                             value={infos.city}
                             readOnly={!editing.infos}
-                            placeholder="Paris"
                             onChange={handleChangeInfos("city")}
+                            onSelect={(selected) => setInfos(prev => ({
+                                ...prev,
+                                city: selected.city,
+                                code: selected.code,
+                            }))}
                         />
 
-                        <InputField
-                            type="text"
-                            label="Adresse"
+                        <AddressAutocomplete
                             value={infos.address}
                             readOnly={!editing.infos}
-                            placeholder="27 rue de la Margueritte"
                             onChange={handleChangeInfos("address")}
+                            onSelect={(selected) => setInfos(prev => ({
+                                ...prev,
+                                address: selected.address,
+                                city: selected.city,
+                                code: selected.code,
+                            }))}
                         />
 
                         <InputField

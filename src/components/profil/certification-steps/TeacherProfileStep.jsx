@@ -1,13 +1,15 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { subjectService } from '@/services/SubjectService';
 import { profileService } from '@/services/ProfileService';
 import { useAuthUser } from '@/components/providers/userProvider';
 import toast from 'react-hot-toast';
 import Image from 'next/image';
 
-export default function TeacherProfileStep({ onNext, onPrevious }) {
+export default function TeacherProfileStep({ onNext, onPrevious, profileId }) {
     const authUser = useAuthUser();
     const [submitting, setSubmitting] = useState(false);
+    const [uploadingPic, setUploadingPic] = useState(false);
+    const fileInputRef = useRef(null);
     const [subjects, setSubjects] = useState([]);
     const [profile, setProfile] = useState({
         profilePic: '',
@@ -64,6 +66,55 @@ export default function TeacherProfileStep({ onNext, onPrevious }) {
             const newSubjects = prev.subjects.filter((_, i) => i !== index);
             return { ...prev, subjects: newSubjects };
         });
+    };
+
+    const handleProfilePicUpload = async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        // Validation côté client
+        const allowedTypes = ['image/png', 'image/jpeg', 'image/webp'];
+        if (!allowedTypes.includes(file.type)) {
+            toast.error('Format non autorisé. Utilisez JPG, PNG ou WEBP.');
+            return;
+        }
+        if (file.size > 5 * 1024 * 1024) {
+            toast.error('Fichier trop lourd (max 5 MB)');
+            return;
+        }
+
+        const uploadProfileId = authUser?.profile_id;
+        if (!uploadProfileId) {
+            toast.error('Profil introuvable, impossible d\'uploader.');
+            return;
+        }
+
+        setUploadingPic(true);
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('documentType', 'picture');
+
+        try {
+            const res = await fetch(`/api/upload/${uploadProfileId}`, {
+                method: 'POST',
+                body: formData,
+            });
+            const data = await res.json();
+
+            if (!res.ok) {
+                toast.error(data.error || 'Erreur lors de l\'upload');
+            } else {
+                // Ajouter un timestamp pour forcer le navigateur à recharger l'image
+                setProfile(prev => ({ ...prev, profilePic: `${data.path}?t=${Date.now()}` }));
+                toast.success('Photo de profil mise à jour !');
+            }
+        } catch {
+            toast.error('Erreur réseau, réessayez.');
+        } finally {
+            setUploadingPic(false);
+            // Reset input pour permettre de re-sélectionner le même fichier
+            if (fileInputRef.current) fileInputRef.current.value = '';
+        }
     };
 
     const handleNextStep = async () => {
@@ -158,7 +209,7 @@ export default function TeacherProfileStep({ onNext, onPrevious }) {
                     const profileData = await profileService.fetchProfileById(authUser.profile_id);
                     // Récupérer les matières/niveaux que ce prof a déjà
                     const profSubjects = await profileService.fetchProfessorSubjectsById(authUser.profile_id);
-
+                    console.log(profileData);
                     let formattedSubjects = [{ subject_id: '', levels: [] }];
 
                     if (profSubjects && profSubjects.length > 0) {
@@ -187,8 +238,10 @@ export default function TeacherProfileStep({ onNext, onPrevious }) {
                         subjects: formattedSubjects.length > 0 && formattedSubjects[0].subject_id !== ''
                             ? formattedSubjects
                             : prev.subjects,
+                        profilePic: profileData?.profile_pic || prev.profilePic,
                     }));
                 }
+
             } catch (error) {
                 console.error('Error fetching initial data:', error);
             }
@@ -226,13 +279,30 @@ export default function TeacherProfileStep({ onNext, onPrevious }) {
                         )}
 
                         <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6 mt-2 md:mt-4">
-                            <span className="italic text-accent text-[17px]">Aucune photo de profil</span>
+                            <span className="italic text-accent text-[17px]">
+                                {profile.profilePic ? 'Photo de profil ajoutée' : 'Aucune photo de profil'}
+                            </span>
                             <div className="relative">
-                                <button className="btn btn-secondary text-white">
-                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                                        <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-                                    </svg>
-                                    Ajouter une photo
+                                <input
+                                    ref={fileInputRef}
+                                    type="file"
+                                    className="hidden"
+                                    accept="image/png, image/jpeg, image/webp"
+                                    onChange={handleProfilePicUpload}
+                                />
+                                <button
+                                    className="btn btn-secondary text-white"
+                                    onClick={() => fileInputRef.current?.click()}
+                                    disabled={uploadingPic}
+                                >
+                                    {uploadingPic ? (
+                                        <span className="loading loading-spinner loading-sm"></span>
+                                    ) : (
+                                        <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                            <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                                        </svg>
+                                    )}
+                                    {uploadingPic ? 'Envoi...' : (profile.profilePic ? 'Changer la photo' : 'Ajouter une photo')}
                                 </button>
                             </div>
                         </div>
@@ -348,7 +418,9 @@ export default function TeacherProfileStep({ onNext, onPrevious }) {
                     <button onClick={onPrevious} className="btn btn-outline rounded-md" disabled={submitting}>
                         Retour
                     </button>
-                    <button onClick={handleNextStep} className="btn text-white btn-primary px-8 rounded-md" disabled={submitting}>
+                    <button onClick={handleNextStep} className={`btn text-white btn-primary px-8 rounded-md ${!profile.description || profile.description.trim() === '' || profile.subjects.filter(
+                        sub => sub.subject_id !== '' && sub.levels.length > 0
+                    ).length === 0 ? "opacity-50 cursor-not-allowed" : ""}  ${submitting ? "opacity-50 cursor-not-allowed" : ""}`}>
                         {submitting ? <span className="loading loading-spinner"></span> : "Suivant"}
                     </button>
                 </div>

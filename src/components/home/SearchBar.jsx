@@ -1,7 +1,8 @@
 "use client"
 
 import InputField from "../InputField";
-import SelectField from "../SelectField";
+import MultiSelectField from "../MultiSelectField";
+import CityAutocomplete from "../CityAutocomplete";
 import { useEffect, useState } from "react";
 import { subjectService } from "@/services/SubjectService";
 import { levelService } from "@/services/LevelService";
@@ -13,7 +14,6 @@ export default function SearchBar({filters, onFiltersChange, onValidate}) {
     const loadSubjectOptions = async () => {
         const data = await subjectService.fetchAllSubjects();
         if (data) setSubjectOptions(data)
-        console.log(data)
     };
 
     const loadLevelOptions = async () => {
@@ -36,37 +36,44 @@ export default function SearchBar({filters, onFiltersChange, onValidate}) {
                 onValidate()
             }}
         >
-            <SelectField 
-                containerClassName="flex-1"
+            <MultiSelectField 
+                containerClassName="flex-1 py-2"
                 placeholder="un niveau"
                 options={levelOptions.map(o => o.name)}
-                value={filters.level}
-                onChange={(e) =>
+                values={Array.isArray(filters.level) ? filters.level : (filters.level ? [filters.level] : [])}
+                onChange={(selectedLevels) =>
                     onFiltersChange({
                         ...filters,
-                        level: e.target.value
+                        level: selectedLevels
                     })
                 }
             />
-            <SelectField 
+            <MultiSelectField 
                 containerClassName="flex-1"
                 placeholder="une matière"
                 options={subjectOptions.map(o => o.name )}
-                value={filters.subject}
-                onChange={(e) =>
+                values={Array.isArray(filters.subject) ? filters.subject : (filters.subject ? [filters.subject] : [])}
+                onChange={(selectedSubjects) =>
                     onFiltersChange({
                         ...filters,
-                        subject: e.target.value
+                        subject: selectedSubjects
                     })
                 }
             />
-            <InputField 
+            <CityAutocomplete 
                 placeholder="Ville"
+                label=""
                 value={filters.city}
                 onChange={(e) =>
                     onFiltersChange({
                         ...filters,
                         city: e.target.value
+                    })
+                }
+                onSelect={(selected) =>
+                    onFiltersChange({
+                        ...filters,
+                        city: selected.city
                     })
                 }
             />

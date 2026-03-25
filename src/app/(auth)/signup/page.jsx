@@ -39,23 +39,9 @@ export default function LoginPage() {
         />
         <div className="absolute inset-0 bg-neutral/2"></div>
       </div>
-      <div className="flex flex-col w-1/2 bg-white p-30">
-        <Title>Créer un compte</Title>
-        <div className="flex flex-col gap-2">
-          <button className="btn bg-base-100 text-primary border-neutral">
-            <img src="/icons/google.svg" alt="Google logo" className="w-4 h-4"/>
-            Continuer avec Google
-          </button>
-          <button className="btn bg-base-100 text-primary border-neutral">
-            <img src="/icons/x.svg" alt="X logo" className="w-4 h-4"/>
-            Continuer avec X
-          </button>
-        </div>
-        <div className="flex items-center my-6">
-          <div className="grow h-px bg-accent"></div>
-          <span className="px-3">OU</span>
-          <div className="grow h-px bg-accent"></div>
-        </div>
+      <div className="flex flex-col justify-center w-1/2 bg-white p-30">
+        <Title className={"mb-8"}>Créer un compte</Title>
+      
         <div className="flex flex-col gap-5">
           <div className="flex gap-5">
             <span className={`transition-colors duration-500 ${!toggleRole ? "text-primary" : "text-accent"}`}>

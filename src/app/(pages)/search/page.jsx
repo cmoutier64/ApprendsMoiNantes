@@ -15,8 +15,8 @@ export default function SearchPage(){
 
  
     const initialFilters = {
-        level: searchParams.get("level") ?? "",
-        subject: searchParams.get("subject") ?? "",
+        level: searchParams.get("level") ? searchParams.get("level").split(",") : [],
+        subject: searchParams.get("subject") ? searchParams.get("subject").split(",") : [],
         city: searchParams.get("city") ?? "",
     };
 
@@ -26,7 +26,7 @@ export default function SearchPage(){
 
     const loadProfessorList = async () => {
         setLoading(true)
-        const professors = await profileService.fetchAllProfessors();
+        const professors = await profileService.fetchAllCertifiedProfessors();
 
         if (professors) {
             const fullProfessors = await Promise.all(
@@ -72,7 +72,7 @@ export default function SearchPage(){
     },[]);
 
     useEffect (()=> {
-        if(filters.level || filters.subject || filters.city)
+        if(filters.level?.length > 0 || filters.subject?.length > 0 || filters.city)
             handleFindProfessor();
     },[professorList]);
     
@@ -80,28 +80,30 @@ export default function SearchPage(){
     const handleFindProfessor = () => {
         let temp = [...professorList];
 
-        // filtre niveau 
-        if (filters.level) {
-            const levelToCheck = filters.level;
+        const levels = Array.isArray(filters.level) ? filters.level : (filters.level ? [filters.level] : []);
+        const subjects = Array.isArray(filters.subject) ? filters.subject : (filters.subject ? [filters.subject] : []);
 
-            if (filters.subject) {
-                // vérif niveau par matière
+        if (levels.length > 0) {
+            if (subjects.length > 0) {
+                // Pour chaque professeur, on vérifie s'il existe une matière sélectionnée
+                // et qu'il enseigne cette matière à un des niveaux sélectionnés
                 temp = temp.filter(prof =>
-                    prof.subjects?.[filters.subject]?.includes(levelToCheck)
+                    subjects.some(sub =>
+                        levels.some(lvl => prof.subjects?.[sub]?.includes(lvl))
+                    )
                 );
             } else {
-                // vérif niveau pour toutes les matières
+                // S'il y a un filtre niveau mais pas de matière: on vérifie 
+                // si le niveau est proposé dans N'IMPORTE QUELLE matière
                 temp = temp.filter(prof =>
-                    Object.values(prof.subjects || {}).some(levels =>
-                        levels.includes(levelToCheck)
+                    Object.values(prof.subjects || {}).some(profLevels =>
+                        levels.some(lvl => profLevels.includes(lvl))
                     )
                 );
             }
-        }
-
-        // filtre matière
-        if (filters.subject && !filters.level) {
-            temp = temp.filter(prof => prof.subjects?.[filters.subject]);
+        } else if (subjects.length > 0) {
+            // S'il y a seulement des filtres matières
+            temp = temp.filter(prof => subjects.some(sub => prof.subjects?.[sub]));
         }
 
         // filtre ville

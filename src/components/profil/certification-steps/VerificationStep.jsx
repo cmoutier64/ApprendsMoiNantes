@@ -53,11 +53,8 @@ export default function VerificationStep({ onPrevious, onSubmit }) {
             <div className="bg-white p-8 rounded-xl border border-base-200 shadow-sm text-center">
 
                 <div className="mb-6 flex justify-center">
-                    <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center text-primary">
-                        <svg xmlns="http://www.w3.org/2000/svg" className="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5 6a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                    </div>
+                    <div className="w-15 h-15 bg-primary/10 rounded-full flex items-center justify-center text-primary">
+                        <i className="fa-regular fa-clock fa-2xl" style={{ color: "#243647" }}></i>                    </div>
                 </div>
 
                 <h4 className="text-2xl font-bold  mb-2">Presque terminé !</h4>

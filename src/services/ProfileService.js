@@ -50,6 +50,24 @@ export const profileService = {
     }
   },
 
+  // Récupérer tous les professeurs certifiés
+  fetchAllCertifiedProfessors: async () => {
+    try {
+      const { data, status } = await api.get("/profiles/professors/certified");
+      if (status === 200) {
+        toast.success("Professeurs certifiés chargés !");
+        return data;
+      } else {
+        toast.error(data.error || "Erreur lors de la récupération des professeurs certifiés");
+        return null;
+      }
+    } catch (err) {
+      console.error(err);
+      toast.error("Erreur serveur lors de la récupération des professeurs certifiés");
+      return null;
+    }
+  },
+
   // Récupérer tous les professeurs
   fetchAllProfessors: async () => {
     try {

@@ -31,7 +31,17 @@ services:
     depends_on:
       postgres_db:
         condition: service_healthy
-    command: npm run dev 
+    command: npm run dev  
+
+  socket_server:
+    build: .
+    container_name: socket_server
+    ports:
+      - "4000:4000"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    command: node src/server/socketServer.js
     
 volumes:
   pg_data:

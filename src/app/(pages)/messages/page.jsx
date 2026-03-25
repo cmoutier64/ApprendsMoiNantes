@@ -17,21 +17,16 @@ export default function MessagesPage() {
     const [newMessage, setNewMessage] = useState("");
     const messagesEndRef = useRef(null);
 
-    // --- SOLUTION RADICALE POUR LA SCROLLBAR ---
-    // Ce useEffect désactive la scrollbar principale du navigateur quand on est sur cette page
+    // --- Scrollbar fix ---
     useEffect(() => {
-        // On sauvegarde le style original
         const originalStyle = window.getComputedStyle(document.body).overflow;
-        // On force 'hidden' pour tuer la scrollbar grise inutile
         document.body.style.overflow = 'hidden';
-        
-        // On remet comme avant quand on quitte la page (nettoyage)
         return () => {
             document.body.style.overflow = originalStyle;
         };
     }, []);
-    // -------------------------------------------
 
+    // --- Load conversations ---
     const loadConversations = async () => {
         setLoadingConvs(true);
         const data = await conversationService.fetchConversationsByProfile(authUser.profile_id);
@@ -40,37 +35,49 @@ export default function MessagesPage() {
     };
 
     useEffect(() => {
-        const loadMessages = async () => {
-            if (!selectedConvId) return;
-            setLoadingMessages(true);
-            const data = await conversationService.fetchMessages(selectedConvId);
-            setMessages(data || []);
-            setLoadingMessages(false);
-        };
-        loadMessages();
-    }, [selectedConvId]);
+        if (!authUser?.profile_id) return;
+        loadConversations();
+    }, [authUser]);
+
+    // --- Load messages for selected conversation ---
+    const loadMessages = async (convId) => {
+        if (!convId) return;
+        setLoadingMessages(true);
+        const msgs = await conversationService.fetchMessages(convId);
+        setMessages(msgs || []);
+        setLoadingMessages(false);
+    };
 
     useEffect(() => {
-        if (!selectedConvId) return;
-        const interval = setInterval(async () => {
-            const data = await conversationService.fetchMessages(selectedConvId);
-            if (data) {
-                setMessages(prev => {
-                    if (JSON.stringify(prev) !== JSON.stringify(data)) return data;
-                    return prev;
-                });
-            }
-        }, 5000);
-        return () => clearInterval(interval);
+        loadMessages(selectedConvId);
     }, [selectedConvId]);
+
+    // --- Socket.io real-time ---
+    useEffect(() => {
+        if (!authUser?.profile_id) return;
+        // initialise le socket avec callback
+        const socket = conversationService.initSocket(authUser.profile_id, (msg) => {
+            // si le message appartient à la conversation ouverte
+            if (msg.conversation_id === selectedConvId) {
+                setMessages(prev => [...prev, msg]);
+            }
+            // update le dernier message dans sidebar
+            setConversations(prev =>
+                prev.map(conv =>
+                    conv.id === msg.conversation_id
+                        ? { ...conv, last_message_content: msg.content, last_message_date: msg.created_at }
+                        : conv
+                )
+            );
+        });
+
+        // cleanup
+        return () => conversationService.disconnectSocket();
+    }, [authUser, selectedConvId]);
 
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     }, [messages]);
-
-    useEffect(() => {
-        loadConversations();
-    }, [authUser]);
 
     const formatRelativeDate = (dateString) => {
         if (!dateString) return '';
@@ -86,13 +93,30 @@ export default function MessagesPage() {
 
     const handleSendMessage = async () => {
         if (!newMessage.trim() || !selectedConvId || !authUser?.profile_id) return;
+
         try {
-            const msg = await conversationService.sendMessage(selectedConvId, authUser.profile_id, newMessage);
-            setMessages([...messages, msg]);
-            setNewMessage("");
-            loadConversations();
-        } catch (error) {
-            console.error("Error sending message:", error);
+            // 1️⃣ Enregistrer sur serveur
+            const savedMsg = await conversationService.sendMessage(
+                selectedConvId,
+                authUser.profile_id,
+                newMessage
+            );
+
+            if (savedMsg) {
+                setMessages(prev => [...prev, savedMsg]);
+                setNewMessage("");
+
+                // ⚡ faut passer le destinataire (l'autre user) au socket
+                const otherUserId = Number(selectedConversation.prof_id) === Number(authUser.profile_id)
+                    ? selectedConversation.parent_id // Si je suis le prof, l'autre est parent_id
+                    : selectedConversation.prof_id;  // Sinon l'autre est prof_id
+                    
+                conversationService.emitMessage(savedMsg, otherUserId);
+
+                loadConversations();
+            }
+        } catch (err) {
+            console.error("Erreur envoi message :", err);
         }
     };
 
@@ -122,7 +146,7 @@ export default function MessagesPage() {
                                     onClick={() => setSelectedConvId(conv.id)}
                                     className={`flex items-center gap-3 p-3 cursor-pointer transition-all rounded-xl shadow-sm border
                                         ${isSelected
-                                            ? 'bg-primary/70 border-primary text-white'
+                                            ? 'bg-primary border-primary text-white'
                                             : 'bg-primary/5 border-transparent hover:bg-primary/30 text-neutral'}
                                     `}
                                 >
@@ -205,7 +229,7 @@ export default function MessagesPage() {
                                 />
                                 <button
                                     onClick={handleSendMessage}
-                                    className="bg-primary/50 text-white rounded-full p-3 w-12 h-12 flex items-center justify-center hover:bg-primary transition-colors shadow-md shrink-0"
+                                    className="bg-primary text-white rounded-full cursor-pointer p-3 w-12 h-12 flex items-center justify-center hover:bg-primary/90 transition-colors shadow-md shrink-0"
                                 >
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5 ml-0.5">
                                         <path strokeLinecap="round" strokeLinejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />

@@ -115,25 +115,14 @@ export default function Header({ isConnect }) {
                         <li className={pageName === 'search' ? 'font-bold' : ''}><Link href="/search">Recherche</Link></li>
                         <li className={pageName === 'about' ? 'font-bold' : ''}><Link href="/about">À propos</Link></li>
                         <li className={pageName === 'contact' ? 'font-bold' : ''}><Link href="/contact">Contact</Link></li>
-                        {isConnect && (
+                        {isConnect && (<>
                             <li className={pageName === 'messages' ? 'font-bold' : ''}><Link href="/messages">Messagerie</Link></li>
+                            <li className={pageName === 'dashboard' ? 'font-bold' : ''}><Link href="/dashboard">Mon espace</Link></li>
+                            </>
                         )}
                     </ul>
                 </div> 
 
-                {/* Badge de certification dans la navbar à gauche */}
-                    {isConnect?.role === 'PROFESSOR' && statusConfig && validationStatus !== 'VALIDE' && (
-                        <Link href="/profil/certification" className="hidden sm:flex" title={statusConfig.textHover}>
-                            <div className={`
-                                flex items-center gap-1.5 px-3 py-1.5 rounded-full border shadow-sm
-                                ${statusConfig.badgeBg} ${statusConfig.badgeText} ${statusConfig.badgeBorder}
-                                text-xs font-semibold tracking-wide hover:opacity-80 transition-opacity cursor-pointer
-                            `}>
-                                <i className={`${statusConfig.icon} text-[10px]`} />
-                                {statusConfig.text}
-                            </div>
-                        </Link>
-                    )}
                 {!isConnect ? (
                     <div className="flex-none">
                         <ul className="menu menu-horizontal gap-2">
@@ -142,7 +131,21 @@ export default function Header({ isConnect }) {
                         </ul>
                     </div>
                 ) : (
-                    <div className="flex-none pl-4">
+                    <div className="flex flex-row pl-4 gap-10">
+                        {/* Badge de certification dans la navbar à gauche */}
+                        {isConnect?.role === 'PROFESSOR' && statusConfig && validationStatus !== 'VALIDE' && (
+                            <Link href="/dashboard/certification" className="hidden sm:flex" title={statusConfig.textHover}>
+                                <div className={`
+                                    flex items-center gap-1.5 px-3 py-1.5 rounded-full border shadow-sm
+                                    ${statusConfig.badgeBg} ${statusConfig.badgeText} ${statusConfig.badgeBorder}
+                                    text-xs font-semibold tracking-wide hover:opacity-80 transition-opacity cursor-pointer
+                                `}>
+                                    <i className={`${statusConfig.icon} text-[10px]`} />
+                                    {statusConfig.text}
+                                </div>
+                            </Link>
+                        )}
+
                         <Link href="/profil" className="block p-1">
                             {profilePic && !picError ? (
                                 <img

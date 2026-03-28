@@ -1,6 +1,7 @@
 "use client";
 
 import InputField from "@/components/InputField";
+import MenuTitleLine from "@/components/MenuTitleLine";
 import { useAuthUser } from "@/components/providers/userProvider";
 import SelectField from "@/components/SelectField";
 import { levelService } from "@/services/LevelService";
@@ -103,10 +104,8 @@ export default function ChildsProfil() {
     };
 
     return (
-        <div className="bg-white p-6 rounded-lg flex flex-col">
-            <h3 className="text-xl font-bold text-neutral">Enfants</h3>
-            <div className="grow h-[3px] bg-[#F6F6F6] my-5"></div>
-
+        <>
+            <MenuTitleLine> Gestion des profils enfants </MenuTitleLine>
             {childs.length > 0 ? (
                 <div className="flex flex-col gap-10">
                     <div className="flex flex-wrap justify-around gap-6">
@@ -149,7 +148,7 @@ export default function ChildsProfil() {
                 <div className="bg-white rounded-lg shadow-md p-10 flex flex-col items-center text-center gap-6">
                     <div className="w-28 h-28 rounded-full bg-primary/25 flex items-center justify-center">
                         <Image
-                            src="/profil/menu/enfants.svg"
+                            src="/dashboard/menu/children.svg"
                             alt="Aucun enfant"
                             width={100}
                             height={100}
@@ -273,6 +272,6 @@ export default function ChildsProfil() {
                     <button></button>
                 </form>
             </dialog>
-        </div>
+        </>
     );
 }

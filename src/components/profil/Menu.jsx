@@ -8,9 +8,10 @@ import SelectProfileDialog from "../login/SelectProfileDialog";
 import { profileService } from "@/services/ProfileService";
 import { useState } from "react";
 
-export default function Menu({MenuList, authUser}) {
+export default function Menu({MenuList, mainPage, authUser}) {
     const pathname = usePathname();
-    const pageName = pathname.split("/").filter(Boolean).pop();
+    const currentMenuPage = pathname.split("/").filter(Boolean).pop();
+
     const router = useRouter();
     const [profiles, setProfiles] = useState([]);
 
@@ -43,51 +44,54 @@ export default function Menu({MenuList, authUser}) {
         }
     };
     const selectedMenu = "relative bg-primary/25 before:absolute before:h-full before:w-1 before:bg-neutral"
+
     return (
         <menu>
             <ul className="menu w-full menu-vertical">
                 {MenuList.map(menu => {
-                    const lowerMenu = menu.toLowerCase();
                     return (
-                        <li key={menu} className={`${pageName === lowerMenu ? selectedMenu : ''}`}>
+                        <li key={menu.name} className={`${currentMenuPage === menu.path ? selectedMenu : ''}`}>
                             <Link 
-                                href={lowerMenu == "profil" ? `/profil`: `/profil/${lowerMenu}`} 
+                                href={menu.path == mainPage ? `/${mainPage}`: `/${mainPage}/${menu.path}`} 
                                 className="px-4 py-2 pr-20 text-neutral font-semibold text-sm"
                             >
                                 <Image
-                                    src={`/profil/menu/${lowerMenu}.svg`}
+                                    src={`/${mainPage}/menu/${menu.path}.svg`}
                                     width={24}
                                     height={24}
-                                    alt={`profil icon menu ${lowerMenu}`}
+                                    alt={`${mainPage} icon menu ${menu.path}`}
                                 />
-                                {menu}
+                                {menu.name}
                             </Link>
                         </li>
                     )})}
-                <li key="change" >
-                    <div className="px-4 py-2 pr-10 text-neutral font-semibold text-sm" onClick={openProfilesModal}> 
-                        <Image
-                            src="/logout.svg"
-                            width={24}
-                            height={24}
-                            alt={`logout icon`}
-                        />
-                        Changer de profil
-                    </div>
-                </li>
-                <li key="logout" >
-                    <div className="px-4 py-2 pr-10 text-neutral font-semibold text-sm" onClick={logout}> 
-                        <Image
-                            src="/logout.svg"
-                            width={24}
-                            height={24}
-                            alt={`logout icon`}
-                        />
-                        Déconnexion
-                    </div>
-                </li>
+                {mainPage == "profil" && (<>
+                    <li key="change" >
+                        <div className="px-4 py-2 pr-10 text-neutral font-semibold text-sm" onClick={openProfilesModal}> 
+                            <Image
+                                src="/logout.svg"
+                                width={24}
+                                height={24}
+                                alt={`logout icon`}
+                            />
+                            Changer de profil
+                        </div>
+                    </li>
+                    <li key="logout" >
+                        <div className="px-4 py-2 pr-10 text-neutral font-semibold text-sm" onClick={logout}> 
+                            <Image
+                                src="/logout.svg"
+                                width={24}
+                                height={24}
+                                alt={`logout icon`}
+                            />
+                            Déconnexion
+                        </div>
+                    </li>
+                    </>
+                )}
             </ul>
-            <SelectProfileDialog handleLogin={handleChangeProfile} profiles={profiles}/>
+            {mainPage == "profil" && <SelectProfileDialog handleLogin={handleChangeProfile} profiles={profiles}/>}
         </menu>
     )
 }

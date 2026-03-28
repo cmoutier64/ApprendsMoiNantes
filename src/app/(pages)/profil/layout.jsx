@@ -2,21 +2,15 @@ import Menu from "@/components/profil/Menu";
 import Title from "@/components/Title";
 import { cookies } from "next/headers";
 
+const profilMenus = [
+    { name : "Profil", path : "profil" },
+    { name : "Moyen de paiement", path : "payments" }
+]
 
 export default async function Profil({ children }) {
     const token = (await cookies()).get("authToken")?.value;
 
     const user = JSON.parse(Buffer.from(token, "base64").toString("utf-8"));
-    const menuList = ['Profil']
-
-    if (user.role == 'PROFESSOR' && user.validation_status !== 'VALIDATED') {
-        menuList.push("Certification")
-    }
-
-    switch (user.role) {
-        case "PARENT": menuList.push("Enfants", "Reservations")
-        case "PROFESSOR": menuList.push("Calendrier")
-    }
 
     return (
         <div className="flex w-full flex-row p-5 gap-5">
@@ -29,12 +23,14 @@ export default async function Profil({ children }) {
                         Bienvenue sur votre compte.
                     </p>
                 </div>
-                <Menu MenuList={menuList} authUser={user} />
+                <Menu MenuList={profilMenus} mainPage="profil" authUser={user} />
 
 
             </div>
             <div className="ml-[25%] w-full">
-                {children}
+                <div className="bg-white p-6 rounded-lg flex flex-col gap-15">
+                    {children}
+                </div>
             </div>
         </div>
     )

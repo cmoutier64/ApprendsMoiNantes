@@ -148,7 +148,7 @@ export default function AvailabilityCalendar({
   }
 
   return (
-    <div className="w-full h-[600px] text-neutral bg-white rounded-xl shadow-sm border border-[#F6F6F6] p-4 flex flex-col relative">
+    <div className="w-full h-[600px] text-neutral bg-white rounded-xl p-4 flex flex-col relative">
       <Calendar
         culture="fr"
         localizer={localizer}

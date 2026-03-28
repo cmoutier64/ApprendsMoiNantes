@@ -45,6 +45,14 @@ export async function PUT(req, { params }) {
     const { id } = await params;
     const body = await req.json();
 
+    const { prof_id, start_time, end_time, is_recurring } = body;
+    if (prof_id && start_time && end_time) {
+        const hasOverlap = await DisponibilityDAO.checkOverlap(prof_id, start_time, end_time, is_recurring, id);
+        if (hasOverlap) {
+            return new Response(JSON.stringify({ error: "Ce créneau chevauche une disponibilité existante." }), { status: 409 });
+        }
+    }
+
     const updated = await DisponibilityDAO.updateAvailability(id, body);
     return new Response(JSON.stringify(updated), { status: 200 });
   } catch (err) {

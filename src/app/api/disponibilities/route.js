@@ -50,6 +50,11 @@ export async function POST(req) {
       return new Response(JSON.stringify({ error: "Données incomplètes" }), { status: 400 });
     }
 
+    const hasOverlap = await DisponibilityDAO.checkOverlap(prof_id, start_time, end_time, is_recurring);
+    if (hasOverlap) {
+      return new Response(JSON.stringify({ error: "Ce créneau chevauche une disponibilité existante." }), { status: 409 });
+    }
+
     const newAvailability = await DisponibilityDAO.addAvailability({ prof_id, start_time, end_time, is_recurring });
     return new Response(JSON.stringify(newAvailability), { status: 201 });
   } catch (err) {

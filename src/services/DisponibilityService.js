@@ -26,7 +26,8 @@ export const disponibilityService = {
       return null;
     } catch (err) {
       console.error(err);
-      toast.error("Erreur serveur lors de l'ajout");
+      const errorMessage = err.response?.data?.error || "Erreur serveur lors de l'ajout";
+      toast.error(errorMessage);
       return null;
     }
   },
@@ -42,7 +43,8 @@ export const disponibilityService = {
       return null;
     } catch (err) {
       console.error(err);
-      toast.error("Erreur serveur lors de la modification");
+      const errorMessage = err.response?.data?.error || "Erreur serveur lors de la modification";
+      toast.error(errorMessage);
       return null;
     }
   },

@@ -1,0 +1,70 @@
+/* Calendar.css */
+/* Surcharges CSS pour adapter react-big-calendar au thème */
+.rbc-calendar {
+  font-family: inherit;
+}
+.rbc-toolbar button {
+  background-color: #273848;
+  border : none;
+  color: white;
+  margin-right: 10px;
+  border-radius: 0.25rem !important;
+}
+
+.rbc-toolbar button.rbc-active {
+  opacity: 30%;
+  background-color: red !important;
+  color: white !important;
+}
+.rbc-toolbar button:hover {
+  background-color: #273848d2;
+  color:white !important;
+}
+.rbc-toolbar button.rbc-active:hover {
+  opacity: 100%;
+  background-color: red !important;
+}
+.rbc-today {
+  background-color: var(--fallback-p, oklch(var(--p) / 0.05)) !important;
+}
+
+.rbc-time-view, .rbc-month-view {
+  border-color: #e5e7eb !important;
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+.rbc-time-header.rbc-overflowing {
+  border-right: none;
+}
+
+.addDisponibility{
+  font-weight: 600;
+}
+
+.rbc-event{
+  background-color: #9fddf485 !important; 
+  border:none !important;
+}
+
+.rbc-event-label{
+  font-weight: 600 !important;
+  color: #273848 !important;
+}
+
+.rbc-time-slot {
+  min-height: 30px !important; /* Par défaut c'est autour de 20px. Ajuste le 50px à ton goût */
+}
+
+.rbc-allday-cell {
+  display: none !important;
+}
+.rbc-time-view .rbc-time-header-content {
+  border-left: none !important;
+}
+.rbc-time-view .rbc-time-header-content > .rbc-row.rbc-row-resource {
+  display: none !important;
+}
+/* Retire la bordure de séparation si la cellule all-day est masquée */
+.rbc-time-header > .rbc-row:nth-child(2) {
+  display: none !important;
+}

@@ -21,6 +21,7 @@ DROP TABLE IF EXISTS user_infos CASCADE;
 DROP TABLE IF EXISTS levels CASCADE;
 DROP TABLE IF EXISTS users CASCADE;
 DROP TABLE IF EXISTS prof_validations CASCADE;
+DROP TABLE IF EXISTS disponibilities CASCADE;
 
 DROP TYPE IF EXISTS class_level CASCADE;
 DROP TYPE IF EXISTS profile_role CASCADE;
@@ -240,6 +241,20 @@ CREATE TABLE messages (
 );
 
 -- =============================
+-- CALENDAR
+-- =============================
+
+CREATE TABLE disponibilities (
+    id SERIAL PRIMARY KEY,
+    prof_id INT NOT NULL,
+    start_time TIMESTAMP WITH TIME ZONE NOT NULL,
+    end_time TIMESTAMP WITH TIME ZONE NOT NULL,
+    is_recurring BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (prof_id) REFERENCES profiles(id) ON DELETE CASCADE
+);
+
+-- =============================
 -- SEED
 -- =============================
 
@@ -274,6 +289,11 @@ INSERT INTO profiles (owner_id, firstname, role, level_id,is_certified, descript
 (4,'Emma','STUDENT',1, TRUE, NULL),
 (5,'Noah','STUDENT',2, TRUE, NULL),
 (5,'Léa','STUDENT',4, TRUE, NULL);
+
+-- VALIDATIONS
+INSERT INTO prof_validations (profile_id, status, step, id_is_valid, diploma_is_valid, admin_comment, last_modified_at) VALUES
+(2, 'BROUILLON', 1, FALSE, FALSE, 'En attente', NOW()),
+(3, 'BROUILLON', 1, FALSE, FALSE, 'En attente', NOW());
 
 -- SUBJECTS
 INSERT INTO subjects (name) VALUES
@@ -324,3 +344,10 @@ INSERT INTO messages (conversation_id, sender_id, content, is_read) VALUES
 (2,4,'Merci beaucoup !',true),
 (3,5,'Noah sera absent.',true),
 (3,3,'Merci pour l’info.',false);
+
+-- DISPONIBILITIES
+INSERT INTO disponibilities (prof_id, start_time, end_time, is_recurring) VALUES
+(2, NOW() + INTERVAL '1 day', NOW() + INTERVAL '1 day 2 hours', false),
+(2, NOW() + INTERVAL '2 days', NOW() + INTERVAL '2 days 4 hours', true),
+(3, NOW() + INTERVAL '1 day', NOW() + INTERVAL '1 day 3 hours', true),
+(3, NOW() + INTERVAL '3 days', NOW() + INTERVAL '3 days 2 hours', false);

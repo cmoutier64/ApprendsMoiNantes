@@ -39,7 +39,7 @@ export const validationService = {
 
     // Mettre à jour les documents (Côté prof)
     updateDocuments: async (profileId, identityCardUrl, diplomaUrl) => {
-        try {
+        try { m
             const response = await api.put(`/validations/${profileId}`, {
                 action: "updateDocuments",
                 identityCardUrl,

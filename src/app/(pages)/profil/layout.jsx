@@ -15,7 +15,7 @@ export default async function Profil({ children }) {
 
     switch (user.role) {
         case "PARENT": menuList.push("Enfants", "Reservations")
-        case "PROFESSOR": menuList.push()
+        case "PROFESSOR": menuList.push("Calendrier")
     }
 
     return (

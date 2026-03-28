@@ -84,7 +84,7 @@ export default function Header({ isConnect }) {
 
     const statusConfig = validationStatus ? STATUS_CONFIG[validationStatus] : null;
     const ringClass = (isConnect?.role === 'PROFESSOR' && statusConfig) 
-        ? `ring-2 ring-offset-2 ring-offset-base-200 ${statusConfig.ringColor}` 
+        ? `ring-4 ring-offset-1 ring-offset-base-200 ${statusConfig.ringColor}` 
         : '';
 
     return (

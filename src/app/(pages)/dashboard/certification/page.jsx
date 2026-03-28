@@ -12,6 +12,7 @@ import WaitingForValidation from "@/components/profil/certification-steps/Waitin
 import { useAuthUser } from "@/components/providers/userProvider";
 import { validationService } from "@/services/ValidationService";
 import { userService } from "@/services/UserService";
+import MenuTitleLine from "@/components/MenuTitleLine";
 
 export default function Certification() {
     const authUser = useAuthUser();
@@ -89,7 +90,7 @@ export default function Certification() {
         }
 
         setTimeout(() => {
-            window.location.href = "/profil";
+            window.location.href = "/dashboard";
         }, 1500)
     }
 
@@ -120,18 +121,14 @@ export default function Certification() {
     }
 
     return (
-       <div className="bg-white p-6 rounded-lg flex flex-col gap-15">
-            <div>
-                <h3 className="text-xl font-bold text-neutral">Certification</h3>
-                <div className="grow h-[3px]  bg-[#F6F6F6] my-5"></div>
-            </div>
-
+       <>
+            <MenuTitleLine> Certification </MenuTitleLine>
             <ValidationStepper currentStep={currentStep} validationStatus={validationData?.status} />
 
             <div className="w-full px-4 md:px-10 flex-1 flex items-start justify-center">
                 {renderStep()}
             </div>
 
-        </div>
+        </>
     );
 }

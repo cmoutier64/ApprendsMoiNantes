@@ -130,7 +130,7 @@ export const userService = {
     }
 
     if (user.role === 'PROFESSOR') {
-      window.location.href = "profil/certification";
+      window.location.href = "dashboard/certification";
     }
   },
 

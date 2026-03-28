@@ -11,6 +11,7 @@ import { userService } from "@/services/UserService";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import MenuTitleLine from "@/components/MenuTitleLine";
 
 export default function ProfilPage() {
     const authUser = useAuthUser();
@@ -178,10 +179,9 @@ export default function ProfilPage() {
     };
 
     return (
-        <div className="bg-white p-6 rounded-lg flex flex-col gap-15">
+        <>
             <div>
-                <h3 className="text-xl font-bold text-neutral">Profil</h3>
-                <div className="grow h-[3px]  bg-[#F6F6F6] my-5"></div>
+                <MenuTitleLine> Profil </MenuTitleLine>
                 <div className="flex flex-col md:flex-row items-start md:items-center gap-6 md:gap-8 w-full">
                     {/* Profile Picture */}
                     <div className="relative group rounded-full w-24 h-24 md:w-32 md:h-32 overflow-hidden bg-base-200 border border-gray-100 shrink-0 shadow-sm mx-auto md:mx-0">
@@ -268,8 +268,7 @@ export default function ProfilPage() {
                 </div>)}
             </div>
             <div>
-                <h3 className="text-xl font-bold text-neutral">Informations de compte</h3>
-                <div className="grow h-[3px] bg-[#F6F6F6] my-5"></div>
+                <MenuTitleLine> Informations de compte </MenuTitleLine>
                 <div className="w-1/2 flex flex-col gap-5">
                     <InputField
                         type="email"
@@ -320,8 +319,7 @@ export default function ProfilPage() {
                 </div>
             </div>
             <div>
-                <h3 className="text-xl font-bold text-neutral">Informations personnelles</h3>
-                <div className="grow h-[3px]  bg-[#F6F6F6] my-5"></div>
+                <MenuTitleLine> Informations personnelles </MenuTitleLine>
                 <div className="flex flex-col gap-5">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-5">
 
@@ -397,8 +395,7 @@ export default function ProfilPage() {
                 </div>
             </div>
             {!isStudent && <div>
-                <h3 className="text-xl font-bold text-neutral">Code PIN parental</h3>
-                <div className="grow h-[3px]  bg-[#F6F6F6] my-5"></div>
+                <MenuTitleLine> Code PIN parental </MenuTitleLine>
                 <p>{infos.parental_pin || `Non renseigné (voir onglet "Enfants")`}</p>
             </div>}
             <dialog id="subject_modal" className="modal">
@@ -441,6 +438,6 @@ export default function ProfilPage() {
                     <button></button>
                 </form>
             </dialog>
-        </div>
+        </>
     )
 }

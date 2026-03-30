@@ -54,26 +54,9 @@ export default function ProfCalendar(){
     const loadAvailabilities = async (profileId) => {
         const data = await disponibilityService.getByProfileId(profileId);
         
-        // --- Code pour l'EXEMPLE : création automatique si aucun créneau ---
-        if (data && data.length === 0) {
-            console.log("Création d'une disponibilité d'exemple automatique...");
-            const today = new Date();
-            const startExample = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 14, 0); // 14h aujourd'hui
-            const endExample = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 16, 0); // 16h aujourd'hui
-
-            await disponibilityService.addAvailability({
-                prof_id: profileId,
-                start_time: startExample.toISOString(),
-                end_time: endExample.toISOString(),
-                is_recurring: false
-            });
-
-            // On re-récupère depuis l'API pour être sûr
-            const newData = await disponibilityService.getByProfileId(profileId);
-            if (newData) formatAndSet(newData);
-        } else if (data) {
-            formatAndSet(data);
-        }
+        // On re-récupère depuis l'API pour être sûr
+        const newData = await disponibilityService.getByProfileId(profileId);
+        if (newData) formatAndSet(newData);
     };
 
     useEffect(() => {

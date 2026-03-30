@@ -156,8 +156,8 @@ export default function Header({ isConnect }) {
                 {!isConnect ? (
                     <div className="flex-none">
                         <ul className="menu menu-horizontal gap-2">
-                            <li className="border-primary border rounded-sm"><Link href="/login">Log in</Link></li>
-                            <li className="bg-primary rounded-sm text-white"><Link href="/signup">Sign up</Link></li>
+                            <button className="btn btn-outline btn-neutral rounded-sm shadow-md hover:opacity-90 transition transform hover:scale-105"><Link href="/login">Se connecter</Link></button>
+                            <button className="btn btn-primary rounded-sm text-white shadow-md hover:opacity-90 transition transform hover:scale-105"><Link href="/signup">S'inscrire</Link></button>
                         </ul>
                     </div>
                 ) : (

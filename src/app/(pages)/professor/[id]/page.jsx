@@ -8,6 +8,7 @@ import { conversationService } from "@/services/ConversationService";
 import { useAuthUser } from "@/components/providers/userProvider";
 import MenuTitleLine from "@/components/MenuTitleLine";
 import toast from "react-hot-toast";
+import ChooseSession from "@/components/professor/ChooseSession";
 
 export default function ProfessorProfilePage() {
     const { id: professorId } = useParams();
@@ -59,14 +60,19 @@ export default function ProfessorProfilePage() {
 
     if (!professor) return null;
 
-    const profilePic = professor.profile_pic;
+    let profilePic;
+    if (professor.profile_pic){
+        profilePic = professor.profile_pic;
+    }else{
+        profilePic = "/profil_icon.svg";
+    }
 
     return (
         <div className="bg-white min-h-screen w-full p-10 font-sans text-gray-900">
             <div className="max-w-6xl mx-auto flex flex-col md:flex-row gap-16">
                 
                 {/* --- SIDEBAR --- */}
-                <div className="md:w-64 flex flex-col items-center justify-center shrink-0 text-center md:text-left">
+                <div className="md:w-64 flex flex-col items-center justify-center shrink-0 text-center md:text-left sticky top-24 self-start">
                     <div className="w-48 h-48 rounded-full overflow-hidden shadow-sm mb-6 bg-gray-100">
                         <img 
                             src={profilePic}
@@ -99,9 +105,7 @@ export default function ProfessorProfilePage() {
                     </div>
 
                     <div className="w-full flex flex-col gap-3">
-                        <button className="btn btn-primary btn-lg text-white hover:cursor-pointer text-white font-bold py-3 px-6 rounded-lg shadow-md transition-colors text-lg w-full">
-                            Réserver un cours
-                        </button>
+                        
                         <button 
                             onClick={handleSendMessage}
                             className="bg-white border-2 border-primary text-primary hover:bg-orange-50 hover:cursor-pointer font-bold py-3 px-6 rounded-lg shadow-sm transition-colors text-lg w-full flex items-center justify-center gap-2"
@@ -131,8 +135,8 @@ export default function ProfessorProfilePage() {
 
                     {/* Calendrier Section */}
                     <div>
-                        <MenuTitleLine>Disponibilités</MenuTitleLine>
-                        Mes disponibiilités
+                        <MenuTitleLine>Disponibilités du professeur</MenuTitleLine>
+                        <ChooseSession professorId={professorId}/>
                     </div>
 
                     {/* Avis Section */}

@@ -25,7 +25,7 @@ export default function WhyUs() {
                         <p className="text-center">📄</p>
                         <p className="text-center">Facture fournie automatiquement</p></div>
                 </div>
-                <button className="btn btn-primary btn-lg" >
+                <button className="btn btn-primary btn-lg shadow-md hover:opacity-90 transition transform hover:scale-105" >
                     <div className="text-center justify-center text-white font-bold font-['Poppins']">Trouver votre professeur</div>
                 </button>
 

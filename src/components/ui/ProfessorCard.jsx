@@ -22,7 +22,7 @@ export default function ProfessorCard({expand = false, skeleton = false, profess
                         className="w-full h-80 object-cover rounded-3xl group-hover:scale-105 transition-all duration-300" />
                 ) : (
                     <img
-                        src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+                        src="/profil_icon.svg"
                         alt={`${professor.firstname} ${professor.lastname} Profile`}
                         className="w-full h-80 object-cover rounded-3xl group-hover:scale-105 transition-all duration-300" />
                 )}

@@ -77,7 +77,7 @@ export default function SearchBar({filters, onFiltersChange, onValidate}) {
                     })
                 }
             />
-            <button className="btn btn-primary btn-lg" >
+            <button className="btn btn-primary btn-lg shadow-md hover:opacity-90 transition transform hover:scale-105" >
                 <div className="text-center justify-center text-white font-bold font-['Poppins']">Trouver votre professeur</div>
             </button>
         </form>

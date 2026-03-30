@@ -3,14 +3,18 @@
 import { useAuthUser } from "@/components/providers/userProvider";
 import { conversationService } from "@/services/ConversationService";
 import { useEffect, useState, useRef } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { profileService } from "@/services/ProfileService";
 import Title from "@/components/Title";
 
 export default function MessagesPage() {
     const authUser = useAuthUser();
     const router = useRouter();
+    const searchParams = useSearchParams();
+    const profIdParam = searchParams.get("profId");
     const [conversations, setConversations] = useState([]);
     const [selectedConvId, setSelectedConvId] = useState(null);
+    const [tempProf, setTempProf] = useState(null); // Pour la conv fantôme
     const [messages, setMessages] = useState([]);
     const [loadingConvs, setLoadingConvs] = useState(true);
     const [loadingMessages, setLoadingMessages] = useState(false);
@@ -30,7 +34,36 @@ export default function MessagesPage() {
     const loadConversations = async () => {
         setLoadingConvs(true);
         const data = await conversationService.fetchConversationsByProfile(authUser.profile_id);
-        setConversations(data || []);
+        
+        let allConvs = data || [];
+        
+        // Gérer le profId en paramètre (conv fantôme)
+        if (profIdParam) {
+            const existing = allConvs.find(c => 
+                (c.prof_id == profIdParam && c.parent_id == authUser.profile_id) ||
+                (c.prof_id == authUser.profile_id && c.parent_id == profIdParam)
+            );
+            
+            if (existing) {
+                setSelectedConvId(existing.id);
+            } else {
+                // Créer une "ghost" conv
+                const profProfile = await profileService.fetchProfileById(profIdParam);
+                if (profProfile) {
+                    const ghostConv = {
+                        id: `temp-${profIdParam}`,
+                        isTemp: true,
+                        other_profile_name: profProfile.firstname, // On assume qu'on a le prénom
+                        prof_id: profIdParam,
+                        parent_id: authUser.profile_id
+                    };
+                    allConvs = [ghostConv, ...allConvs];
+                    setSelectedConvId(ghostConv.id);
+                }
+            }
+        }
+        
+        setConversations(allConvs);
         setLoadingConvs(false);
     };
 
@@ -41,7 +74,10 @@ export default function MessagesPage() {
 
     // --- Load messages for selected conversation ---
     const loadMessages = async (convId) => {
-        if (!convId) return;
+        if (!convId || String(convId).startsWith("temp-")) { 
+            setMessages([]); 
+            return; 
+        }
         setLoadingMessages(true);
         const msgs = await conversationService.fetchMessages(convId);
         setMessages(msgs || []);
@@ -59,7 +95,10 @@ export default function MessagesPage() {
         const socket = conversationService.initSocket(authUser.profile_id, (msg) => {
             // si le message appartient à la conversation ouverte
             if (msg.conversation_id === selectedConvId) {
-                setMessages(prev => [...prev, msg]);
+                setMessages(prev => {
+                    if (prev.find(m => m.id === msg.id)) return prev;
+                    return [...prev, msg];
+                });
             }
             // update le dernier message dans sidebar
             setConversations(prev =>
@@ -94,26 +133,51 @@ export default function MessagesPage() {
     const handleSendMessage = async () => {
         if (!newMessage.trim() || !selectedConvId || !authUser?.profile_id) return;
 
+        let currentConvId = selectedConvId;
+        let convToUse = selectedConversation;
+
         try {
+            // 0️⃣ Si conv fantôme -> Créer la conv réelle d'abord
+            if (String(currentConvId).startsWith("temp-") && selectedConversation?.isTemp) {
+                const createdConv = await conversationService.createConversation(
+                    selectedConversation.prof_id,
+                    selectedConversation.parent_id
+                );
+                if (!createdConv) return;
+                currentConvId = createdConv.id;
+                // On met à jour l'ID local pour la suite
+                setSelectedConvId(currentConvId);
+                // On a besoin du nom pour le header mobile
+                convToUse = { ...createdConv, other_profile_name: selectedConversation.other_profile_name };
+            }
+
             // 1️⃣ Enregistrer sur serveur
             const savedMsg = await conversationService.sendMessage(
-                selectedConvId,
+                currentConvId,
                 authUser.profile_id,
                 newMessage
             );
 
             if (savedMsg) {
-                setMessages(prev => [...prev, savedMsg]);
+                // On n'ajoute manuellement que si ce n'était pas une conversation fantôme
+                // Car sinon `loadMessages` va se déclencher via `setSelectedConvId` et tout recharger proprement
+                if (!String(selectedConvId).startsWith("temp-")) {
+                    setMessages(prev => {
+                        if (prev.find(m => m.id === savedMsg.id)) return prev;
+                        return [...prev, savedMsg];
+                    });
+                }
+                
                 setNewMessage("");
 
                 // ⚡ faut passer le destinataire (l'autre user) au socket
-                const otherUserId = Number(selectedConversation.prof_id) === Number(authUser.profile_id)
-                    ? selectedConversation.parent_id // Si je suis le prof, l'autre est parent_id
-                    : selectedConversation.prof_id;  // Sinon l'autre est prof_id
+                const otherUserId = Number(convToUse.prof_id) === Number(authUser.profile_id)
+                    ? convToUse.parent_id 
+                    : convToUse.prof_id; 
                     
                 conversationService.emitMessage(savedMsg, otherUserId);
 
-                loadConversations();
+                await loadConversations();
             }
         } catch (err) {
             console.error("Erreur envoi message :", err);

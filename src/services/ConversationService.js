@@ -20,6 +20,19 @@ export const conversationService = {
     }
   },
 
+  createConversation: async (profId, parentId) => {
+    try {
+      const { data, status } = await api.post(`/conversations`, { profId, parentId });
+      if (status === 201) return data;
+      toast.error("Impossible de créer la conversation");
+      return null;
+    } catch (err) {
+      console.error(err);
+      toast.error("Erreur serveur lors de la création de conversation");
+      return null;
+    }
+  },
+
   fetchMessages: async (conversationId) => {
     try {
       const { data, status } = await api.get(`/conversations/${conversationId}/messages`);
@@ -75,9 +88,7 @@ export const conversationService = {
   emitMessage: (msg, receiverId) => {
     if (socket) {
         socket.emit("sendMessage", {
-            conversationId: msg.conversation_id,
-            senderId: msg.sender_id,
-            content: msg.content,
+            ...msg,
             receiverId: receiverId
         });
     }

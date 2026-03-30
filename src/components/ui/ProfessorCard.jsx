@@ -8,7 +8,7 @@ export default function ProfessorCard({expand = false, skeleton = false, profess
     const router = useRouter()
 
     const ShowProfProfile = () => {
-        router.push(`/search/${professor.id}`)
+        router.push(`/professor/${professor.id}`)
     }
     return (
         

@@ -21,24 +21,16 @@ io.on("connection", (socket) => {
   });
 
   // Quand un utilisateur envoie un message
-  socket.on("sendMessage", ({ conversationId, senderId, content, receiverId }) => {
-    const msg = {
-      conversation_id: conversationId,
-      sender_id: senderId,
-      content,
-      created_at: new Date().toISOString(),
-    };
-
-    // Émettre à tous les participants connectés
-    // Ici on suppose que la conversation est à 2 utilisateurs : sender + receiver
+  socket.on("sendMessage", (data) => {
+    const { receiverId, ...message } = data;
+    
+    // Émettre au destinataire s'il est connecté
     if (receiverId) {
       const receiverSocketId = onlineUsers.get(receiverId.toString());
       if (receiverSocketId) {
-        io.to(receiverSocketId).emit("newMessage", msg);
+        io.to(receiverSocketId).emit("newMessage", message);
       }
     }
-
-    // Pas d'envoi au sender car géré par call API direct (évite doublon)
   });
 
   // Nettoyer à la déconnexion

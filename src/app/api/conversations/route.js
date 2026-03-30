@@ -24,6 +24,20 @@ export async function GET() {
   }
 }
 
+export async function POST(req) {
+  try {
+    const { profId, parentId } = await req.json();
+    if (!profId || !parentId) {
+      return new Response(JSON.stringify({ error: "profId and parentId required" }), { status: 400 });
+    }
+    const conversation = await ConversationDAO.createConversation(profId, parentId);
+    return new Response(JSON.stringify(conversation), { status: 201 });
+  } catch (err) {
+    console.error("POST /conversations error:", err);
+    return new Response(JSON.stringify({ error: "Server Error" }), { status: 500 });
+  }
+}
+
 
 
 

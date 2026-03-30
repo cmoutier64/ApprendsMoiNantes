@@ -30,7 +30,7 @@ export default function SearchPage(){
 
         if (professors) {
             const fullProfessors = await Promise.all(
-                professors.map(async ({ id, firstname, lastname, email }) => {
+                professors.map(async ({ id, firstname, lastname, email, is_certified, profile_pic }) => {
                 
                 const infos = await userService.fetchUserInfosById(id);
                 const { user_id, ...cleanInfos } = infos ?? {};
@@ -50,6 +50,8 @@ export default function SearchPage(){
                     firstname,
                     lastname,
                     email,
+                    is_certified,
+                    profile_pic,
                     ...cleanInfos,
                     subjects,
                 };
@@ -62,6 +64,7 @@ export default function SearchPage(){
            
         }
         setLoading(false)
+        console.log(professors)
     };
 
     useEffect (()=> {
@@ -119,7 +122,7 @@ export default function SearchPage(){
     return (<div className="flex flex-col w-full p-18">
         <Title>Recherche</Title>
         <SearchBar filters={filters} onFiltersChange={setFilters} onValidate={handleFindProfessor}/>
-        <div className={`flex flex-wrap ${!filteredProfessorList.length && 'justify-center'} gap-x-3 gap-y-10 mt-8`}>
+        <div className={(!filteredProfessorList.length && !loading) ? "flex justify-center mt-13" : "grid grid-cols-3 gap-x-3 gap-y-10 mt-8"}>
             {loading ? 
                 Array.from({ length: 6 }).map((_, i) => (
                     <ProfessorCard key={i} skeleton/>

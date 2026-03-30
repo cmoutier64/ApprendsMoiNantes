@@ -1,6 +1,6 @@
 export function SkeletonProfessorCard () {
     return (
-        <div className="flex-col items-center card h-auto w-[508px] shrink-0">
+        <div className="flex-col items-center card h-auto w-[27vw] shrink-0">
 
             {/* Image */}
             <div className="w-full rounded-[2rem] overflow-hidden mb-4">

@@ -1,7 +1,7 @@
 import { SkeletonProfessorCard } from "./SkeletonProfessorCard";
 import { useRouter } from "next/navigation";
 
-export default function ProfessorCard({expand = false, skeleton = false, professor={firstname: 'Prenom', lastname: 'Nom', city: 'Ville'}}) {
+export default function ProfessorCard({expand = false, skeleton = false, professor={firstname: 'Prenom', lastname: 'Nom', city: 'Ville', is_certified: false, profile_pic: null}}) {
 
     if (skeleton) return (<SkeletonProfessorCard/>);
 
@@ -12,42 +12,44 @@ export default function ProfessorCard({expand = false, skeleton = false, profess
     }
     return (
         
-        <div className="flex-col align-center justify-center items-center card h-auto w-[508px] shrink-0" onClick={ShowProfProfile}>
+        <div className="flex-col align-center justify-center items-center card h-auto w-[28vw] shrink-0" onClick={ShowProfProfile}>
 
             <div className="w-full relative rounded-[2rem] overflow-hidden cursor-pointer group h-auto mb-4">
-                <img
-                    src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
-                    alt="Diego Profile"
-                    className="w-full h-80 object-cover rounded-3xl group-hover:scale-105 transition-all duration-300" />
+                {professor.profile_pic ? (
+                    <img
+                        src={professor.profile_pic}
+                        alt={`${professor.firstname} ${professor.lastname} Profile`}
+                        className="w-full h-80 object-cover rounded-3xl group-hover:scale-105 transition-all duration-300" />
+                ) : (
+                    <img
+                        src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+                        alt={`${professor.firstname} ${professor.lastname} Profile`}
+                        className="w-full h-80 object-cover rounded-3xl group-hover:scale-105 transition-all duration-300" />
+                )}
 
                 <div className="absolute inset-0 bg-linear-to-t from-black/70 via-black/20 to-transparent"></div>
 
-                <div className="absolute h-70 bottom-5 left-6 text-white flex flex-col justify-between">
-                    <div className="badge badge-ghost">Premium</div>
+                <div className="absolute h-70 bottom-5 left-6 text-white flex flex-col flex-end justify-end">
+                    
                     <div className="flex flex-col gap-1.5 mb-0">
 
 
                         <div className="flex items-center gap-1.5">
                             <h2 className="text-3xl font-bold tracking-tight">{professor.firstname} {professor.lastname}</h2>
                             {/* Badge Vérifié (Badge Bleu) */}
-                            <div className="tooltip tooltip-right" data-tip="Profil vérifié">
-                                <svg className="w-6 h-6 text-blue-400 fill-current" viewBox="0 0 24 24">
-                                    <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                    <path fillRule="evenodd" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1.93 16.28l-3.37-3.37 1.42-1.42 2.27 2.27 4.96-7.85 1.63 1.03-6.91 9.34z" clipRule="evenodd" />
-
-                                    <path d="M10.6 15.6L7.4 12.4L8.8 11L10.6 12.8L15.2 8.2L16.6 9.6L10.6 15.6Z" fill="white" />
-                                    <circle cx="12" cy="12" r="10" className="text-blue-500" fill="currentColor" />
-                                    <path d="M9 12l2 2 4-4" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                                </svg>
-                            </div>
-                        </div>
-                        <p className="text-xl font-light opacity-95">&nbsp;matière</p>
+                            {professor.is_certified && (
+                                <div className="tooltip tooltip-right flex items-center" data-tip="Profil vérifié">
+                                    <span className="material-symbols-outlined text-blue-500" style={{ fontVariationSettings: "'FILL' 1" }}>verified</span>
+                                </div>
+                            )}
+                        
                     </div>
                 </div>
 
 
-            </div>
 
+            </div>
+        </div>
             <div className="w-full flex justify-between items-center px-2">
                 {/* Ville (Gauche) */}
                 <div className="flex items-center gap-1.5">
@@ -77,5 +79,6 @@ export default function ProfessorCard({expand = false, skeleton = false, profess
             </div>
 
         </div>
+
     );
 }

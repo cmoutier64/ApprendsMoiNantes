@@ -9,28 +9,76 @@ import Fonctionnement from "@/components/home/HowItWorks";
 import WhyUs from "@/components/home/WhyUs";
 import HowItWorks from "@/components/home/HowItWorks";
 import ParentReviews from "@/components/home/ParentReviews";
+import { useEffect, useState } from "react";
+import { profileService } from "@/services/ProfileService";
+import { userService } from "@/services/UserService";
+import Footer from "@/components/Footer";
+
+
 
 export default function Accueil() {
+
+    const [professors, setProfessors] = useState([]);
+    useEffect(() => {
+    async function fetchData() {
+    // You can await here
+    const response = await profileService.fetchAllCertifiedProfessors();
+    console.log(response);
+
+    if (response) {
+        const fullProfessors = await Promise.all(
+            response.map(async ({ id, firstname, lastname, email, is_certified, profile_pic }) => {
+            
+            const infos = await userService.fetchUserInfosById(id);
+            const { user_id, ...cleanInfos } = infos ?? {};
+
+            const profSubjects = await profileService.fetchProfessorSubjectsById(id);
+            const subjects = {};
+
+            profSubjects?.forEach(({ name, level }) => {
+                if (!subjects[name]) {
+                subjects[name] = [];
+                }
+                subjects[name].push(level);
+            });
+
+            return {
+                id,
+                firstname,
+                lastname,
+                email,
+                is_certified,
+                profile_pic,
+                ...cleanInfos,
+                subjects,
+            };
+            }) // fermeture propre de map
+        ); // fermeture claire de Promise.all
+        
+        setProfessors(fullProfessors);
+    }
+  }
+
+  fetchData();
+}, []); // tableau de dépendances vide pour empêcher la boucle infinie
+
     return (
-        <div className="w-full mx-auto px-6 space-y-8 mt-16 rounded-2xl">
-            <Hero />
+        <div className="flex flex-col w-full h-full">
+            <div className="w-full mx-auto px-6 space-y-8 mt-16 rounded-2xl">
+                <Hero />
 
             <h2 className="justify-center section-title animate-fade-in-up">{SECTION_PROF_TITLE}</h2>
             <div className="w-full overflow-hidden mb-16 animate-fade-in-up delay-200">
                 <div className="flex gap-8 animate-scroll">
-                    {/* First set of cards */}
-                    <ProfessorCard expand={false} />
-                    <ProfessorCard />
-                    <ProfessorCard />
-                    <ProfessorCard />
-                    <ProfessorCard />
+                    {/* Premier groupe de cartes */}
+                    {professors.map((prof, index) => (
+                        <ProfessorCard expand={false} key={`prof-${prof.id}-${index}`} professor={prof} />
+                    ))}
 
-                    {/* Duplicate set for seamless scrolling */}
-                    <ProfessorCard expand={false} />
-                    <ProfessorCard />
-                    <ProfessorCard />
-                    <ProfessorCard />
-                    <ProfessorCard />
+                    {/* Groupe dupliqué pour le défilement continu */}
+                    {professors.map((prof, index) => (
+                        <ProfessorCard expand={false} key={`prof-dup-${prof.id}-${index}`} professor={prof} />
+                    ))}
                 </div>
             </div>
 
@@ -38,8 +86,9 @@ export default function Accueil() {
             <ParentReviews />
             <WhyUs />
 
-
-
+            </div>
+            
+            <Footer />
         </div>
     );
 }

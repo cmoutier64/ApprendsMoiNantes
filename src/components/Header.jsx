@@ -14,6 +14,7 @@ const STATUS_CONFIG = {
         badgeText: "text-slate-700",
         badgeBorder: "border-slate-300",
         ringColor: "ring-slate-400",
+        borderColor: "border-slate-400",
     },
     EN_ATTENTE_DE_VALIDATION: {
         icon: "fa-solid fa-hourglass-half",
@@ -22,7 +23,8 @@ const STATUS_CONFIG = {
         badgeBg: "bg-amber-100",
         badgeText: "text-amber-700",
         badgeBorder: "border-amber-300",
-        ringColor: "ring-amber-400",
+        ringColor: "ring-amber",
+        borderColor: "border-amber-400",
     },
     DOCUMENTS_MANQUANTS: {
         icon: "fa-solid fa-file-circle-exclamation",
@@ -32,6 +34,7 @@ const STATUS_CONFIG = {
         badgeText: "text-orange-700",
         badgeBorder: "border-orange-300",
         ringColor: "ring-orange-400",
+        borderColor: "border-orange-400",
     },
     REJETE: {
         icon: "fa-solid fa-circle-xmark",
@@ -41,6 +44,7 @@ const STATUS_CONFIG = {
         badgeText: "text-red-700",
         badgeBorder: "border-red-300",
         ringColor: "ring-red-500",
+        borderColor: "border-red-500",
     },
 };
 
@@ -51,6 +55,7 @@ export default function Header({ isConnect }) {
     const [profilePic, setProfilePic] = useState(null);
     const [picError, setPicError] = useState(false);
     const [validationStatus, setValidationStatus] = useState(null);
+    const [validationStep, setValidationStep] = useState(1);
 
     // Récupérer la photo de profil via l'API et le statut de validation
     useEffect(() => {
@@ -73,6 +78,9 @@ export default function Header({ isConnect }) {
                     if (validation?.status) {
                         setValidationStatus(validation.status);
                     }
+                    if (validation?.step) {
+                        setValidationStep(validation.step);
+                    }
                 }
             } catch (err) {
                 console.error("Erreur lors de la récupération des données de profil:", err);
@@ -80,12 +88,34 @@ export default function Header({ isConnect }) {
         };
 
         fetchProfileData();
+
+        const handleProfilePicUpdated = (event) => {
+            if (event.detail) {
+                const newPic = event.detail.includes('?') 
+                    ? event.detail 
+                    : `${event.detail}?t=${new Date().getTime()}`;
+                setProfilePic(newPic);
+            } else {
+                fetchProfileData();
+            }
+        };
+
+        window.addEventListener("profilePicUpdated", handleProfilePicUpdated);
+        return () => window.removeEventListener("profilePicUpdated", handleProfilePicUpdated);
+
     }, [isConnect?.profile_id, isConnect?.role]);
 
     const statusConfig = validationStatus ? STATUS_CONFIG[validationStatus] : null;
     const ringClass = (isConnect?.role === 'PROFESSOR' && statusConfig) 
         ? `ring-4 ring-offset-1 ring-offset-base-200 ${statusConfig.ringColor}` 
         : '';
+
+    let percentage = 0;
+    if (validationStatus === 'EN_ATTENTE_DE_VALIDATION' || validationStatus === 'VALIDE') {
+        percentage = 100;
+    } else {
+        percentage = (validationStep / 5) * 100;
+    }
 
     return (
         <header className="w-full bg-base-200 shadow-lg fixed top-0 left-0 z-[1000]">
@@ -136,7 +166,7 @@ export default function Header({ isConnect }) {
                         {isConnect?.role === 'PROFESSOR' && statusConfig && validationStatus !== 'VALIDE' && (
                             <Link href="/dashboard/certification" className="hidden sm:flex" title={statusConfig.textHover}>
                                 <div className={`
-                                    flex items-center gap-1.5 px-3 py-1.5 rounded-full border shadow-sm
+                                    flex items-center gap-1.5 px-3 py-1.5 rounded-full height-[20px] opacity-70 border shadow-sm
                                     ${statusConfig.badgeBg} ${statusConfig.badgeText} ${statusConfig.badgeBorder}
                                     text-xs font-semibold tracking-wide hover:opacity-80 transition-opacity cursor-pointer
                                 `}>
@@ -147,25 +177,60 @@ export default function Header({ isConnect }) {
                         )}
 
                         <Link href="/profil" className="block p-1">
-                            {profilePic && !picError ? (
-                                <img
-                                    src={profilePic}
-                                    width={35}
-                                    height={35}
-                                    alt="profil"
-                                    className={`rounded-full object-cover w-[35px] h-[35px] transition-transform hover:scale-105 ${ringClass}`}
-                                    onError={() => setPicError(true)}
-                                />
+                            {isConnect?.role === 'PROFESSOR' && statusConfig && validationStatus !== 'VALIDE' ? (
+                                <div className="relative flex items-center justify-center w-[44px] h-[44px]">
+                                    {/* Anneau de fond en pointillés */}
+                                    <div className="absolute inset-0 rounded-full border-[3px] border-dashed border-slate-300 opacity-40"></div>
+                                    
+                                    {/* Anneau de progression coloré */}
+                                    <div 
+                                        className={`absolute inset-0 rounded-full border-[3px] border-dashed ${statusConfig.borderColor || statusConfig.ringColor.replace('ring-', 'border-')}`}
+                                        style={{
+                                            maskImage: `conic-gradient(black ${percentage}%, transparent 0)`,
+                                            WebkitMaskImage: `conic-gradient(black ${percentage}%, transparent 0)`
+                                        }}
+                                    ></div>
+                                    
+                                    {profilePic && !picError ? (
+                                        <img
+                                            src={profilePic}
+                                            width={34}
+                                            height={34}
+                                            alt="profil"
+                                            className="rounded-full object-cover w-[34px] h-[34px] transition-transform hover:scale-105 z-10"
+                                            onError={() => setPicError(true)}
+                                        />
+                                    ) : (
+                                        <Image
+                                            src="/profil_icon.svg"
+                                            width={34}
+                                            height={34}
+                                            alt="profil icon"
+                                            className="rounded-full bg-white transition-transform hover:scale-105 z-10"
+                                        />
+                                    )}
+                                </div>
                             ) : (
-                                <div className={`rounded-full bg-white transition-transform hover:scale-105 ${ringClass}`}>
-                                    <Image
-                                        src="/profil_icon.svg"
+                                profilePic && !picError ? (
+                                    <img
+                                        src={profilePic}
                                         width={35}
                                         height={35}
-                                        alt="profil icon"
-                                        className="rounded-full"
+                                        alt="profil"
+                                        className={`rounded-full object-cover w-[35px] h-[35px] transition-transform hover:scale-105 ${ringClass}`}
+                                        onError={() => setPicError(true)}
                                     />
-                                </div>
+                                ) : (
+                                    <div className={`rounded-full bg-white transition-transform hover:scale-105 ${ringClass}`}>
+                                        <Image
+                                            src="/profil_icon.svg"
+                                            width={35}
+                                            height={35}
+                                            alt="profil icon"
+                                            className="rounded-full"
+                                        />
+                                    </div>
+                                )
                             )}
                         </Link>
                     </div>

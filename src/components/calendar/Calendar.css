@@ -40,10 +40,31 @@
 .addDisponibility{
   font-weight: 600;
 }
+/* --- STYLES DES ÉVÉNEMENTS (Créneaux) --- */
 
-.rbc-event{
-  background-color: #9fddf485 !important; 
-  border:none !important;
+/* Base commune à tous les événements */
+.rbc-event {
+  border: none !important;
+  border-radius: 0.5rem !important; /* Arrondi des coins */
+}
+
+/* Style SPÉCIFIQUE pour une Disponibilité (créneau libre) */
+.rbc-event-disponibility {
+  background-color: #9fddf485 !important;   
+  opacity: 70%;
+}
+.rbc-event-disponibility .rbc-event-label {
+  color: #273848 !important; /* Couleur du texte de l'heure */
+}
+
+/* Style SPÉCIFIQUE pour une Séance (créneau réservé par un élève) */
+.rbc-event-session {
+  background-color: #273848 !important; /* Gris foncé */
+}
+.rbc-event-session .rbc-event-label,
+.rbc-event-session .event-session,
+.rbc-event-session div {
+  color: white !important; /* Texte en blanc pour contraster */
 }
 
 .rbc-event-label{

@@ -32,7 +32,6 @@ export default function ProfessorProfilePage() {
                 const user = await userService.fetchUserById(profData.user_id || professorId);
                 const infos = await userService.fetchUserInfosById(profData.user_id || professorId);
                 setUserInfos({ ...user, ...infos });
-
             } catch (error) {
                 console.error("Error loading professor profile:", error);
             } finally {
@@ -67,7 +66,7 @@ export default function ProfessorProfilePage() {
             <div className="max-w-6xl mx-auto flex flex-col md:flex-row gap-16">
                 
                 {/* --- SIDEBAR --- */}
-                <div className="md:w-64 flex flex-col items-center md:items-start shrink-0 text-center md:text-left">
+                <div className="md:w-64 flex flex-col items-center justify-center shrink-0 text-center md:text-left">
                     <div className="w-48 h-48 rounded-full overflow-hidden shadow-sm mb-6 bg-gray-100">
                         <img 
                             src={profilePic}
@@ -80,15 +79,16 @@ export default function ProfessorProfilePage() {
                         <h1 className="text-3xl font-extrabold text-slate-800">
                             {userInfos?.firstname}
                         </h1>
-                        <div className="tooltip tooltip-right" data-tip="Profil vérifié">
-                            <svg className="w-6 h-6 text-blue-400 fill-current" viewBox="0 0 24 24">
-                                <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                <path fillRule="evenodd" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1.93 16.28l-3.37-3.37 1.42-1.42 2.27 2.27 4.96-7.85 1.63 1.03-6.91 9.34z" clipRule="evenodd" />
-                                <path d="M10.6 15.6L7.4 12.4L8.8 11L10.6 12.8L15.2 8.2L16.6 9.6L10.6 15.6Z" fill="white" />
+                        {userInfos?.is_verified && (
+                            <div className="tooltip tooltip-right" data-tip="Profil vérifié">
+                                <svg className="w-6 h-6 text-blue-400 fill-current" viewBox="0 0 24 24">
+                                    <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    <path fillRule="evenodd" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1.93 16.28l-3.37-3.37 1.42-1.42 2.27 2.27 4.96-7.85 1.63 1.03-6.91 9.34z" clipRule="evenodd" />
+                                    <path d="M10.6 15.6L7.4 12.4L8.8 11L10.6 12.8L15.2 8.2L16.6 9.6L10.6 15.6Z" fill="white" />
                                 <circle cx="12" cy="12" r="10" className="text-blue-500" fill="currentColor" />
                                 <path d="M9 12l2 2 4-4" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                             </svg>
-                        </div>
+                        </div>)}
                     </div>
 
                     <div className="flex items-center gap-2 text-gray-600 mb-8">
@@ -99,12 +99,12 @@ export default function ProfessorProfilePage() {
                     </div>
 
                     <div className="w-full flex flex-col gap-3">
-                        <button className="bg-orange-400 hover:bg-orange-500 hover:cursor-pointer text-white font-bold py-3 px-6 rounded-lg shadow-md transition-colors text-lg w-full">
+                        <button className="btn btn-primary btn-lg text-white hover:cursor-pointer text-white font-bold py-3 px-6 rounded-lg shadow-md transition-colors text-lg w-full">
                             Réserver un cours
                         </button>
                         <button 
                             onClick={handleSendMessage}
-                            className="bg-white border-2 border-orange-400 text-orange-400 hover:bg-orange-50 hover:cursor-pointer font-bold py-3 px-6 rounded-lg shadow-sm transition-colors text-lg w-full flex items-center justify-center gap-2"
+                            className="bg-white border-2 border-primary text-primary hover:bg-orange-50 hover:cursor-pointer font-bold py-3 px-6 rounded-lg shadow-sm transition-colors text-lg w-full flex items-center justify-center gap-2"
                         >
                             <i className="fa-solid fa-envelope"></i>
                             Envoyer un message
@@ -131,8 +131,8 @@ export default function ProfessorProfilePage() {
 
                     {/* Calendrier Section */}
                     <div>
-                        <MenuTitleLine>Calendrier</MenuTitleLine>
-                        Oe oe soon
+                        <MenuTitleLine>Disponibilités</MenuTitleLine>
+                        Mes disponibiilités
                     </div>
 
                     {/* Avis Section */}

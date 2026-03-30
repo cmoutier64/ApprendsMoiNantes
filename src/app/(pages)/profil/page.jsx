@@ -76,8 +76,14 @@ export default function ProfilPage() {
 
             if (res.ok) {
                 const data = await res.json();
-                setProfilePic(data.path);
+                // Ajout d'un cache-buster au cas où le path est le même (même nom de fichier)
+                const newPicUrl = data.path.includes('?') ? data.path : `${data.path}?t=${new Date().getTime()}`;
+                
+                setProfilePic(newPicUrl);
                 router.refresh();
+
+                // Notifier le Header
+                window.dispatchEvent(new CustomEvent("profilePicUpdated", { detail: newPicUrl }));
             } else {
                 console.error("Erreur lors de l'upload de la photo de profil");
             }

@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import {useEffect, useState } from "react"
 import { Calendar, dateFnsLocalizer, Views } from "react-big-calendar"
 import { format, parse, startOfWeek, getDay } from "date-fns"
 import fr from "date-fns/locale/fr"
@@ -13,7 +13,7 @@ const locales = { fr }
 const localizer = dateFnsLocalizer({
   format,
   parse,
-  startOfWeek: () => startOfWeek(new Date(), { weekStartsOn: 1 }),
+  startOfWeek: (date) => startOfWeek(date, { weekStartsOn: 1 }),
   getDay,
   locales
 })
@@ -59,7 +59,11 @@ export default function AvailabilityCalendar({
 }) {
   
   // État local pour faire fonctionner correctement les boutons de navigation Précédent/Suivant
-  const [currentDate, setCurrentDate] = useState(new Date())
+const [currentDate, setCurrentDate] = useState(null)
+
+useEffect(() => {
+  setCurrentDate(new Date())
+}, [])
 
 
 
@@ -94,6 +98,14 @@ export default function AvailabilityCalendar({
     )
   }
 
+  // Injection dynamique de classes CSS spéciales dans Calendar.css
+  const eventStyleGetter = (event, start, end, isSelected) => {
+    if (event.type === 'session') {
+      return { className: 'rbc-event-session' }
+    }
+    return { className: 'rbc-event-disponibility' }
+  }
+
   // Composant React injecté pour l'intérieur d'un bloc d'événement
   const DisponibilityEvent = ({ event }) => {
     // Formater "9:00 - 19:30"
@@ -102,7 +114,7 @@ export default function AvailabilityCalendar({
 
     if (event.type === 'session') {
       return (
-        <div className="flex flex-col h-full overflow-hidden p-[6px] text-left">
+        <div className="flex flex-col h-full overflow-hidden p-[6px] text-left event-session">
           <div className="flex text-white items-center gap-[6px] text-[13px] mb-[2px] font-bold">
             <i className="fa-solid fa-graduation-cap text-[11px]"></i>
             <span className="leading-tight">Séance réservée</span>
@@ -116,7 +128,7 @@ export default function AvailabilityCalendar({
 
     // Affichage par défaut d'une disponibilité pure
     return (
-      <div className="flex flex-col mt-2 h-full overflow-hidden p-[2px] text-left">
+      <div className="flex flex-col mt-2 h-full overflow-hidden p-[2px] text-left event-disponibility">
         <div className="flex text-neutral justify-center items-center gap-[6px] text-[15px]">
           {event.is_recurring ? (
             <i className="fa-solid fa-arrows-rotate text-neutral text-[11px]"></i>
@@ -167,7 +179,7 @@ export default function AvailabilityCalendar({
         min={new Date(0, 0, 0, 8, 0, 0)} // Début à 8h
         max={new Date(0, 0, 0, 22, 0, 0)} // Fin à 22h
         messages={messages}
-        //eventPropGetter={eventStyleGetter}
+        eventPropGetter={eventStyleGetter}
         components={{
           event: DisponibilityEvent,
           toolbar: CustomToolbar

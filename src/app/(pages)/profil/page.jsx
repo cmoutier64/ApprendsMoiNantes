@@ -12,6 +12,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import MenuTitleLine from "@/components/MenuTitleLine";
+import SubjectCardList from "@/components/SubjectCardList";
 
 export default function ProfilPage() {
     const authUser = useAuthUser();
@@ -45,7 +46,7 @@ export default function ProfilPage() {
         infos: false,
     });
 
-    const [userSubjects, setUserSubjects] = useState([]);
+    const [userSubjects, setUserSubjects] = useState({});
     const [subjectOptions, setSubjectOptions] = useState([])
     const [currentSubject, setCurrentSubject] = useState([])
     const [isEdit, setIsEdit] = useState(false);
@@ -126,7 +127,16 @@ export default function ProfilPage() {
 
     const loadUserSubjects = async () => {
         const data = await profileService.fetchProfessorSubjectsById(authUser.profile_id);
-        if (data) setUserSubjects(data);
+        if (data) {
+            const subjects = {};
+            data?.forEach(({ name, level }) => {
+                if (!subjects[name]) {
+                subjects[name] = [];
+                }
+                subjects[name].push(level);
+            });
+            setUserSubjects(subjects)
+        };
     };
 
     useEffect(() => {
@@ -188,7 +198,7 @@ export default function ProfilPage() {
         <>
             <div>
                 <MenuTitleLine> Profil </MenuTitleLine>
-                <div className="flex flex-col md:flex-row items-start md:items-center gap-6 md:gap-8 w-full">
+                <div className="flex flex-col md:flex-row items-start md:items-center gap-6 md:gap-8 w-full mb-5">
                     {/* Profile Picture */}
                     <div className="relative group rounded-full w-24 h-24 md:w-32 md:h-32 overflow-hidden bg-base-200 border border-gray-100 shrink-0 shadow-sm mx-auto md:mx-0">
                         <img
@@ -262,17 +272,12 @@ export default function ProfilPage() {
                         </div>
                     </div>
                 </div>
-                {isTeacher && (<div className="flex items-center gap-10">
-                    {userSubjects.map((s) => (
-                        <div key={`${s.id}-${s.level}`} className="card card-xs bg-base-100 shadow-sm">
-                            <div className="card-body">
-                                <h2 className="card-title">{s.name}</h2>
-                                <div className="badge badge-soft badge-primary">{s.level}</div>
-                            </div>
-                        </div>
-                    ))}
-                </div>)}
+                
             </div>
+            {isTeacher && (<div>
+                <MenuTitleLine> Matières professeur </MenuTitleLine>
+                <SubjectCardList userSubjects={userSubjects}/>
+            </div>)}
             <div>
                 <MenuTitleLine> Informations de compte </MenuTitleLine>
                 <div className="w-1/2 flex flex-col gap-5">

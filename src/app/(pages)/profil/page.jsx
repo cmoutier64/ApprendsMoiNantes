@@ -62,6 +62,7 @@ export default function ProfilPage() {
     };
 
     const handleProfilePicUpload = async (e) => {
+        if (authUser.role !== "PARENT") return;
         const file = e.target.files?.[0];
         if (!file || !authUser?.profile_id) return;
 
@@ -202,10 +203,11 @@ export default function ProfilPage() {
                     {/* Profile Picture */}
                     <div className="relative group rounded-full w-24 h-24 md:w-32 md:h-32 overflow-hidden bg-base-200 border border-gray-100 shrink-0 shadow-sm mx-auto md:mx-0">
                         <img
-                            src={profilePic || "/profil_icon.svg"} 
+                            src={profilePic || "/profil_icon.svg"}
                             alt="photo de profil"
                             className="w-full h-full object-cover"
                         />
+                        {authUser.role !== "STUDENT" && (
                         <label className="absolute inset-0 bg-black/50 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
                             <i className="fa-solid fa-camera text-white text-3xl mb-1"></i>
                             <span className="text-white text-xs font-medium">Modifier</span>
@@ -215,7 +217,7 @@ export default function ProfilPage() {
                                 accept="image/png, image/jpeg, image/webp" 
                                 onChange={handleProfilePicUpload} 
                             />
-                        </label>
+                        </label>)}
                     </div>
 
                     {/* Inputs & Buttons side by side */}
@@ -279,6 +281,7 @@ export default function ProfilPage() {
                 <SubjectCardList userSubjects={userSubjects}/>
             </div>)}
             <div>
+
                 <MenuTitleLine> Informations de compte </MenuTitleLine>
                 <div className="w-1/2 flex flex-col gap-5">
                     <InputField

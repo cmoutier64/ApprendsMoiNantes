@@ -48,7 +48,7 @@ export const ProfileDAO = {
   },
 
   // Modifier un profile
-  modifyProfile: async ({ owner_id, firstname, role, level_id, description, profile_pic }, profile_id) => {
+  modifyProfile: async ({ owner_id, firstname, role, level_id, description, profile_pic, is_certified }, profile_id) => {
     const result = await pool.query(
       `UPDATE profiles
        SET owner_id = $1,
@@ -56,10 +56,11 @@ export const ProfileDAO = {
            role = $3,
            level_id = $4,
            description = $5,
-           profile_pic = $6
-       WHERE id = $7
+           profile_pic = $6,
+           is_certified = $7
+       WHERE id = $8
        RETURNING *;`,
-      [owner_id, firstname, role, level_id || null, description || null, profile_pic || null, profile_id]
+      [owner_id, firstname, role, level_id || null, description || null, profile_pic || null, is_certified ?? false, profile_id]
     );
     return result.rows[0];
   },

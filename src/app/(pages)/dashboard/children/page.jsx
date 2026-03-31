@@ -118,7 +118,7 @@ export default function ChildsProfil() {
                                     className="absolute self-end hover:text-error cursor-pointer material-symbols-outlined"
                                     onClick={() => openDeleteModal(c)}
                                 >
-                                    delete
+                                    <i className="fa-solid fa-trash"></i>
                                 </button>
                                 <p className="text-lg font-bold text-neutral">
                                     {c.firstname}

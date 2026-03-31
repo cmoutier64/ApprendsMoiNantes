@@ -66,7 +66,7 @@ export default function Menu({MenuList, mainPage, authUser}) {
                         </li>
                     )})}
                 {mainPage == "profil" && (<>
-                {authUser.role == "PARENT" && authUser.role == "STUDENT" && (
+                {(authUser.role == "PARENT" || authUser.role == "STUDENT") && (
                     <li key="change" >
                         <div className="px-4 py-2 pr-10 text-neutral font-semibold text-sm" onClick={openProfilesModal}> 
                             <Image

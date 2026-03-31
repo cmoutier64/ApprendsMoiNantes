@@ -4,6 +4,7 @@ import MenuTitleLine from "@/components/MenuTitleLine";
 import { sessionService } from "@/services/SessionService";
 import { useAuthUser } from "@/components/providers/userProvider";
 import {useState, useEffect} from "react";
+import DropDownCard from "@/components/ui/DropDownCard";
 
 export default function SessionRequestsPage() {
     const [sessions, setSessions] = useState([]);
@@ -26,7 +27,9 @@ export default function SessionRequestsPage() {
             {loading ? 
             <div className="flex justify-center items-center h-full">
                 <span className="loading loading-spinner text-primary loading-xl"></span>
-            </div> : <div>TODO</div>
+            </div> : <div>
+                
+            </div>
             }
         </>
     )   

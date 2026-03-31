@@ -1,4 +1,5 @@
 import { validationService } from "@/services/ValidationService"
+import { profileService } from "@/services/ProfileService"
 import CertifBadgeInfo from "./CertifBadgeInfo";
 
 
@@ -10,9 +11,10 @@ export function CertifRequestsContent ({ requests, isHist = false }) {
         if (status === "REJETE") {
             comment = prompt("Motif du rejet :")
             await validationService.updateStatus(profile_id, status, comment)
-        } 
-
-        await validationService.updateStatus(profile_id, status)
+        } else {
+            await validationService.updateStatus(profile_id, status)
+            await profileService.updateProfileById(profile_id, { is_certified: true })
+        }
         window.location.reload();
     }
 

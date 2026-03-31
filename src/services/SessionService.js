@@ -99,7 +99,7 @@ export const sessionService = {
       // --- 2. ENVOI AU BACKEND SI TOUT EST OK ---
       const { data, status } = await api.post("/sessions", sessionData);
       if (status === 201 || status === 200) {
-        toast.success("Session créée avec succès");
+        toast.success("Demande envoyé avec succès");
         return data;
       }
       return null;

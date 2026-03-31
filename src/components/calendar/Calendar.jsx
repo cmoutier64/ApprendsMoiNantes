@@ -18,7 +18,6 @@ const localizer = dateFnsLocalizer({
   locales
 })
 
-console.log(localizer)
 
 // Messages entièrement en français
 const messages = {

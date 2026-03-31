@@ -305,11 +305,11 @@ INSERT INTO prof_subjects (prof_id, subject_id, level_id) VALUES
 (3,5,4),(3,6,3);
 
 -- SESSIONS
-INSERT INTO sessions (prof_id, parent_id, subject_id, title, start_time, end_time, visio, price) VALUES
-(2,4,1,'Soutien Maths CM1',NOW()+INTERVAL '1 day',NOW()+INTERVAL '1 day 1 hour',true,30),
-(2,4,2,'Français CE2',NOW()+INTERVAL '2 days',NOW()+INTERVAL '2 days 1 hour',false,25),
-(3,5,5,'Anglais CM2',NOW()+INTERVAL '3 days',NOW()+INTERVAL '3 days 1 hour',true,28),
-(3,5,6,'Histoire 6e',NOW()+INTERVAL '4 days',NOW()+INTERVAL '4 days 1 hour',false,32);
+INSERT INTO sessions (prof_id, parent_id, subject_id, title, start_time, end_time, visio, price, status) VALUES
+(2,4,1,'Soutien Maths CM1',NOW()+INTERVAL '1 day',NOW()+INTERVAL '1 day 1 hour',true,30, 'VALIDEE'),
+(2,4,2,'Français CE2',NOW()+INTERVAL '2 days',NOW()+INTERVAL '2 days 1 hour',false,25, 'VALIDEE'),
+(3,5,5,'Anglais CM2',NOW()+INTERVAL '3 days',NOW()+INTERVAL '3 days 1 hour',true,28, 'VALIDEE'),
+(3,5,6,'Histoire 6e',NOW()+INTERVAL '4 days',NOW()+INTERVAL '4 days 1 hour',false,32, 'VALIDEE');
 
 -- SESSION_STUDENT
 INSERT INTO session_student (student_id, session_id, notes) VALUES

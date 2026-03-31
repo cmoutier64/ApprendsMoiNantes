@@ -143,8 +143,6 @@ export default function Header({ isConnect }) {
                     <ul className="menu menu-horizontal text-base font-medium px-1 gap-2">
                         <li className={pageName === '' ? 'font-bold' : ''}><Link href="/">Accueil</Link></li>
                         <li className={pageName === 'search' ? 'font-bold' : ''}><Link href="/search">Recherche</Link></li>
-                        <li className={pageName === 'about' ? 'font-bold' : ''}><Link href="/about">À propos</Link></li>
-                        <li className={pageName === 'contact' ? 'font-bold' : ''}><Link href="/contact">Contact</Link></li>
                         {isConnect && (<>
                             <li className={pageName === 'messages' ? 'font-bold' : ''}><Link href="/messages">Messagerie</Link></li>
                             <li className={pageName === 'dashboard' ? 'font-bold' : ''}><Link href="/dashboard">Mon espace</Link></li>

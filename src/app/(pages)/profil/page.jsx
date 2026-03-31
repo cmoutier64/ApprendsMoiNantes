@@ -400,7 +400,7 @@ export default function ProfilPage() {
                     </div>
                 </div>
             </div>
-            {!isStudent && <div>
+            {authUser.role == "PARENT" && <div>
                 <MenuTitleLine> Code PIN parental </MenuTitleLine>
                 <p>{infos.parental_pin || `Non renseigné (voir onglet "Enfants")`}</p>
             </div>}

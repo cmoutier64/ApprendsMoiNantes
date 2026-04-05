@@ -1,7 +1,8 @@
 "use client"
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { userService } from "@/services/UserService";
 import { useState, useEffect } from "react";
 import { validationService } from "@/services/ValidationService";
 
@@ -51,7 +52,14 @@ const STATUS_CONFIG = {
 export default function Header({ isConnect }) {
 
     const path = usePathname();
+    const router = useRouter();
     const pageName = path.split('/')[1];
+
+    const handleLogout = async () => {
+        await userService.logout();
+        router.push("/");
+        router.refresh();
+    };
     const [profilePic, setProfilePic] = useState(null);
     const [picError, setPicError] = useState(false);
     const [validationStatus, setValidationStatus] = useState(null);
@@ -157,7 +165,7 @@ export default function Header({ isConnect }) {
                 {!isConnect ? (
                     <div className="flex-none">
                         <ul className="menu menu-horizontal gap-2">
-                            <button className="btn btn-outline btn-neutral rounded-sm shadow-md hover:opacity-90 transition transform hover:scale-105"><Link href="/login">Se connecter</Link></button>
+                            <button className="btn btn-outline btn-neutral hover:cursor-pointer rounded-sm shadow-md hover:opacity-90 transition transform hover:scale-105"><Link href="/login">Se connecter</Link></button>
                             <button className="btn btn-primary rounded-sm text-white shadow-md hover:opacity-90 transition transform hover:scale-105"><Link href="/signup">S'inscrire</Link></button>
                         </ul>
                     </div>
@@ -177,63 +185,89 @@ export default function Header({ isConnect }) {
                             </Link>
                         )}
 
-                        <Link href="/profil" className="block p-1">
-                            {isConnect?.role === 'PROFESSOR' && statusConfig && validationStatus !== 'VALIDE' ? (
-                                <div className="relative flex items-center justify-center w-[44px] h-[44px]">
-                                    {/* Anneau de fond en pointillés */}
-                                    <div className="absolute inset-0 rounded-full border-[3px] border-dashed border-slate-300 opacity-40"></div>
-                                    
-                                    {/* Anneau de progression coloré */}
-                                    <div 
-                                        className={`absolute inset-0 rounded-full border-[3px] border-dashed ${statusConfig.borderColor || statusConfig.ringColor.replace('ring-', 'border-')}`}
-                                        style={{
-                                            maskImage: `conic-gradient(black ${percentage}%, transparent 0)`,
-                                            WebkitMaskImage: `conic-gradient(black ${percentage}%, transparent 0)`
-                                        }}
-                                    ></div>
-                                    
-                                    {profilePic && !picError ? (
+                        <div className="dropdown dropdown-end">
+                            <div tabIndex={0} role="button" className="block p-1">
+                                {isConnect?.role === 'PROFESSOR' && statusConfig && validationStatus !== 'VALIDE' ? (
+                                    <div className="relative flex items-center justify-center w-[44px] h-[44px]">
+                                        {/* Anneau de fond en pointillés */}
+                                        <div className="absolute inset-0 rounded-full border-[3px] border-dashed border-slate-300 opacity-40"></div>
+                                        
+                                        {/* Anneau de progression coloré */}
+                                        <div 
+                                            className={`absolute inset-0 rounded-full border-[3px] border-dashed ${statusConfig.borderColor || statusConfig.ringColor.replace('ring-', 'border-')}`}
+                                            style={{
+                                                maskImage: `conic-gradient(black ${percentage}%, transparent 0)`,
+                                                WebkitMaskImage: `conic-gradient(black ${percentage}%, transparent 0)`
+                                            }}
+                                        ></div>
+                                        
+                                        {profilePic && !picError ? (
+                                            <img
+                                                src={profilePic}
+                                                width={34}
+                                                height={34}
+                                                alt="profil"
+                                                className="rounded-full object-cover hover:cursor-pointer w-[34px] h-[34px] transition-transform hover:scale-105 z-10"
+                                                onError={() => setPicError(true)}
+                                            />
+                                        ) : (
+                                            <Image
+                                                src="/profil_icon.svg"
+                                                width={34}
+                                                height={34}
+                                                alt="profil icon"
+                                                className="rounded-full bg-white transition-transform hover:scale-105 z-10"
+                                            />
+                                        )}
+                                    </div>
+                                ) : (
+                                    profilePic && !picError ? (
                                         <img
                                             src={profilePic}
-                                            width={34}
-                                            height={34}
+                                            width={35}
+                                            height={35}
                                             alt="profil"
-                                            className="rounded-full object-cover w-[34px] h-[34px] transition-transform hover:scale-105 z-10"
+                                            className={`rounded-full object-cover w-[35px] h-[35px] transition-transform hover:scale-105 ${ringClass}`}
                                             onError={() => setPicError(true)}
                                         />
                                     ) : (
-                                        <Image
-                                            src="/profil_icon.svg"
-                                            width={34}
-                                            height={34}
-                                            alt="profil icon"
-                                            className="rounded-full bg-white transition-transform hover:scale-105 z-10"
-                                        />
-                                    )}
-                                </div>
-                            ) : (
-                                profilePic && !picError ? (
-                                    <img
-                                        src={profilePic}
-                                        width={35}
-                                        height={35}
-                                        alt="profil"
-                                        className={`rounded-full object-cover w-[35px] h-[35px] transition-transform hover:scale-105 ${ringClass}`}
-                                        onError={() => setPicError(true)}
-                                    />
-                                ) : (
-                                    <div className={`rounded-full bg-white transition-transform hover:scale-105 ${ringClass}`}>
-                                        <Image
-                                            src="/profil_icon.svg"
-                                            width={35}
-                                            height={35}
-                                            alt="profil icon"
-                                            className="rounded-full"
-                                        />
-                                    </div>
-                                )
-                            )}
-                        </Link>
+                                        <div className={`rounded-full bg-white transition-transform hover:scale-105 ${ringClass}`}>
+                                            <Image
+                                                src="/profil_icon.svg"
+                                                width={35}
+                                                height={35}
+                                                alt="profil icon"
+                                                className="rounded-full"
+                                            />
+                                        </div>
+                                    )
+                                )}
+                            </div>
+                            
+                            <ul tabIndex={0} className="menu menu-sm dropdown-content bg-base-100 rounded-box z-[1] mt-4 w-52 p-2 shadow border border-base-200">
+                                <li>
+                                    <Link href="/profil" className="flex items-center gap-2 ">
+                                        <Image src="/profil/menu/profil.svg" width={18} height={18} alt="profil icon dropdown"/>
+                                        Mon Profil
+                                    </Link>
+                                </li>
+                                {isConnect?.role !== "STUDENT" && (
+                                    <li>
+                                        <Link href="/profil/payments" className="flex items-center gap-2 ">
+                                            <Image src="/profil/menu/payments.svg" width={18} height={18} alt="payments icon dropdown"/>
+                                            Moyens de paiement
+                                        </Link>
+                                    </li>
+                                )}
+                                <div className="divider my-1 h-0.5"></div>
+                                <li>
+                                    <button onClick={handleLogout} className="flex items-center gap-2 text-error hover:bg-error/10 hover:text-error">
+                                        <Image src="/logout.svg" width={18} height={18} alt="logout icon dropdown" className="brightness-125 saturate-200"/>
+                                        Déconnexion
+                                    </button>
+                                </li>
+                            </ul>
+                        </div>
                     </div>
                 )}
             </div>

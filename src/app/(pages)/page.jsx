@@ -27,7 +27,7 @@ export default function Accueil() {
 
     if (response) {
         const fullProfessors = await Promise.all(
-            response.map(async ({ id, firstname, lastname, email, is_certified, profile_pic }) => {
+            response.map(async ({ id, firstname, lastname, email, is_certified, profile_pic, teaching_city }) => {
             
             const infos = await userService.fetchUserInfosById(id);
             const { user_id, ...cleanInfos } = infos ?? {};
@@ -49,6 +49,7 @@ export default function Accueil() {
                 email,
                 is_certified,
                 profile_pic,
+                teaching_city,
                 ...cleanInfos,
                 subjects,
             };

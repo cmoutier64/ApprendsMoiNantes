@@ -4,16 +4,19 @@ import { profileService } from '@/services/ProfileService';
 import { useAuthUser } from '@/components/providers/userProvider';
 import toast from 'react-hot-toast';
 import Image from 'next/image';
+import CityAutocomplete from '@/components/CityAutocomplete';
 
 export default function TeacherProfileStep({ onNext, onPrevious, profileId }) {
     const authUser = useAuthUser();
     const [submitting, setSubmitting] = useState(false);
     const [uploadingPic, setUploadingPic] = useState(false);
     const fileInputRef = useRef(null);
+    const priceRefs = useRef({});
     const [subjects, setSubjects] = useState([]);
     const [profile, setProfile] = useState({
         profilePic: '',
         description: '',
+        teaching_city: '',
         subjects: [{ subject_id: '', levels: [] }]
     });
 
@@ -37,13 +40,42 @@ export default function TeacherProfileStep({ onNext, onPrevious, profileId }) {
         setProfile(prev => {
             const newSubjects = [...prev.subjects];
             const currentLevels = newSubjects[subjectIndex].levels;
-            const newLevels = currentLevels.some(l => l.id === level.id)
+            const alreadySelected = currentLevels.find(l => l.id === level.id);
+            const newLevels = alreadySelected
                 ? currentLevels.filter(l => l.id !== level.id)
-                : [...currentLevels, level];
+                : [...currentLevels, { id: level.id, name: level.name, price: '' }];
 
             newSubjects[subjectIndex] = { ...newSubjects[subjectIndex], levels: newLevels };
             return { ...prev, subjects: newSubjects };
         });
+    };
+
+    const handleLevelPriceChange = (subjectIndex, levelId, value) => {
+        setProfile(prev => {
+            const newSubjects = [...prev.subjects];
+            const newLevels = newSubjects[subjectIndex].levels.map(l =>
+                l.id === levelId ? { ...l, price: value } : l
+            );
+            newSubjects[subjectIndex] = { ...newSubjects[subjectIndex], levels: newLevels };
+            return { ...prev, subjects: newSubjects };
+        });
+    };
+
+    const handlePriceKeyDown = (e, subjectIndex, levelId) => {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        // Construire la liste ordonnée de toutes les clés de tarif actives
+        const keys = [];
+        profile.subjects.forEach((sub, si) => {
+            sub.levels.forEach((lvl) => {
+                keys.push(`${si}-${lvl.id}`);
+            });
+        });
+        const currentKey = `${subjectIndex}-${levelId}`;
+        const idx = keys.indexOf(currentKey);
+        if (idx !== -1 && idx < keys.length - 1) {
+            priceRefs.current[keys[idx + 1]]?.focus();
+        }
     };
 
     const handleSubjectChange = (index, subjectId) => {
@@ -95,7 +127,7 @@ export default function TeacherProfileStep({ onNext, onPrevious, profileId }) {
         formData.append('documentType', 'picture');
 
         try {
-            const res = await fetch(`/api/upload/${uploadProfileId}`, {
+            const res = await fetch(`/api/uploads/${uploadProfileId}`, {
                 method: 'POST',
                 body: formData,
             });
@@ -123,16 +155,34 @@ export default function TeacherProfileStep({ onNext, onPrevious, profileId }) {
             return;
         }
 
+        if (!profile.teaching_city || profile.teaching_city.trim() === '') {
+            toast.error("Veuillez renseigner votre ville d'enseignement.");
+            return;
+        }
+
         // Validation: At least one subject with at least one level must be selected
         const validSubjects = profile.subjects.filter(
             sub => sub.subject_id !== '' && sub.levels.length > 0
         );
 
-        //console.log(validSubjects);
-
         if (validSubjects.length === 0) {
             toast.error("Veuillez renseigner au moins une matière et un niveau.");
             return;
+        }
+
+        // Validation du prix pour chaque combinaison matière/niveau
+        for (const sub of validSubjects) {
+            for (const lvl of sub.levels) {
+                const priceVal = parseFloat(lvl.price);
+                if (lvl.price === '' || lvl.price === null || lvl.price === undefined) {
+                    toast.error(`Veuillez renseigner un tarif pour chaque niveau sélectionné.`);
+                    return;
+                }
+                if (isNaN(priceVal) || priceVal <= 0) {
+                    toast.error(`Le tarif doit être supérieur à 0 € pour chaque niveau sélectionné.`);
+                    return;
+                }
+            }
         }
 
         try {
@@ -160,9 +210,10 @@ export default function TeacherProfileStep({ onNext, onPrevious, profileId }) {
                 }
             }
 
-            // Sauvegarde de la description du profil
+            // Sauvegarde de la description et de la ville d'enseignement
             const updatedProfile = await profileService.updateProfileById(profileId, {
-                description: profile.description
+                description: profile.description,
+                teaching_city: profile.teaching_city,
             });
 
             if (!updatedProfile) {
@@ -180,7 +231,7 @@ export default function TeacherProfileStep({ onNext, onPrevious, profileId }) {
             for (const sub of validSubjects) {
                 for (const levelObj of sub.levels) {
                     assignPromises.push(
-                        subjectService.assignSubjectToProfessor(profileId, parseInt(sub.subject_id), levelObj.id)
+                        subjectService.assignSubjectToProfessor(profileId, parseInt(sub.subject_id), levelObj.id, parseFloat(levelObj.price))
                     );
                 }
             }
@@ -216,18 +267,20 @@ export default function TeacherProfileStep({ onNext, onPrevious, profileId }) {
                         // Grouper par ID de matière pour fusionner les niveaux d'une même matière
                         const subjectsMap = new Map();
 
-                        // Rechercher le bon objet "lvl" dans availableLevels d'après son nom (ou gérer en base plus proprement son id)
-                        const getLevelObj = (levelName) => {
-                            const found = availableLevels.find(l => l.name === levelName)
-                            return found ? found : { id: 0, name: levelName }
-                        }
+                        // Rechercher le bon objet "lvl" dans availableLevels d'après son nom
+                        const getLevelObj = (levelName, price) => {
+                            const found = availableLevels.find(l => l.name === levelName);
+                            return found
+                                ? { id: found.id, name: found.name, price: price != null ? String(price) : '' }
+                                : { id: 0, name: levelName, price: price != null ? String(price) : '' };
+                        };
 
                         profSubjects.forEach(s => {
                             if (!subjectsMap.has(s.id)) {
                                 subjectsMap.set(s.id, { subject_id: String(s.id), levels: [] });
                             }
-                            // On injecte l'objet level complet au lieu d'une string
-                            subjectsMap.get(s.id).levels.push(getLevelObj(s.level));
+                            // Chaque niveau porte son propre tarif
+                            subjectsMap.get(s.id).levels.push(getLevelObj(s.level, s.price));
                         });
                         formattedSubjects = Array.from(subjectsMap.values());
                     }
@@ -235,6 +288,7 @@ export default function TeacherProfileStep({ onNext, onPrevious, profileId }) {
                     setProfile(prev => ({
                         ...prev,
                         description: profileData?.description || prev.description,
+                        teaching_city: profileData?.teaching_city || prev.teaching_city,
                         subjects: formattedSubjects.length > 0 && formattedSubjects[0].subject_id !== ''
                             ? formattedSubjects
                             : prev.subjects,
@@ -327,6 +381,20 @@ export default function TeacherProfileStep({ onNext, onPrevious, profileId }) {
                         </div>
                     </div>
 
+                    {/* Ville d'enseignement */}
+                    <div className="w-full">
+                        <label className="label px-0 mb-1">
+                            <span className="label-text font-bold text-[19px]">Ville d'enseignement</span>
+                        </label>
+                        <CityAutocomplete
+                            value={profile.teaching_city}
+                            onChange={handleChange('teaching_city')}
+                            onSelect={(selected) => setProfile(prev => ({ ...prev, teaching_city: selected.city }))}
+                            placeholder="Ex : Lyon, Paris, Marseille..."
+                        />
+                        <p className="text-xs text-accent mt-1">La ville dans laquelle vous donnez vos cours (différente de votre adresse personnelle).</p>
+                    </div>
+
                     {/* Subjects and Levels */}
                     <div className="w-full">
                         <label className="label px-0 mb-4">
@@ -335,24 +403,39 @@ export default function TeacherProfileStep({ onNext, onPrevious, profileId }) {
 
                         <div className="flex flex-col gap-6">
                             {profile.subjects.map((subjectItem, index) => (
-                                <div key={index} className="flex flex-col lg:flex-row items-start lg:items-center gap-4 lg:gap-8">
-                                    <div className="flex w-full lg:w-auto items-center gap-2">
+                                <div key={index} className="flex flex-col gap-4 p-4 bg-base-100 border border-base-200 rounded-xl">
+
+                                    {/* Ligne 1 : Sélection matière + bouton suppression */}
+                                    <div className="flex w-full items-center gap-2">
                                         <select
-                                            className="select select-bordered w-full lg:w-48 text-[16px] border-accent focus:outline-primary rounded-md h-[45px] min-h-[45px]"
+                                            className="select select-bordered flex-1 lg:w-56 lg:flex-none text-[16px] border-accent focus:outline-primary rounded-md h-[45px] min-h-[45px]"
                                             value={subjectItem.subject_id}
                                             onChange={(e) => handleSubjectChange(index, e.target.value)}
                                         >
-                                            <option value="" disabled>Sélectionner </option>
-                                            {subjects && subjects.map(sub => (
-                                                <option key={sub.id} value={String(sub.id)}>{sub.name}</option>
-                                            ))}
+                                            <option value="" disabled>Sélectionner une matière</option>
+                                            {subjects && subjects.map(sub => {
+                                                // Griser les matières déjà choisies dans une autre ligne
+                                                const usedInOtherRow = profile.subjects.some(
+                                                    (s, i) => i !== index && s.subject_id === String(sub.id)
+                                                );
+                                                return (
+                                                    <option
+                                                        key={sub.id}
+                                                        value={String(sub.id)}
+                                                        disabled={usedInOtherRow}
+                                                        style={usedInOtherRow ? { color: '#aaa' } : {}}
+                                                    >
+                                                        {usedInOtherRow ? `${sub.name}` : sub.name}
+                                                    </option>
+                                                );
+                                            })}
                                         </select>
 
                                         {profile.subjects.length > 1 && (
                                             <button
                                                 title="Supprimer la matière"
                                                 onClick={() => removeSubjectRow(index)}
-                                                className="btn btn-ghost btn-circle text-primary lg:hidden"
+                                                className="btn btn-ghost btn-circle text-primary"
                                             >
                                                 <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                                                     <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
@@ -361,7 +444,8 @@ export default function TeacherProfileStep({ onNext, onPrevious, profileId }) {
                                         )}
                                     </div>
 
-                                    <div className="flex flex-wrap gap-2 flex-1">
+                                    {/* Ligne 2 : Boutons de niveaux */}
+                                    <div className="flex flex-wrap gap-2">
                                         {availableLevels.map(lvl => {
                                             const isActive = subjectItem.levels.some(l => l.id === lvl.id);
                                             return (
@@ -385,16 +469,32 @@ export default function TeacherProfileStep({ onNext, onPrevious, profileId }) {
                                         })}
                                     </div>
 
-                                    {profile.subjects.length > 1 && (
-                                        <button
-                                            title="Supprimer la matière"
-                                            onClick={() => removeSubjectRow(index)}
-                                            className="btn btn-ghost btn-circle text-primary hidden lg:flex"
-                                        >
-                                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                                                <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
-                                            </svg>
-                                        </button>
+                                    {/* Ligne 3 : Tarif par niveau sélectionné */}
+                                    {subjectItem.levels.length > 0 && (
+                                        <div className="flex flex-col gap-2 pt-2 border-t border-base-200">
+                                            <span className="text-sm font-medium text-accent">Tarif par niveau (€/h)</span>
+                                            <div className="flex flex-wrap gap-3">
+                                                {subjectItem.levels.map(activeLvl => (
+                                                    <div key={activeLvl.id} className="flex items-center gap-2 bg-primary/5 border border-primary/20 rounded-lg px-3 py-2">
+                                                        <span className="text-sm font-medium text-primary whitespace-nowrap">{activeLvl.name}</span>
+                                                        <div className="relative flex items-center">
+                                                            <input
+                                                                type="number"
+                                                                min="1"
+                                                                step="0.5"
+                                                                placeholder="0"
+                                                                value={activeLvl.price}
+                                                                ref={(el) => { priceRefs.current[`${index}-${activeLvl.id}`] = el; }}
+                                                                onChange={(e) => handleLevelPriceChange(index, activeLvl.id, e.target.value)}
+                                                                onKeyDown={(e) => handlePriceKeyDown(e, index, activeLvl.id)}
+                                                                className="input input-bordered input-sm w-20 text-[14px] border-accent focus:outline-primary rounded-md pr-7"
+                                                            />
+                                                            <span className="absolute right-2 text-accent text-xs pointer-events-none">€/h</span>
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
                                     )}
                                 </div>
                             ))}

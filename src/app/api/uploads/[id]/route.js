@@ -5,7 +5,7 @@
  *     summary: Upload un document justificatif pour un professeur
  *     description: >
  *       Uploade un fichier (pièce d'identité, diplôme ou photo) sur le serveur
- *       dans le dossier dédié à l'utilisateur (public/uploads/users/{userId}/)
+ *       dans le dossier dédié à l'utilisateur (/uploads/users/{userId}/)
  *       et met à jour la table `prof_validations` avec l'URL du fichier.
  *     tags:
  *       - Upload
@@ -67,7 +67,7 @@ import {
 
 export async function POST(req, { params }) {
   try {
-    const { profileId } = await params;
+    const { id: profileId } = await params;
 
     // ── 1. Récupérer le owner_id (user) à partir du profil ──
     const userId = await FileUploadDao.getOwnerIdByProfileId(profileId);
@@ -141,21 +141,21 @@ export async function POST(req, { params }) {
     const buffer = Buffer.from(arrayBuffer);
     await fs.writeFile(filePath, buffer);
 
-    // Chemin relatif publiquement accessible (depuis /public)
-    const publicPath = `/uploads/users/${userId}/${fileName}`;
+    // Chemin d'API pour y accéder depuis le frontend
+    const apiPath = `/api/uploads/${userId}/${fileName}`;
 
     // ── 6. Mettre à jour la BDD selon le type de document ──
     if (documentType === "identity") {
-      await FileUploadDao.updateIdentityCardUrl(profileId, publicPath);
+      await FileUploadDao.updateIdentityCardUrl(profileId, apiPath);
     } else if (documentType === "diploma") {
-      await FileUploadDao.updateDiplomaUrl(profileId, publicPath);
+      await FileUploadDao.updateDiplomaUrl(profileId, apiPath);
     } else if (documentType === "picture") {
       // Stocker la photo de profil dans user_infos
-      await FileUploadDao.updateProfilePicByOwnerId(userId, publicPath);
+      await FileUploadDao.updateProfilePicByOwnerId(userId, apiPath);
     }
 
     return NextResponse.json(
-      { success: true, path: publicPath },
+      { success: true, path: apiPath },
       { status: 200 }
     );
   } catch (error) {
@@ -165,4 +165,6 @@ export async function POST(req, { params }) {
       { status: 500 }
     );
   }
+
+
 }

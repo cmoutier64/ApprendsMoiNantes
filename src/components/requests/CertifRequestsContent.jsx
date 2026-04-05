@@ -28,7 +28,7 @@ export function CertifRequestsContent ({ requests, isHist = false }) {
                 <div className="flex items-center gap-4">
                 <div className="h-[6vh] w-[6vh] bg-white-100 flex items-center justify-center">
                     <img
-                        src={req.profile?.profile_pic || "/profil_icon.svg"} 
+                        src={req.profile?.profile_pic ? (req.profile.profile_pic.includes('?') ? req.profile.profile_pic : `${req.profile.profile_pic}?t=${new Date().getTime()}`) : "/profil_icon.svg"} 
                         className="h-[6vh] w-[6vh] rounded-full border-neutral border-3"
                     />
                 </div>

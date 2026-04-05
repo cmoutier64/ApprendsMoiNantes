@@ -70,7 +70,7 @@ export default function FileUploader({
             formData.append("documentType", documentType);
 
             try {
-                const res = await fetch(`/api/upload/${profileId}`, {
+                const res = await fetch(`/api/uploads/${profileId}`, {
                     method: "POST",
                     body: formData,
                 });

@@ -57,12 +57,15 @@ export default function ProfilPage() {
         if (!authUser?.profile_id) return;
         const profile = await profileService.fetchProfileById(authUser.profile_id);
         if (profile?.profile_pic) {
-            setProfilePic(profile.profile_pic);
+            const cacheBustedUrl = profile.profile_pic.includes('?') 
+                ? profile.profile_pic 
+                : `${profile.profile_pic}?t=${new Date().getTime()}`;
+            setProfilePic(cacheBustedUrl);
         }
     };
 
     const handleProfilePicUpload = async (e) => {
-        if (authUser.role !== "PARENT") return;
+        if (authUser.role === "STUDENT") return;
         const file = e.target.files?.[0];
         if (!file || !authUser?.profile_id) return;
 
@@ -71,7 +74,7 @@ export default function ProfilPage() {
         formData.append("documentType", "picture");
 
         try {
-            const res = await fetch(`/api/upload/${authUser.profile_id}`, {
+            const res = await fetch(`/api/uploads/${authUser.profile_id}`, {
                 method: "POST",
                 body: formData,
             });
@@ -80,7 +83,7 @@ export default function ProfilPage() {
                 const data = await res.json();
                 // Ajout d'un cache-buster au cas où le path est le même (même nom de fichier)
                 const newPicUrl = data.path.includes('?') ? data.path : `${data.path}?t=${new Date().getTime()}`;
-                
+
                 setProfilePic(newPicUrl);
                 router.refresh();
 
@@ -132,7 +135,7 @@ export default function ProfilPage() {
             const subjects = {};
             data?.forEach(({ name, level }) => {
                 if (!subjects[name]) {
-                subjects[name] = [];
+                    subjects[name] = [];
                 }
                 subjects[name].push(level);
             });
@@ -208,16 +211,16 @@ export default function ProfilPage() {
                             className="w-full h-full object-cover"
                         />
                         {authUser.role !== "STUDENT" && (
-                        <label className="absolute inset-0 bg-black/50 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
-                            <i className="fa-solid fa-camera text-white text-3xl mb-1"></i>
-                            <span className="text-white text-xs font-medium">Modifier</span>
-                            <input 
-                                type="file" 
-                                className="hidden" 
-                                accept="image/png, image/jpeg, image/webp" 
-                                onChange={handleProfilePicUpload} 
-                            />
-                        </label>)}
+                            <label className="absolute inset-0 bg-black/50 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
+                                <i className="fa-solid fa-camera text-white text-3xl mb-1"></i>
+                                <span className="text-white text-xs font-medium">Modifier</span>
+                                <input
+                                    type="file"
+                                    className="hidden"
+                                    accept="image/png, image/jpeg, image/webp"
+                                    onChange={handleProfilePicUpload}
+                                />
+                            </label>)}
                     </div>
 
                     {/* Inputs & Buttons side by side */}
@@ -259,26 +262,26 @@ export default function ProfilPage() {
                                     </button>
                                 </div>
                             )
-                            : !isStudent && (
-                                <div className="h-[48px] flex items-center justify-center">
-                                    <Image
-                                        src="/edit_icon.svg"
-                                        className="cursor-pointer hover:scale-110 transition-transform"
-                                        width={40}
-                                        height={40}
-                                        onClick={() => toggleEditing("profile")}
-                                        alt="modify"
-                                    />
-                                </div>
-                            )}
+                                : !isStudent && (
+                                    <div className="h-[48px] flex items-center justify-center">
+                                        <Image
+                                            src="/edit_icon.svg"
+                                            className="cursor-pointer hover:scale-110 transition-transform"
+                                            width={40}
+                                            height={40}
+                                            onClick={() => toggleEditing("profile")}
+                                            alt="modify"
+                                        />
+                                    </div>
+                                )}
                         </div>
                     </div>
                 </div>
-                
+
             </div>
             {isTeacher && (<div>
                 <MenuTitleLine> Matières professeur </MenuTitleLine>
-                <SubjectCardList userSubjects={userSubjects}/>
+                <SubjectCardList userSubjects={userSubjects} />
             </div>)}
             <div>
 

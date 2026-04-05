@@ -68,7 +68,10 @@ export default function Header({ isConnect }) {
                 if (res.ok) {
                     const data = await res.json(); 
                     if (data.profile_pic) {
-                        setProfilePic(data.profile_pic);
+                        const cacheBustedUrl = data.profile_pic.includes('?')
+                            ? data.profile_pic
+                            : `${data.profile_pic}?t=${new Date().getTime()}`;
+                        setProfilePic(cacheBustedUrl);
                     }
                 }
 

@@ -19,20 +19,20 @@ export default function LoginPage() {
 
   async function handleLogin() {
     const role = !toggleRole ? "PARENT" : "PROFESSOR"
-    await userService.signup({firstname, lastname, email, password, repeatPassword, role})
-    
+    await userService.signup({ firstname, lastname: lastname.toUpperCase(), email, password, repeatPassword, role })
+
     router.push("/");
-    
+
   }
 
   function toggle() {
     setToggleRole(!toggleRole);
   }
   return (
-    <div className="flex min-h-screen flex-row"> 
+    <div className="flex min-h-screen flex-row">
       <div className="relative w-1/2">
-        <Image 
-          className="object-content p-10" 
+        <Image
+          className="object-content p-10"
           src="/login_chara.svg"
           fill
           alt="mathiou icon"
@@ -41,13 +41,13 @@ export default function LoginPage() {
       </div>
       <div className="flex flex-col justify-center w-1/2 bg-white p-30">
         <Title className={"mb-8"}>Créer un compte</Title>
-      
+
         <div className="flex flex-col gap-5">
           <div className="flex gap-5">
             <span className={`transition-colors duration-500 ${!toggleRole ? "text-primary" : "text-accent"}`}>
               Compte Parent
             </span>
-            <input 
+            <input
               type="checkbox"
               className="toggle input-primary border-neutral"
               checked={toggleRole}
@@ -59,9 +59,22 @@ export default function LoginPage() {
           </div>
 
           <div className="flex flex-row gap-10">
-              <label className="w-full">
-                Nom
-              
+
+            <label className="w-full">
+              Prénom
+
+              <input
+                type="text"
+                placeholder="Prénom"
+                className="input input-bordered input-neutral"
+                value={firstname}
+                onChange={(e) => setFirstname(e.target.value)}
+              />
+            </label>
+
+            <label className="w-full">
+              Nom
+
               <input
                 type="text"
                 placeholder="NOM"
@@ -69,19 +82,7 @@ export default function LoginPage() {
                 value={lastname}
                 onChange={(e) => setLastname(e.target.value)}
               />
-              </label>
-
-              <label className="w-full">
-                Prénom
-              
-                <input
-                  type="text"
-                  placeholder="Prénom"
-                  className="input input-bordered input-neutral"
-                  value={firstname}
-                  onChange={(e) => setFirstname(e.target.value)}
-                />
-              </label>
+            </label>
           </div>
           <div>
             <label>

@@ -20,10 +20,11 @@ export const DOCUMENT_TYPES = {
 
 /**
  * Retourne le chemin du dossier d'upload pour un utilisateur donné.
- * Exemple : public/uploads/users/42
+ * Les fichiers sont stockés hors du dossier public pour garantir la confidentialité.
+ * Exemple : uploads/users/42  (à la racine du projet, jamais servi directement)
  */
 export function getUserUploadDir(userId) {
-  return path.join(process.cwd(), "public", "uploads", "users", String(userId));
+  return path.join(process.cwd(), "uploads", "users", String(userId));
 }
 
 /**

@@ -1,7 +1,7 @@
 import { SkeletonProfessorCard } from "./SkeletonProfessorCard";
 import { useRouter } from "next/navigation";
 
-export default function ProfessorCard({expand = false, skeleton = false, professor={firstname: 'Prenom', lastname: 'Nom', city: 'Ville', is_certified: false, profile_pic: null}}) {
+export default function ProfessorCard({expand = false, skeleton = false, professor={firstname: 'Prenom', lastname: 'Nom', teaching_city: 'Ville', is_certified: false, profile_pic: null}}) {
 
     if (skeleton) return (<SkeletonProfessorCard/>);
 
@@ -15,17 +15,10 @@ export default function ProfessorCard({expand = false, skeleton = false, profess
         <div className="flex-col align-center justify-center items-center card h-auto w-[28vw] shrink-0" onClick={ShowProfProfile}>
 
             <div className="w-full relative rounded-[2rem] overflow-hidden cursor-pointer group h-auto mb-4">
-                {professor.profile_pic ? (
-                    <img
-                        src={professor.profile_pic}
-                        alt={`${professor.firstname} ${professor.lastname} Profile`}
-                        className="w-full h-80 object-cover rounded-3xl group-hover:scale-105 transition-all duration-300" />
-                ) : (
-                    <img
-                        src="/profil_icon.svg"
-                        alt={`${professor.firstname} ${professor.lastname} Profile`}
-                        className="w-full h-80 object-cover rounded-3xl group-hover:scale-105 transition-all duration-300" />
-                )}
+                <img
+                    src={professor.profile_pic ? (professor.profile_pic.includes('?') ? professor.profile_pic : `${professor.profile_pic}?t=${new Date().getTime()}`) : "/profil_icon.svg"}
+                    alt={`${professor.firstname} ${professor.lastname} Profile`}
+                    className="w-full h-80 object-cover rounded-3xl group-hover:scale-105 transition-all duration-300" />
 
                 <div className="absolute inset-0 bg-linear-to-t from-black/70 via-black/20 to-transparent"></div>
 
@@ -56,7 +49,7 @@ export default function ProfessorCard({expand = false, skeleton = false, profess
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5 text-blue-500">
                         <path fillRule="evenodd" d="M11.54 22.351l.07.04.028.016a.76.76 0 00.723 0l.028-.015.071-.041a16.975 16.975 0 001.144-.742 19.58 19.58 0 002.683-2.282c1.944-1.99 3.963-4.98 3.963-8.827a8.25 8.25 0 00-16.5 0c0 3.846 2.02 6.837 3.963 8.827a19.58 19.58 0 002.682 2.282 16.975 16.975 0 001.145.742zM12 13.5a3 3 0 100-6 3 3 0 000 6z" clipRule="evenodd" />
                     </svg>
-                    <span className="font-bold text-xl">{professor.city}</span>
+                    <span className="font-bold text-xl">{professor.teaching_city || 'Non renseignée'}</span>
                 </div>
 
                 {/* Note (Droite) */}

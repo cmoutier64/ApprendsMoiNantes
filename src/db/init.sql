@@ -102,6 +102,7 @@ CREATE TABLE profiles (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     profile_pic TEXT,
     is_certified BOOLEAN DEFAULT FALSE,
+    teaching_city VARCHAR(100),
     FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (level_id) REFERENCES levels(id)
 );
@@ -123,6 +124,7 @@ CREATE TABLE prof_subjects (
     prof_id INT NOT NULL,
     subject_id INT NOT NULL,
     level_id INT NOT NULL,
+    price DECIMAL(10,2) NOT NULL,
     PRIMARY KEY (prof_id, subject_id, level_id),
     FOREIGN KEY (prof_id) REFERENCES profiles(id) ON DELETE CASCADE,
     FOREIGN KEY (level_id) REFERENCES levels(id) ON DELETE CASCADE,
@@ -254,6 +256,7 @@ CREATE TABLE disponibilities (
     FOREIGN KEY (prof_id) REFERENCES profiles(id) ON DELETE CASCADE
 );
 
+
 -- =============================
 -- SEED
 -- =============================
@@ -279,16 +282,16 @@ INSERT INTO levels (name) VALUES
 ('Maternelle'),('Primaire'),('6e'),('5e'),('4e'),('3e'),('Seconde'),('Première'),('Terminale');
 
 -- PROFILES
-INSERT INTO profiles (owner_id, firstname, role, level_id,is_certified, description) VALUES
-(1,'Admin','ADMIN',NULL, TRUE, 'Admin'),
-(2,'Paul','PROFESSOR',NULL, TRUE, 'Prof 1'),
-(3,'Claire','PROFESSOR',NULL, TRUE, 'Prof 2'),
-(4,'Julie','PARENT',NULL, TRUE, 'Parent 1'),
-(5,'Thomas','PARENT',NULL, TRUE, 'Parent 2'),
-(4,'Lucas','STUDENT',1, TRUE, NULL),
-(4,'Emma','STUDENT',1, TRUE, NULL),
-(5,'Noah','STUDENT',2, TRUE, NULL),
-(5,'Léa','STUDENT',4, TRUE, NULL);
+INSERT INTO profiles (owner_id, firstname, role, level_id, is_certified, description, teaching_city) VALUES
+(1,'Admin','ADMIN',NULL, TRUE, 'Admin', NULL),
+(2,'Paul','PROFESSOR',NULL, TRUE, 'Prof 1', 'Lyon'),
+(3,'Claire','PROFESSOR',NULL, TRUE, 'Prof 2', 'Marseille'),
+(4,'Julie','PARENT',NULL, TRUE, 'Parent 1', NULL),
+(5,'Thomas','PARENT',NULL, TRUE, 'Parent 2', NULL),
+(4,'Lucas','STUDENT',1, TRUE, NULL, NULL),
+(4,'Emma','STUDENT',1, TRUE, NULL, NULL),
+(5,'Noah','STUDENT',2, TRUE, NULL, NULL),
+(5,'Léa','STUDENT',4, TRUE, NULL, NULL);
 
 -- VALIDATIONS
 INSERT INTO prof_validations (profile_id, status, step, id_is_valid, diploma_is_valid, admin_comment, last_modified_at) VALUES
@@ -300,9 +303,9 @@ INSERT INTO subjects (name) VALUES
 ('Mathématiques'),('Français'),('Physique'),('Chimie'),('Anglais'),('Histoire');
 
 -- PROF_SUBJECTS
-INSERT INTO prof_subjects (prof_id, subject_id, level_id) VALUES
-(2,1,1),(2,2,1),(2,3,3),
-(3,5,4),(3,6,3);
+INSERT INTO prof_subjects (prof_id, subject_id, level_id, price) VALUES
+(2,1,1,30),(2,2,1,25),(2,3,3,35),
+(3,5,4,28),(3,6,3,32);
 
 -- SESSIONS
 INSERT INTO sessions (prof_id, parent_id, subject_id, title, start_time, end_time, visio, price, status) VALUES

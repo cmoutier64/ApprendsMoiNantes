@@ -45,6 +45,11 @@ export default function SearchPage(){
                     subjects[name].push(level);
                 });
 
+                // Récupérer la ville d'enseignement depuis le profil
+                const profData = await profileService.fetchProfileById(id);
+                console.log(profData);
+                const teaching_city = profData?.teaching_city || null;
+
                 return {
                     id,
                     firstname,
@@ -52,6 +57,7 @@ export default function SearchPage(){
                     email,
                     is_certified,
                     profile_pic,
+                    teaching_city,
                     ...cleanInfos,
                     subjects,
                 };
@@ -109,10 +115,10 @@ export default function SearchPage(){
             temp = temp.filter(prof => subjects.some(sub => prof.subjects?.[sub]));
         }
 
-        // filtre ville
+        // filtre ville d'enseignement
         if (filters.city) {
             temp = temp.filter(prof =>
-                prof.city?.toLowerCase().includes(filters.city.toLowerCase())
+                prof.teaching_city?.toLowerCase().includes(filters.city.toLowerCase())
             );
         }
 

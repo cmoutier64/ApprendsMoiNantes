@@ -8,6 +8,7 @@ import { useAuthUser } from "@/components/providers/userProvider";
 import MenuTitleLine from "@/components/MenuTitleLine";
 import toast from "react-hot-toast";
 import ChooseSession from "@/components/professor/ChooseSession";
+import SubjectCardList from "@/components/SubjectCardList";
 
 export default function ProfessorProfilePage() {
     const { id: professorId } = useParams();
@@ -16,13 +17,32 @@ export default function ProfessorProfilePage() {
     const [loading, setLoading] = useState(true);
     const [professor, setProfessor] = useState(null);
     const [userInfos, setUserInfos] = useState(null);
+    const [userSubjects, setUserSubjects] = useState([]);
     const [subjects, setSubjects] = useState([]);
+
+
+    const loadUserSubjects = async () => {
+        const data = await profileService.fetchProfessorSubjectsById(professorId);
+        if (data) {
+            setSubjects(data)
+            console.log(data)
+            const subjects = {};
+            data?.forEach(({ name, level }) => {
+                if (!subjects[name]) {
+                    subjects[name] = [];
+                }
+                subjects[name].push(level);
+            });
+            setUserSubjects(subjects)
+        };
+        console.log("test", data)
+    };
 
     useEffect(() => {
         const loadData = async () => {
             try {
                 setLoading(true);
-                const profData = await profileService.fetchProfileById(professorId); 
+                const profData = await profileService.fetchProfileById(professorId);
                 if (!profData) {
                     toast.error("Professeur non trouvé");
                     router.push("/search");
@@ -45,7 +65,7 @@ export default function ProfessorProfilePage() {
                 setLoading(false);
             }
         };
-
+        loadUserSubjects()
         if (professorId) loadData();
     }, [professorId, router]);
 
@@ -67,24 +87,24 @@ export default function ProfessorProfilePage() {
     if (!professor) return null;
 
     const rawProfilePic = professor.profile_pic || "/profil_icon.svg";
-    const profilePic = rawProfilePic.includes('?') 
-        ? rawProfilePic 
+    const profilePic = rawProfilePic.includes('?')
+        ? rawProfilePic
         : (rawProfilePic !== "/profil_icon.svg" ? `${rawProfilePic}?t=${new Date().getTime()}` : rawProfilePic);
 
     return (
         <div className="bg-white min-h-screen w-full p-10 font-sans text-gray-900">
             <div className="max-w-6xl mx-auto flex flex-col md:flex-row gap-16">
-                
+
                 {/* --- SIDEBAR --- */}
                 <div className="md:w-64 flex flex-col items-center justify-center shrink-0 text-center md:text-left sticky top-24 self-start">
                     <div className="w-48 h-48 rounded-full overflow-hidden shadow-sm mb-6 bg-gray-100">
-                        <img 
+                        <img
                             src={profilePic}
                             alt="Profile"
                             className="w-full h-full object-cover"
                         />
                     </div>
-                    
+
                     <div className="flex items-center gap-2 mb-2">
                         <h1 className="text-3xl font-extrabold text-slate-800">
                             {userInfos?.firstname}
@@ -103,8 +123,8 @@ export default function ProfessorProfilePage() {
                     </div>
 
                     <div className="w-full flex flex-col gap-3">
-                        
-                        <button 
+
+                        <button
                             onClick={handleSendMessage}
                             className="bg-white border-2 border-primary text-primary hover:bg-orange-50 hover:cursor-pointer font-bold py-3 px-6 rounded-lg shadow-sm transition-colors text-lg w-full flex items-center justify-center gap-2"
                         >
@@ -116,7 +136,7 @@ export default function ProfessorProfilePage() {
 
                 {/* --- MAIN CONTENT --- */}
                 <div className="flex-1 space-y-12">
-                    
+
                     {/* À propos Section */}
                     <div>
                         <MenuTitleLine>À propos</MenuTitleLine>
@@ -128,38 +148,24 @@ export default function ProfessorProfilePage() {
                     {/* Matières Section */}
                     <div>
                         <MenuTitleLine>Matières</MenuTitleLine>
-                        {subjects.length > 0 ? (
-                            <div className="mt-4 flex flex-wrap gap-3">
-                                {subjects.map((sub, index) => (
-                                    <div key={index} className="bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 flex flex-col shadow-sm">
-                                        <span className="font-bold text-neutral">{sub.name}</span>
-                                        <div className="text-sm text-gray-500 mt-1 flex justify-between items-center gap-4">
-                                            <span>{sub.level}</span>
-                                            <span className="font-semibold text-primary">{sub.price} €/h</span>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        ) : (
-                            <p className="mt-4 text-gray-500 italic">Aucune matière renseignée pour ce professeur.</p>
-                        )}
-                    </div>
+                        <SubjectCardList userSubjects={userSubjects} />
+                    </div >
 
                     {/* Calendrier Section */}
                     <div>
                         <MenuTitleLine>Réserver une session</MenuTitleLine>
                         <ChooseSession professorId={professorId} subjects={subjects} />
-                    </div>
+                    </div >
 
                     {/* Avis Section */}
-                    <div>
+                    < div >
                         <MenuTitleLine>Avis</MenuTitleLine>
                         TODO
-                    </div>
-                </div>
+                    </div >
+                </div >
 
-            </div>
-        </div>
+            </div >
+        </div >
     );
 }
 

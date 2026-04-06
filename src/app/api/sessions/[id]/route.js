@@ -77,12 +77,10 @@ export async function PUT(req, res) {
         { status: 404 }
       );
     }
-
     const updatedSession = await SessionDAO.modifySession(
       { ...session, ...body },
       id
     );
-
     return new Response(JSON.stringify(updatedSession), { status: 200 });
   } catch (err) {
     console.error("PUT /sessions/[id] error:", err.message);

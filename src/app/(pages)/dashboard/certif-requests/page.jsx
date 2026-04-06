@@ -51,8 +51,11 @@ export default function CertifRequestsPage() {
                 <div className="flex justify-center p-10">Chargement des données...</div>
             ) : (
                 <RequestsPage 
-                    contentReq={pendingRequests} 
-                    contentHist={historyRequests} 
+                    content={{
+                        PENDING: pendingRequests,
+                        HIST: historyRequests,
+                        PAYMENT: []
+                    }}
                     refreshData={loadValidations} // On passe la fonction pour refresh après un bouton
                 />
             )}

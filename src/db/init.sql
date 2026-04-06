@@ -50,7 +50,8 @@ CREATE TYPE profile_role AS ENUM (
 CREATE TYPE status_session AS ENUM (
   'ATTENTE',
   'VALIDEE',
-  'REJETEE'
+  'REJETEE',
+  'ATTENTE_DE_PAIEMENT'
 );
 
 -- =============================

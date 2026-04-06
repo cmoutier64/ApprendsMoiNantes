@@ -15,13 +15,38 @@ export const ProfileDAO = {
   // Récupérer les sessions d’un étudiant
   getSessionsByProfileId: async (id) => {
     const result = await pool.query(
-      `SELECT s.*, sub.name AS subject_name
-       FROM session_student ss
-       JOIN sessions s ON ss.session_id = s.id
-       JOIN subjects sub ON s.subject_id = sub.id
-       WHERE ss.student_id = $1`,
+      `SELECT s.*, sub.name as subject
+      FROM session_student ss
+      JOIN sessions s ON ss.session_id = s.id
+      JOIN subjects sub ON s.subject_id = sub.id
+      WHERE ss.student_id = $1`,
       [id]
     );
+    return result.rows;
+  },
+
+  // Récupérer les sessions d’un prof
+  getSessionsByProfId: async (id) => {
+    const result = await pool.query(
+      `SELECT s.*, sub.name as subject
+       FROM sessions s
+       JOIN subjects sub ON s.subject_id = sub.id
+       WHERE s.prof_id = $1`,
+      [id]
+    );
+    return result.rows;
+  },
+
+  // Récupérer les sessions d’un parent
+  getSessionsByParentId: async (id) => {
+    const result = await pool.query(
+      `SELECT s.*, sub.name as subject
+       FROM sessions s
+       JOIN subjects sub ON s.subject_id = sub.id
+       WHERE s.parent_id = $1`,
+      [id]
+    );
+    console.log("ai", result.rows)
     return result.rows;
   },
 

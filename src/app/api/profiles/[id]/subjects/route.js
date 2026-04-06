@@ -77,8 +77,7 @@ export async function POST(req, res) {
   try {
     const body = await req.json();
     const id = (await res.params).id;
-    const { price, ...subjectData } = body;
-    const newLink = await SubjectDAO.createLink(subjectData, id, price);
+    const newLink = await SubjectDAO.createLink(body, id);
     return new Response(JSON.stringify(newLink), { status: 201 });
   } catch (err) {
     if (err.code === '23505') { // Code d'erreur PostgreSQL pour violation de contrainte d'unicité

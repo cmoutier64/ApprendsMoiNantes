@@ -54,6 +54,7 @@ export default function MessagesPage() {
                         id: `temp-${profIdParam}`,
                         isTemp: true,
                         other_profile_name: profProfile.firstname, // On assume qu'on a le prénom
+                        other_profile_pic: profProfile.profile_pic,
                         prof_id: profIdParam,
                         parent_id: authUser.profile_id
                     };
@@ -148,7 +149,7 @@ export default function MessagesPage() {
                 // On met à jour l'ID local pour la suite
                 setSelectedConvId(currentConvId);
                 // On a besoin du nom pour le header mobile
-                convToUse = { ...createdConv, other_profile_name: selectedConversation.other_profile_name };
+                convToUse = { ...createdConv, other_profile_name: selectedConversation.other_profile_name, other_profile_pic: selectedConversation.other_profile_pic };
             }
 
             // 1️⃣ Enregistrer sur serveur
@@ -217,7 +218,7 @@ export default function MessagesPage() {
                                     <div className={`w-12 h-12 rounded-full flex items-center justify-center font-bold text-lg shrink-0 border-2 overflow-hidden
                                         ${isSelected ? 'bg-white text-primary border-white' : 'bg-white text-neutral border-gray-200'}
                                     `}>
-                                        <img src="/profil_icon.svg" alt="photo de profil" className="w-full h-full object-cover" />
+                                        <img src={conv.other_profile_pic ? (conv.other_profile_pic.includes('?') ? conv.other_profile_pic : `${conv.other_profile_pic}?t=${new Date().getTime()}`) : "/profil_icon.svg"} alt="photo de profil" className="w-full h-full object-cover" />
                                     </div>
                                     <div className="flex-1 min-w-0">
                                         <div className="flex justify-between items-baseline">
@@ -246,7 +247,10 @@ export default function MessagesPage() {
                         {/* Header Mobile */}
                         <div className="md:hidden p-4 bg-white border-b flex items-center gap-2 shrink-0">
                              <button onClick={() => setSelectedConvId(null)} className="text-neutral font-medium">← Retour</button>
-                            <span className="font-bold ml-2 truncate">{selectedConversation?.other_profile_name}</span>
+                             <div className="w-8 h-8 rounded-full ml-2 border border-gray-200 overflow-hidden shrink-0">
+                                 <img src={selectedConversation?.other_profile_pic ? (selectedConversation.other_profile_pic.includes('?') ? selectedConversation.other_profile_pic : `${selectedConversation.other_profile_pic}?t=${new Date().getTime()}`) : "/profil_icon.svg"} alt="photo de profil" className="w-full h-full object-cover" />
+                             </div>
+                            <span className="font-bold truncate">{selectedConversation?.other_profile_name}</span>
                         </div>
 
                         {/* MESSAGES (SCROLL) */}
@@ -293,7 +297,7 @@ export default function MessagesPage() {
                                 />
                                 <button
                                     onClick={handleSendMessage}
-                                    className="bg-primary text-white rounded-full cursor-pointer p-3 w-12 h-12 flex items-center justify-center hover:bg-primary/90 transition-colors shadow-md shrink-0"
+                                    className={`bg-primary ${newMessage.trim() ? "opacity-100" : "opacity-50"} text-white rounded-full cursor-pointer p-3 w-12 h-12 flex items-center justify-center hover:bg-primary/90 transition-colors shadow-md shrink-0`}
                                 >
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5 ml-0.5">
                                         <path strokeLinecap="round" strokeLinejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />

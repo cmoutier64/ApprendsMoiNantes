@@ -16,15 +16,15 @@ if (user.role !== "STUDENT") {
 export default async function Profil({ children }) {
     return (
         <div className="flex w-full flex-row p-5 gap-5">
-            <div className="w-[25%] px-6 py-8 flex flex-col gap-8 fixed">
-                <div className="flex flex-col ">
+            <div className="w-[25%] px-6 flex flex-col gap-8 fixed">
+                {/* <div className="flex flex-col ">
                     <Title>
                         Bonjour {user.firstname}
                     </Title>
                     <p className="text-sm text-neutral">
                         Bienvenue sur votre compte.
                     </p>
-                </div>
+                </div> */}
                 <Menu MenuList={profilMenus} mainPage="profil" authUser={user} />
 
 

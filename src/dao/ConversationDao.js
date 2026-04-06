@@ -13,6 +13,10 @@ export const ConversationDAO = {
               WHEN c.prof_id = $1 THEN p2.firstname 
               ELSE p1.firstname 
           END AS other_profile_name,
+          CASE 
+              WHEN c.prof_id = $1 THEN p2.profile_pic 
+              ELSE p1.profile_pic 
+          END AS other_profile_pic,
           last_msg.content AS last_message_content,
           last_msg.created_at AS last_message_date,
           last_msg.is_read AS last_message_is_read,

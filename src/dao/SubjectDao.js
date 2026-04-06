@@ -20,7 +20,7 @@ export const SubjectDAO = {
   getByProfId: async (profile_id) => {
     const result = await pool.query(
       `
-      SELECT s.id, s.name, l.name AS level, ps.price
+      SELECT s.id, s.name, l.id AS level_id, l.name AS level, ps.price
       FROM subjects s
       JOIN prof_subjects ps ON s.id = ps.subject_id
       JOIN levels l ON ps.level_id = l.id
@@ -32,7 +32,7 @@ export const SubjectDAO = {
   },
 
   // Créer lien entre matière et profil (professeur)
-  createLink: async ({ subject_id, level_id }, profile_id, price) => {
+  createLink: async ({ subject_id, level_id, price }, profile_id) => {
     const result = await pool.query(
       `
       INSERT INTO prof_subjects (prof_id, subject_id, level_id, price)

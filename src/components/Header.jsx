@@ -5,6 +5,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { userService } from "@/services/UserService";
 import { useState, useEffect } from "react";
 import { validationService } from "@/services/ValidationService";
+import SelectProfileDialog from "@/components/login/SelectProfileDialog";
+import toast from "react-hot-toast";
 
 const STATUS_CONFIG = {
     BROUILLON: {
@@ -54,12 +56,40 @@ export default function Header({ isConnect }) {
     const path = usePathname();
     const router = useRouter();
     const pageName = path.split('/')[1];
+    console.log(isConnect);
 
     const handleLogout = async () => {
         await userService.logout();
         router.push("/");
         router.refresh();
     };
+
+    const [profiles, setProfiles] = useState([]);
+    
+    const openProfilesModal = async () => {
+        const datas = await userService.fetchProfilesByParentId(isConnect.id);
+        if (datas) {
+            setProfiles(datas);
+            document.getElementById("profiles_modal").showModal();
+        }
+    };
+
+    async function handleChangeProfile(profile) {
+        await userService.logout();
+        await userService.login({ 
+                id: profile.owner_id,
+                profile_id: profile.id,
+                role: profile.role,
+                firstname: profile.firstname,
+                lastname: profile.lastname,
+                email: isConnect.email,
+                password: isConnect.password
+        });
+        toast.success(`Connecté en tant que ${profile.firstname} (${profile.role === "STUDENT" ? "Élève" : "Parent"})`);
+        router.push("/profil");
+        router.refresh();
+    }
+
     const [profilePic, setProfilePic] = useState(null);
     const [picError, setPicError] = useState(false);
     const [validationStatus, setValidationStatus] = useState(null);
@@ -186,7 +216,11 @@ export default function Header({ isConnect }) {
                         )}
 
                         <div className="dropdown dropdown-end">
-                            <div tabIndex={0} role="button" className="block p-1">
+                            <div tabIndex={0} role="button" className="flex items-center gap-3 p-1">
+                                <div className="hidden md:flex flex-col text-right">
+                                    <span className="text-sm font-bold text-slate-700">Bonjour, {isConnect.firstname}</span>
+                                    <span className="text-[11px] font-bold text-primary uppercase tracking-wider">{isConnect.role === "PROFESSOR" ? "Professeur" : isConnect.role === "PARENT" ? "Parent" : isConnect.role === "STUDENT" ? "Élève" : "Admin"}</span>
+                                </div>
                                 {isConnect?.role === 'PROFESSOR' && statusConfig && validationStatus !== 'VALIDE' ? (
                                     <div className="relative flex items-center justify-center w-[44px] h-[44px]">
                                         {/* Anneau de fond en pointillés */}
@@ -216,7 +250,7 @@ export default function Header({ isConnect }) {
                                                 width={34}
                                                 height={34}
                                                 alt="profil icon"
-                                                className="rounded-full bg-white transition-transform hover:scale-105 z-10"
+                                                className="rounded-full bg-white hover:cursor-pointer transition-transform hover:scale-105 z-10"
                                             />
                                         )}
                                     </div>
@@ -227,11 +261,11 @@ export default function Header({ isConnect }) {
                                             width={35}
                                             height={35}
                                             alt="profil"
-                                            className={`rounded-full object-cover w-[35px] h-[35px] transition-transform hover:scale-105 ${ringClass}`}
+                                            className={`rounded-full object-cover hover:cursor-pointer w-[35px] h-[35px] transition-transform hover:scale-105 ${ringClass}`}
                                             onError={() => setPicError(true)}
                                         />
                                     ) : (
-                                        <div className={`rounded-full bg-white transition-transform hover:scale-105 ${ringClass}`}>
+                                        <div className={`rounded-full bg-white transition-transform hover:cursor-pointer hover:scale-105 ${ringClass}`}>
                                             <Image
                                                 src="/profil_icon.svg"
                                                 width={35}
@@ -246,17 +280,27 @@ export default function Header({ isConnect }) {
                             
                             <ul tabIndex={0} className="menu menu-sm dropdown-content bg-base-100 rounded-box z-[1] mt-4 w-52 p-2 shadow border border-base-200">
                                 <li>
-                                    <Link href="/profil" className="flex items-center gap-2 ">
+                                    <Link href="/profil" className="flex items-center gap-2 hover:cursor-pointer text-neutral ">
                                         <Image src="/profil/menu/profil.svg" width={18} height={18} alt="profil icon dropdown"/>
                                         Mon Profil
                                     </Link>
                                 </li>
                                 {isConnect?.role !== "STUDENT" && (
+
                                     <li>
                                         <Link href="/profil/payments" className="flex items-center gap-2 ">
                                             <Image src="/profil/menu/payments.svg" width={18} height={18} alt="payments icon dropdown"/>
                                             Moyens de paiement
                                         </Link>
+                                    </li>
+
+                                )}
+                                {(isConnect?.role === "PARENT" || isConnect?.role === "STUDENT") && (
+                                    <li>
+                                        <a onClick={openProfilesModal} className="flex items-center gap-2 ">
+                                            <Image src="/profil/menu/change_profile.svg" width={18} height={18} alt="profil icon dropdown"/>
+                                            Changer de profil
+                                        </a>
                                     </li>
                                 )}
                                 <div className="divider my-1 h-0.5"></div>
@@ -271,6 +315,7 @@ export default function Header({ isConnect }) {
                     </div>
                 )}
             </div>
+            {isConnect && <SelectProfileDialog handleLogin={handleChangeProfile} profiles={profiles}/>}
         </header>
     );
 }

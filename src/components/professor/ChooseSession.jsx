@@ -6,59 +6,87 @@ import { format, addDays, startOfWeek } from "date-fns";
 import { fr } from "date-fns/locale";
 import { disponibilityService } from "@/services/DisponibilityService";
 import { sessionService } from "@/services/SessionService";
+import { userService } from "@/services/UserService";
+import toast from "react-hot-toast";
 
-
-export default function ChooseSession({ professorId }) {
+export default function ChooseSession({ professorId, subjects = [] }) {
     const authUser = useAuthUser();
     const [availabilities, setAvailabilities] = useState([]);
     const [sessions, setSessions] = useState([]);
-    const handleSessionSubmit = () => {
+    const [children, setChildren] = useState([]);
+    const [parentProfile, setParentProfile] = useState(null);
+
+    const [selectedChildId, setSelectedChildId] = useState("");
+    const [selectedSubjectId, setSelectedSubjectId] = useState("");
+
+    const handleSessionSubmit = async () => {
+        if (!selectedChildId || !selectedSubjectId) {
+            toast.error("Veuillez sélectionner un enfant et une matière");
+            return;
+        }
 
         if (selection) {
-
-
-            const session = {
+            const selectedSubject = subjects.find(s => String(s.id) === String(selectedSubjectId));
+            const childProfile = children.find(c => String(c.id) === String(selectedChildId));
+            
+            const sessionPayload = {
                 prof_id: parseInt(professorId),
-                parent_id: parseInt(authUser?.id),
-                subject_id: 1,
-                title: "Session",
+                parent_id: parseInt(parentProfile?.id || authUser?.profile_id || authUser?.id), 
+                student_id: parseInt(childProfile?.id),
+                subject_id: parseInt(selectedSubjectId),
+                title: `Session ${selectedSubject?.name || ''}`,
                 start_time: new Date(selection.dayKey + " " + timeSlots[selection.startIndex]),
                 end_time: new Date(selection.dayKey + " " + timeSlots[selection.endIndex]),
-                visio: false,
-                price: 0
+                visio: false, // À configurer si besoin plus tard
+                price: parseFloat(selectedSubject?.price || 0)
             }
 
-            sessionService.createSession(session);
+            const result = await sessionService.createSession(sessionPayload);
+            if (result) {
+                // Succès : on rafraîchit les dispos/sessions
+                setSelection(null);
+                setSelectedChildId("");
+                setSelectedSubjectId("");
+                getAllData();
+            }
         }
     }
 
-    /**
-     * 
-     * @returns {Array} Array of availabilities
-     */
-    async function getAllAvailabilities() {
+    async function getAllData() {
         if (authUser && professorId) {
-            //1. fetch availabilities from the professor
+            // 1. fetch availabilities from the professor
             const fetchedAvailabilities = await disponibilityService.getByProfileId(professorId);
             setAvailabilities(fetchedAvailabilities);
-            console.log(fetchedAvailabilities);
 
-            //2. fetch sessions validated from the professor 
+            // 2. fetch sessions validated from the professor 
             const fetchedSessions = await sessionService.getSessions(professorId);
             const validatedSessions = fetchedSessions.filter(s => s.status === 'VALIDEE');
             setSessions(validatedSessions);
 
+            // 3. fetch profiles for the logged-in user
+            const profiles = await userService.fetchProfilesByParentId(authUser.id);
+            if (profiles) {
+                const parentProf = profiles.find(p => p.role === 'PARENT' || p.role === 'ADMIN');
+                setParentProfile(parentProf);
+
+                const students = profiles.filter(p => p.role === 'STUDENT');
+                setChildren(students);
+                // Pré-selectionner s'il n'y a qu'un enfant
+                if (students.length === 1) {
+                    setSelectedChildId(students[0].id.toString());
+                }
+            }
         } else {
             return []
         }
     }
 
     useEffect(() => {
-        getAllAvailabilities()
-    }, [authUser])
+        getAllData()
+    }, [authUser, professorId])
 
 
-    // === 1. PARAMÈTRES ET VARIABLES MOCKÉES ===
+    // === PARAMÈTRES ET VARIABLES MOCKÉES ===
     const [currentDate, setCurrentDate] = useState(new Date());
 
     // Génère les 7 jours de la semaine affichée
@@ -68,12 +96,9 @@ export default function ChooseSession({ professorId }) {
     // Naviguer dans les semaines
     const goToPrevWeek = () => {
         const nextDate = addDays(currentDate, -7);
-
-        // Bloquer l'accès aux semaines passées par rapport à aujourd'hui
         const realCurrentWeekStart = startOfWeek(new Date(), { weekStartsOn: 1 });
         const targetWeekStart = startOfWeek(nextDate, { weekStartsOn: 1 });
 
-        // On autorise la navigation uniquement si la semaine ciblée n'est pas antérieure à la semaine actuelle
         if (targetWeekStart >= realCurrentWeekStart) {
             setCurrentDate(nextDate);
         }
@@ -82,18 +107,17 @@ export default function ChooseSession({ professorId }) {
         setCurrentDate(addDays(currentDate, 7));
     }
 
-    // Formater la date en haut "Du XX au YY"
     const startDateFormatted = format(days[0], "d MMM", { locale: fr });
     const endDateFormatted = format(days[6], "d MMM", { locale: fr });
 
-    // Génère les créneaux toutes les 30 minutes (08:00, 08:30, 09:00...)
+    // Génère les créneaux toutes les 30 minutes
     const timeSlots = [];
     for (let h = 8; h <= 22; h++) {
         timeSlots.push(`${h.toString().padStart(2, '0')}:00`);
         if (h < 22) timeSlots.push(`${h.toString().padStart(2, '0')}:30`);
     }
 
-    // === 2. GESTION DE LA SÉLECTION ===
+    // === GESTION DE LA SÉLECTION ===
     const [selection, setSelection] = useState(null);
     const [expanded, setExpanded] = useState(false);
 
@@ -101,13 +125,11 @@ export default function ChooseSession({ professorId }) {
         const timeIndex = timeSlots.indexOf(timeSlot);
         const MIN_SLOTS = 2; // 2 x 30min = 1h minimum
 
-        // Si on clique sur un créneau déjà sélectionné, on annule tout
         if (isSlotSelected(dayKey, timeIndex)) {
             setSelection(null);
             return;
         }
 
-        // Nouvelle sélection (ou changement de jour) : minimum 1h dès le premier clic
         if (!selection || selection.dayKey !== dayKey) {
             setSelection({
                 dayKey: dayKey,
@@ -117,7 +139,6 @@ export default function ChooseSession({ professorId }) {
             return;
         }
 
-        // Extension : le slot cliqué = heure de fin, minimum 1h garanti
         const minIndex = Math.min(selection.startIndex, timeIndex);
         const maxIndex = Math.max(selection.startIndex, timeIndex);
 
@@ -133,32 +154,64 @@ export default function ChooseSession({ professorId }) {
         return timeIndex >= selection.startIndex && timeIndex < selection.endIndex;
     };
 
+    // Computations relatives aux matières et enfants
+    const selectedChild = children.find(c => String(c.id) === selectedChildId);
+    
+    // On filtre les matières qui ont le même level_id que l'enfant sélectionné
+    const availableSubjects = selectedChild 
+        ? subjects.filter(s => s.level === selectedChild.level)
+        : [];
+
+    useEffect(() => {
+        // Reset la matière sélectionnée si l'enfant change et que la matière ne fait pas partie des nouvelles options
+        if (selectedSubjectId && !availableSubjects.some(s => String(s.id) === selectedSubjectId)) {
+            setSelectedSubjectId("");
+        }
+    }, [selectedChildId, availableSubjects, selectedSubjectId]);
+
+    const activeSubject = availableSubjects.find(s => String(s.id) === selectedSubjectId);
+    
+    // Calcul de la durée en heures du créneau
+    let hoursDuration = 0;
+    if (selection) {
+        hoursDuration = (selection.endIndex - selection.startIndex) / 2; // parce que des blocs de 30 mins
+    }
+    const totalPrice = activeSubject && selection ? parseFloat(activeSubject.price) * hoursDuration : 0;
+
     return (
         <div className="flex flex-col w-full bg-white rounded-xl py-6 relative">
 
-            {/* En-tête Navigation (calqué sur l'image) */}
+            {/* En-tête Navigation */}
             <div className="flex items-center justify-between mb-8 px-2 border-b border-gray-100 pb-6">
                 <div className="flex flex-wrap items-center gap-4 sm:gap-6">
                     <div className="flex border border-gray-200 rounded-lg overflow-hidden shrink-0">
-                        <button onClick={goToPrevWeek} className="px-5 py-2 hover:bg-gray-50 border-r border-gray-200 text-gray-600 transition">
+                        <button onClick={goToPrevWeek} className="px-5 py-2 hover:bg-gray-50 border-r border-gray-200 text-gray-600 transition cursor-pointer">
                             <i className="fa-solid fa-chevron-left text-[13px]"></i>
                         </button>
-                        <button onClick={goToNextWeek} className="px-5 py-2 hover:bg-gray-50 text-gray-600 transition">
+                        <button onClick={goToNextWeek} className="px-5 py-2 hover:bg-gray-50 text-gray-600 transition cursor-pointer">
                             <i className="fa-solid fa-chevron-right text-[13px]"></i>
                         </button>
                     </div>
                     <div className="text-[17px] font-bold text-neutral">
-                        Du {startDateFormatted} au {endDateFormatted} <span className="text-[#3b82f6] text-sm   underline decoration-1 underline-offset-2 font-semibold">({format(new Date(), "OOOO")})</span>
+                        Du {startDateFormatted} au {endDateFormatted} <span className="text-[#3b82f6] text-sm underline decoration-1 underline-offset-2 font-semibold">({format(new Date(), "OOOO")})</span>
                     </div>
                 </div>
-
             </div>
 
             {/* LA GRILLE DES CRÉNEAUX */}
             <div className="relative w-full">
+                {authUser?.role !== 'PARENT' && (
+                    <div className="absolute inset-0 z-50 bg-white/60 backdrop-blur-[2px] flex flex-col items-center justify-center rounded-xl">
+                        <div className="bg-white p-6 md:p-8 rounded-2xl shadow-xl border border-blue-100 flex flex-col items-center gap-3 max-w-md text-center">
+                            <i className="fa-solid fa-lock text-blue-500 text-4xl mb-2"></i>
+                            <h3 className="text-xl font-bold text-slate-800">Réservation sécurisée</h3>
+                            <p className="text-gray-600 font-medium">L'accès au calendrier et la réservation de créneaux sont strictement réservés aux profils <strong>Parents</strong>.</p>
+                        </div>
+                    </div>
+                )}
                 <div className={`flex w-full overflow-x-auto custom-scrollbar transition-all duration-300 ${expanded ? 'pb-6' : 'max-h-[340px] overflow-y-hidden'}`}>
 
-                    {/* Colonne des Heures (Fixe à gauche, alignement absolu) */}
+                    {/* Colonne des Heures */}
                     <div className="flex flex-col min-w-[50px] flex-none border-r border-gray-100 pr-2 mr-2">
                         <div className="py-2 text-right mb-3">
                             <span className="block text-[15px] font-bold text-transparent">H</span>
@@ -183,7 +236,6 @@ export default function ChooseSession({ professorId }) {
 
                             return (
                                 <div key={dayKey} className="flex flex-col min-w-[100px] flex-1">
-                                    {/* En-tête de la colonne jour */}
                                     <div className="py-2 text-center mb-3">
                                         <span className="block text-[15px] font-bold text-neutral">
                                             {format(day, "EEEE", { locale: fr })}
@@ -193,26 +245,23 @@ export default function ChooseSession({ professorId }) {
                                         </span>
                                     </div>
 
-                                    {/* Liste déroulante des horaires de ce jour */}
                                     <div className="flex flex-col gap-[8px] px-1 relative mt-1">
                                         {timeSlots.slice(0, -1).map((time, index) => {
                                             const selected = isSlotSelected(dayKey, index);
 
-                                            // === VÉRIFICATION DE LA DISPONIBILITÉ ===
                                             let available = false;
                                             const [slotH, slotM] = time.split(':').map(Number);
                                             const slotStartMins = slotH * 60 + slotM;
-                                            const slotEndMins = slotStartMins + 60; // 1 heure de créneau
+                                            const slotEndMins = slotStartMins + 60;
                                             const dayOfWeek = day.getDay();
 
-                                            // === MASQUER LES CRÉNEAUX PASSÉS (aujourd'hui uniquement) ===
                                             const now = new Date();
                                             const isToday = day.getFullYear() === now.getFullYear() &&
                                                 day.getMonth() === now.getMonth() &&
                                                 day.getDate() === now.getDate();
                                             const nowMins = now.getHours() * 60 + now.getMinutes();
+
                                             if (isToday && slotStartMins < nowMins) {
-                                                // Créneau passé : on affiche un tiret gris sans interaction
                                                 return (
                                                     <div key={`${dayKey}-${time}`} className="h-[40px] rounded-xl flex items-center justify-center text-gray-200 font-bold bg-transparent">
                                                         —
@@ -243,17 +292,16 @@ export default function ChooseSession({ professorId }) {
                                                 }
                                             }
 
-                                            // === VÉRIFICATION DU CHEVAUCHEMENT AVEC LES SESSIONS VALIDÉES ===
                                             if (available) {
                                                 const currentSlotStart = new Date(day.getFullYear(), day.getMonth(), day.getDate(), slotH, slotM).getTime();
-                                                const currentSlotEnd = currentSlotStart + 60 * 60 * 1000; // +1h
+                                                const currentSlotEnd = currentSlotStart + 60 * 60 * 1000;
 
                                                 for (const session of sessions) {
                                                     const sStart = new Date(session.start_time).getTime();
                                                     const sEnd = new Date(session.end_time).getTime();
 
                                                     if (currentSlotStart < sEnd && currentSlotEnd > sStart) {
-                                                        available = false; // Chevauchement avec une session existante
+                                                        available = false;
                                                         break;
                                                     }
                                                 }
@@ -289,39 +337,103 @@ export default function ChooseSession({ professorId }) {
                     </div>
                 </div>
 
-                {/* VOIR PLUS / VOIR MOINS GLOBAL */}
-                {!expanded ? (
-                    <div className="absolute bottom-0 left-0 w-full h-24 bg-gradient-to-t from-white via-white/80 to-transparent pointer-events-none flex items-end justify-center pb-1">
-                        <button
-                            onClick={() => setExpanded(true)}
-                            className="pointer-events-auto text-[14px] font-bold text-white z-10 px-6 py-2 bg-neutral rounded-full shadow-[0_2px_10px_rgba(0,0,0,0.1)] hover:shadow-[0_4px_12px_rgba(0,0,0,0.15)] hover:-translate-y-0.5 transition-all hover:cursor-pointer">
-                            Voir plus
-                        </button>
-                    </div>
-                ) : (
-                    <div className="w-full flex justify-center mt-2">
-                        <button
-                            onClick={() => setExpanded(false)}
-                            className="hover:cursor-pointer text-[14px] font-bold text-neutral hover:text-black px-6 py-2 bg-gray-50 rounded-full hover:bg-gray-100 transition-colors font-semibold">
-                            Voir moins
-                        </button>
-                    </div>
+                {authUser?.role === 'PARENT' && (
+                    !expanded ? (
+                        <div className="absolute bottom-0 left-0 w-full h-24 bg-gradient-to-t from-white via-white/80 to-transparent pointer-events-none flex items-end justify-center pb-1">
+                            <button
+                                onClick={() => setExpanded(true)}
+                                className="pointer-events-auto text-[14px] font-bold text-white z-10 px-6 py-2 bg-neutral rounded-full shadow-[0_2px_10px_rgba(0,0,0,0.1)] hover:shadow-[0_4px_12px_rgba(0,0,0,0.15)] hover:-translate-y-0.5 transition-all cursor-pointer">
+                                Voir plus
+                            </button>
+                        </div>
+                    ) : (
+                        <div className="w-full flex justify-center mt-2">
+                            <button
+                                onClick={() => setExpanded(false)}
+                                className="cursor-pointer text-[14px] font-bold text-neutral hover:text-black px-6 py-2 bg-gray-50 rounded-full hover:bg-gray-100 transition-colors font-semibold">
+                                Voir moins
+                            </button>
+                        </div>
+                    )
                 )}
             </div>
 
             {/* VALIDATION DE LA SÉLECTION EN BAS */}
-            {selection && (
-                <div className="mt-4 p-5 bg-white rounded-2xl flex items-center justify-between border-2 border-gray-200 shadow-lg animate-in slide-in-from-bottom-2 fade-in sticky bottom-4 z-10 w-full mx-auto max-w-4xl">
-                    <div>
-                        <div className="font-bold text-lg text-neutral">Créneau sélectionné :</div>
-                        <div className="text-[15px] mt-1 text-gray-600 font-medium">
-                            <span className="capitalize">{format(new Date(selection.dayKey), "EEEE d MMMM yyyy", { locale: fr })}</span> <br />
-                            De <strong className="text-neutral">{timeSlots[selection.startIndex]}</strong> à <strong className="text-neutral">{timeSlots[selection.endIndex]}</strong>
+            {selection && authUser?.role === 'PARENT' && (
+                <div className="mt-8 p-6 bg-white rounded-2xl flex flex-col md:flex-row items-stretch justify-between border border-gray-200 shadow-xl animate-in slide-in-from-bottom-2 fade-in sticky bottom-4 z-10 w-full mx-auto max-w-4xl gap-6">
+                    
+                    {/* DETAILS DATE */}
+                    <div className="flex-1 flex flex-col justify-center">
+                        <div className="font-bold text-lg text-neutral mb-2 flex items-center gap-2">
+                            Créneau sélectionné 
+                        </div>
+                        <div className="text-[15px] text-gray-600 font-medium bg-gray-50 p-3 rounded-lg border border-gray-100">
+                            <span className="capitalize text-neutral font-semibold block mb-1">
+                                {format(new Date(selection.dayKey), "EEEE d MMMM yyyy", { locale: fr })}
+                            </span>
+                            De <strong className="text-primary">{timeSlots[selection.startIndex]}</strong> à <strong className="text-primary">{timeSlots[selection.endIndex]}</strong>
+                            <span className="ml-2 text-sm text-gray-500 font-normal">({hoursDuration}h)</span>
                         </div>
                     </div>
-                    <button className="hover:cursor-pointer px-8 py-3 bg-primary text-white font-bold rounded-xl shadow-md hover:opacity-90 transition transform hover:scale-105" onClick={handleSessionSubmit}>
-                        Confirmer
-                    </button>
+
+                    {/* SELECTIONS */}
+                    <div className="flex-1 flex flex-col justify-center gap-3 border-t md:border-t-0 md:border-l border-gray-100 pt-4 md:pt-0 md:pl-6">
+                        <div>
+                            <label className="block text-sm font-semibold text-gray-700 mb-1">Pour quel enfant ?</label>
+                            <select 
+                                className="w-full bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary focus:border-primary block p-2.5 cursor-pointer"
+                                value={selectedChildId}
+                                onChange={(e) => setSelectedChildId(e.target.value)}
+                            >
+                                <option value="" disabled>-- Choisir un enfant --</option>
+                                {children.map(child => (
+                                    <option key={child.id} value={child.id}>{child.firstname} (Niveau: {child.level})</option>
+                                ))}
+                            </select>
+                            {children.length === 0 && (
+                                <p className="text-xs text-red-500 mt-1">Vous n'avez pas de profil enfant associé à ce compte pour réserver.</p>
+                            )}
+                        </div>
+
+                        <div>
+                            <label className="block text-sm font-semibold text-gray-700 mb-1">Matière</label>
+                            <select 
+                                className="w-full bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary focus:border-primary block p-2.5 cursor-pointer disabled:opacity-50"
+                                value={selectedSubjectId}
+                                onChange={(e) => setSelectedSubjectId(e.target.value)}
+                                disabled={!selectedChildId || availableSubjects.length === 0}
+                            >
+                                <option value="" disabled>-- Choisir une matière --</option>
+                                {availableSubjects.map(sub => (
+                                    <option key={sub.id} value={sub.id}>{sub.name} - {sub.price}€/h</option>
+                                ))}
+                            </select>
+                            {selectedChildId && availableSubjects.length === 0 && (
+                                <p className="text-xs text-red-500 mt-1">Le professeur n'enseigne aucune matière pour ce niveau.</p>
+                            )}
+                        </div>
+                    </div>
+
+                    {/* PRIX ET BOUTON */}
+                    <div className="flex flex-row md:flex-col items-center justify-between md:justify-center border-t md:border-t-0 md:border-l border-gray-100 pt-4 md:pt-0 md:pl-6 min-w-[150px]">
+                        <div className="text-center w-full mb-0 md:mb-4">
+                            <span className="block text-xs uppercase text-gray-500 font-bold tracking-wider mb-1">Total à régler</span>
+                            <span className={`text-2xl font-black ${totalPrice > 0 ? 'text-neutral' : 'text-gray-300'}`}>
+                                {totalPrice > 0 ? `${totalPrice} €` : '-'}
+                            </span>
+                        </div>
+                        <button 
+                            className="cursor-pointer w-full px-6 py-3 bg-primary text-white font-bold rounded-xl shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-md transition-all active:scale-95" 
+                            onClick={handleSessionSubmit}
+                            disabled={!selectedChildId || !selectedSubjectId}
+                        >
+                            <span className="flex items-center justify-center gap-2">
+                                Valider
+                                <i className="fa-solid fa-arrow-right"></i>
+                            </span>
+                        </button>
+                    </div>
+
                 </div>
             )}
         </div>

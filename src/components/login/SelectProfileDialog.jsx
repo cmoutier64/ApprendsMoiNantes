@@ -10,6 +10,8 @@ export default function SelectProfileDialog({ handleLogin, profiles = [] }) {
 
     const closeModal = () => {
         document.getElementById("profiles_modal")?.close();
+        setParentalPin("")
+
     }
 
 
@@ -43,6 +45,7 @@ export default function SelectProfileDialog({ handleLogin, profiles = [] }) {
 
                 <div className="flex items-center justify-between p-5">
                     {profiles.map((p) => (
+
                         <div
                             key={p.id}
                             onClick={() => setCurrentChoice(p)}
@@ -61,18 +64,25 @@ export default function SelectProfileDialog({ handleLogin, profiles = [] }) {
                                 alt="photo de profil"
                             />
                             <p className="font-bold">{p.firstname}</p>
-                            <p className="text-accent">({p.role})</p>
+                            <p className="text-accent">({p.role === "STUDENT" ? "Enfant" : p.role === "PARENT" ? "Parent" : p.role === "ADMIN" ? "Admin" : p.role})</p>
                         </div>
                     ))}
                 </div>
 
                 {!currentChoice || requiresParentalPin && (
                     <InputField
-                        type="text"
+                        type="password"
                         label="Saisissez votre code parental (4 chiffres)"
                         placeholder="ex : 1234"
+                        maxLength={4}
+
                         value={parentalPin}
                         onChange={(e) => setParentalPin(e.target.value)}
+                        onKeyDown={(e) => {
+                            if (e.key === "Enter" && parentalPin.length === 4) {
+                                handleValidate();
+                            }
+                        }}
                     />
                 )}
 
@@ -85,14 +95,15 @@ export default function SelectProfileDialog({ handleLogin, profiles = [] }) {
                     </button>
 
                     <button
-                        className={`btn btn-primary text-white ${
-                            !currentChoice ||
-                            (requiresParentalPin &&
-                                parentalPin.length !== 4)
+                        className={`btn btn-primary text-white ${!currentChoice ||
+                                (requiresParentalPin &&
+                                    parentalPin.length !== 4)
                                 ? "btn-disabled"
                                 : ""
-                        }`}
+                            }`}
+                        disabled={!currentChoice || (requiresParentalPin && parentalPin.length !== 4)}
                         onClick={handleValidate}
+                        
                     >
                         Valider
                     </button>

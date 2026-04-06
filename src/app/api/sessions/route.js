@@ -48,7 +48,7 @@ export async function GET(req) {
 export async function POST(req) {
   try {
     const data = await req.json();
-    const { prof_id, parent_id, subject_id, title, start_time, end_time, visio, price } = data;
+    const { prof_id, parent_id, student_id, subject_id, title, start_time, end_time, visio, price } = data;
 
     if (!prof_id || !start_time || !end_time) {
         return new Response(JSON.stringify({ error: "Les champs prof_id, start_time et end_time sont requis." }), { status: 400 });
@@ -117,6 +117,12 @@ export async function POST(req) {
       visio,
       price
     }, prof_id);
+
+    // 4. Lier l'étudiant à la session (si pas fourni, on suppose que le parent_id est l'étudiant, utile si on est un adulte)
+    const activeStudentId = student_id || parent_id;
+    if (activeStudentId && newSession) {
+        await SessionDAO.registerProfileInSession({ profile_id: activeStudentId }, newSession.id);
+    }
 
     return new Response(JSON.stringify(newSession), { status: 201 });
   } catch (err) {

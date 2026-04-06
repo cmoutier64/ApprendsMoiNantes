@@ -7,6 +7,7 @@ import { usePathname, useRouter } from "next/navigation";
 import SelectProfileDialog from "../login/SelectProfileDialog";
 import { profileService } from "@/services/ProfileService";
 import { useState } from "react";
+import toast from "react-hot-toast";
 
 export default function Menu({MenuList, mainPage, authUser}) {
     const pathname = usePathname();
@@ -32,7 +33,8 @@ export default function Menu({MenuList, mainPage, authUser}) {
                 email: authUser.email,
                 password: authUser.password
         });
-        router.push("/profil")
+        toast.success(`Connecté en tant que ${profile.firstname} (${profile.role === "STUDENT" ? "Élève" : "Parent"})`);
+        router.push("/profil");
         router.refresh();
     }
     
@@ -70,10 +72,10 @@ export default function Menu({MenuList, mainPage, authUser}) {
                     <li key="change" >
                         <div className="px-4 py-2 pr-10 text-neutral font-semibold text-sm" onClick={openProfilesModal}> 
                             <Image
-                                src="/logout.svg"
+                                src="/profil/menu/change_profile.svg"
                                 width={24}
                                 height={24}
-                                alt={`logout icon`}
+                                alt={`change profile icon`}
                             />
                             Changer de profil
                         </div>

@@ -27,19 +27,27 @@ export default async function Dashboard({ children }) {
     const token = (await cookies()).get("authToken")?.value;
 
     const user = JSON.parse(Buffer.from(token, "base64").toString("utf-8"));
-    const menuList = [...dashboardMenus.ALL,...dashboardMenus[user.role]]
+    let menuList = [...dashboardMenus.ALL,...dashboardMenus[user.role]]
+    
+    if (user.role === 'PROFESSOR') {
+        const { ProfileDAO } = await import("@/dao/ProfileDao");
+        const profile = await ProfileDAO.getById(user.profile_id);
+        if (profile?.is_certified) {
+            menuList = menuList.filter(menu => menu.path !== 'certification');
+        }
+    }
     console.log(menuList)
     return (
         <div className="flex w-full flex-row p-5 gap-5">
-            <div className="w-[25%] px-6 py-8 flex flex-col gap-8 fixed">
-                <div className="flex flex-col ">
+            <div className="w-[25%] px-6 flex flex-col gap-8 fixed">
+                {/* <div className="flex flex-col ">
                     <Title>
                         Bonjour {user.firstname}
                     </Title>
                     <p className="text-sm text-neutral">
                         Bienvenue sur votre espace personnel.
                     </p>
-                </div>
+                </div> */}
                 <Menu MenuList={menuList} mainPage="dashboard" authUser={user} />
 
 

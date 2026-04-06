@@ -226,10 +226,11 @@ export default function TeacherProfileStep({ onNext, onPrevious, profileId }) {
             const assignPromises = [];
 
             // On supprime d'abord les anciennes matières/niveaux liées au profile
-            await subjectService.clearProfessorSubjects(profileId);
-
+            await subjectService.clearProfessorSubjects(profileId); 
+            
             for (const sub of validSubjects) {
                 for (const levelObj of sub.levels) {
+                    console.log(levelObj.price);
                     assignPromises.push(
                         subjectService.assignSubjectToProfessor(profileId, parseInt(sub.subject_id), levelObj.id, parseFloat(levelObj.price))
                     );
@@ -514,16 +515,16 @@ export default function TeacherProfileStep({ onNext, onPrevious, profileId }) {
                     </div>
                 </div>
 
-                <div className="flex justify-between mt-16 pt-4 border-t border-base-200">
-                    <button onClick={onPrevious} className="btn btn-outline rounded-md" disabled={submitting}>
-                        Retour
-                    </button>
-                    <button onClick={handleNextStep} className={`btn text-white btn-primary px-8 rounded-md ${!profile.description || profile.description.trim() === '' || profile.subjects.filter(
-                        sub => sub.subject_id !== '' && sub.levels.length > 0
-                    ).length === 0 ? "opacity-50 cursor-not-allowed" : ""}  ${submitting ? "opacity-50 cursor-not-allowed" : ""}`}>
-                        {submitting ? <span className="loading loading-spinner"></span> : "Suivant"}
-                    </button>
-                </div>
+                    <div className="flex justify-between mt-16 pt-4 border-t border-base-200">
+                        <button onClick={onPrevious} className="btn btn-outline rounded-md" disabled={submitting}>
+                            Retour
+                        </button>
+                        <button onClick={handleNextStep} className={`btn text-white btn-primary px-8 rounded-md ${!profile.description || profile.description.trim() === '' || profile.subjects.filter(
+                            sub => sub.subject_id !== '' && sub.levels.length > 0
+                        ).length === 0 ? "opacity-50 cursor-not-allowed" : ""}  ${submitting ? "opacity-50 cursor-not-allowed" : ""}`}>
+                            {submitting ? <span className="loading loading-spinner"></span> : "Suivant"}
+                        </button>
+                    </div>
             </div>
         </div>
     );

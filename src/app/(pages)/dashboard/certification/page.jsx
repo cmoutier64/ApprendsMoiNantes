@@ -39,6 +39,10 @@ export default function Certification() {
                 if (currentProfileId) {
                     setProfileId(currentProfileId);
                     const validation = await validationService.getValidationByProfileId(currentProfileId);
+                    if (validation?.status === "VALIDE") {
+                        window.location.href = "/dashboard";
+                        return;
+                    }
                     if (validation && validation.step) {
                         setCurrentStep(validation.step);
                         setValidationData(validation);

@@ -16,7 +16,20 @@ export const SessionDAO = {
   // Récupérer les sessions d'un professeur par profil ID
   getByProfId: async (prof_id) => {
     const result = await pool.query(
-      "SELECT * FROM sessions WHERE prof_id = $1;",
+      `SELECT 
+          s.*,
+          sub.name AS subject_name,
+          parent.firstname AS parent_firstname,
+          parent.profile_pic AS parent_pic,
+          student.firstname AS student_firstname,
+          student.profile_pic AS student_pic
+       FROM sessions s
+       LEFT JOIN subjects sub ON s.subject_id = sub.id
+       LEFT JOIN profiles parent ON s.parent_id = parent.id
+       LEFT JOIN session_student ss ON s.id = ss.session_id
+       LEFT JOIN profiles student ON ss.student_id = student.id
+       WHERE s.prof_id = $1
+       ORDER BY s.start_time DESC;`,
       [prof_id]
     );
     return result.rows;
@@ -46,7 +59,7 @@ export const SessionDAO = {
   },
 
   // Modifier une session
-  modifySession: async ({ prof_id, parent_id, subject_id, title, start_time, end_time, visio, price }, session_id) => {
+  modifySession: async ({ prof_id, parent_id, subject_id, title, start_time, end_time, visio, price, status }, session_id) => {
     const result = await pool.query(
       `UPDATE sessions
        SET prof_id = $1,
@@ -56,10 +69,11 @@ export const SessionDAO = {
            start_time = $5,
            end_time = $6,
            visio = $7,
-           price = $8
-       WHERE id = $9
+           price = $8,
+           status = COALESCE($9, status)
+       WHERE id = $10
        RETURNING *;`,
-      [prof_id, parent_id, subject_id, title, start_time, end_time, visio, price, session_id]
+      [prof_id, parent_id, subject_id, title, start_time, end_time, visio, price, status, session_id]
     );
     return result.rows[0];
   },

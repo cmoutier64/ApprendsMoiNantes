@@ -80,6 +80,11 @@ export default function LoginPage() {
               className="input input-bordered input-neutral w-full"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && email && password) {
+                  openProfilesModal()
+                }
+              }}
             />
             <div className="flex justify-end mb-4 text-sm">
             <button

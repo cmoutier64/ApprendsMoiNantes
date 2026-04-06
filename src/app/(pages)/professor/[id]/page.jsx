@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { profileService } from "@/services/ProfileService";
 import { userService } from "@/services/UserService";
-import { conversationService } from "@/services/ConversationService";
 import { useAuthUser } from "@/components/providers/userProvider";
 import MenuTitleLine from "@/components/MenuTitleLine";
 import toast from "react-hot-toast";
@@ -17,6 +16,7 @@ export default function ProfessorProfilePage() {
     const [loading, setLoading] = useState(true);
     const [professor, setProfessor] = useState(null);
     const [userInfos, setUserInfos] = useState(null);
+    const [subjects, setSubjects] = useState([]);
 
     useEffect(() => {
         const loadData = async () => {
@@ -34,6 +34,11 @@ export default function ProfessorProfilePage() {
                 const user = await userService.fetchUserById(profData.user_id || professorId);
                 const infos = await userService.fetchUserInfosById(profData.user_id || professorId);
                 setUserInfos({ ...user, ...infos });
+
+                const subjectsData = await profileService.fetchProfessorSubjectsById(professorId);
+                if (subjectsData) {
+                    setSubjects(subjectsData);
+                }
             } catch (error) {
                 console.error("Error loading professor profile:", error);
             } finally {
@@ -123,13 +128,27 @@ export default function ProfessorProfilePage() {
                     {/* Matières Section */}
                     <div>
                         <MenuTitleLine>Matières</MenuTitleLine>
-                        TODO
+                        {subjects.length > 0 ? (
+                            <div className="mt-4 flex flex-wrap gap-3">
+                                {subjects.map((sub, index) => (
+                                    <div key={index} className="bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 flex flex-col shadow-sm">
+                                        <span className="font-bold text-neutral">{sub.name}</span>
+                                        <div className="text-sm text-gray-500 mt-1 flex justify-between items-center gap-4">
+                                            <span>{sub.level}</span>
+                                            <span className="font-semibold text-primary">{sub.price} €/h</span>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        ) : (
+                            <p className="mt-4 text-gray-500 italic">Aucune matière renseignée pour ce professeur.</p>
+                        )}
                     </div>
 
                     {/* Calendrier Section */}
                     <div>
-                        <MenuTitleLine>Disponibilités du professeur</MenuTitleLine>
-                        <ChooseSession professorId={professorId}/>
+                        <MenuTitleLine>Réserver une session</MenuTitleLine>
+                        <ChooseSession professorId={professorId} subjects={subjects} />
                     </div>
 
                     {/* Avis Section */}
@@ -143,3 +162,4 @@ export default function ProfessorProfilePage() {
         </div>
     );
 }
+

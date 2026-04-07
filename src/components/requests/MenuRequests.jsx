@@ -3,9 +3,16 @@
 import { CertifRequestsContent } from "./CertifRequestsContent";
 import { SessionRequestsContent } from "./SessionRequestsContent";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 export default function RequestsPage({ content = {}, type = "certif", isParent }) {
     const [activeTab, setActiveTab] = useState("PENDING");
+    const router = useRouter();
+
+    const handlePayment = (requestsToPay) => {
+        localStorage.setItem('paymentRequests', JSON.stringify(requestsToPay));
+        router.push('/dashboard/session-requests/payment');
+    };
 
     const getTabStyles = () => {
         if (activeTab === "PENDING") return { left: "0px", width: "13vw" };
@@ -21,8 +28,8 @@ export default function RequestsPage({ content = {}, type = "certif", isParent }
     };
 
     return (
-        <>
-            <div className="relative border-b border-gray-200">
+        <div className="flex flex-col h-full min-h-0">
+            <div className="relative border-b border-gray-200 shrink-0">
                 <div className="flex gap-[2vw]">
                     <button
                         onClick={() => setActiveTab("PENDING")}
@@ -55,8 +62,8 @@ export default function RequestsPage({ content = {}, type = "certif", isParent }
                 />
             </div>
 
-            <div>
-                <div className="animate-fadeIn">
+            <div className="mt-4 flex-1 min-h-0 overflow-y-auto pr-2 special-scrollbar">
+                <div className="animate-fadeIn pb-4">
                     {type === "certif" ? (
                         <CertifRequestsContent
                             requests={getActiveContent()}
@@ -71,6 +78,17 @@ export default function RequestsPage({ content = {}, type = "certif", isParent }
                     )}
                 </div>
             </div>
-        </>
+
+            {type !== "certif" && activeTab === "PAYMENT" && isParent?.current && getActiveContent().length > 1 && (
+                <div className="pt-4 border-t border-gray-100 flex justify-end shrink-0">
+                    <button
+                        onClick={() => handlePayment(getActiveContent())}
+                        className="btn btn-primary text-white shadow-md hover:shadow-lg"
+                    >
+                        Tout payer
+                    </button>
+                </div>
+            )}
+        </div>
     );
 }

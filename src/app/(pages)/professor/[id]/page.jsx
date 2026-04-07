@@ -25,13 +25,13 @@ export default function ProfessorProfilePage() {
         const data = await profileService.fetchProfessorSubjectsById(professorId);
         if (data) {
             setSubjects(data)
-            console.log(data)
+
             const subjects = {};
-            data?.forEach(({ name, level }) => {
+            data?.forEach(({ name, level, price }) => {
                 if (!subjects[name]) {
                     subjects[name] = [];
                 }
-                subjects[name].push(level);
+                subjects[name].push({ level, price });
             });
             setUserSubjects(subjects)
         };

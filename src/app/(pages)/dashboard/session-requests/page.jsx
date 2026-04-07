@@ -53,7 +53,7 @@ export default function SessionRequestsPage() {
     );
     console.log(pendingRequests, paymentRequests, historyRequests)
     return (
-        <>
+        <div className="flex flex-col h-full min-h-0">
             <MenuTitleLine> Demandes de session </MenuTitleLine>
 
             {loading ? (
@@ -70,6 +70,6 @@ export default function SessionRequestsPage() {
                     refreshData={loadSessions} // On passe la fonction pour refresh après un bouton
                 />
             )}
-        </>
+        </div>
     );
 }

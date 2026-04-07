@@ -9,18 +9,20 @@ export default function SubjectCardList({ userSubjects }) {
     };
 
     return (
-        <div className="flex gap-5 items-start flex-wrap">
+        <div className="columns-[11.5vw] gap-5">
             {Object.entries(userSubjects).map(([subject, levels]) => {
                 const colors = subjectColors[subject] || { card: "bg-gray-50", badge: "bg-gray-200 text-gray-800" };
                 return (
-                    <div key={subject} className={`card card-sm ${colors.card} max-w-[10vw] shadow-md`}>
+                    <div key={subject} className={`card card-sm ${colors.card} break-inside-avoid mb-5 w-full shadow-md`}>
                         <div className="card-body">
                             <h2 className="card-title">{subject}</h2>
 
                             <div className="flex flex-wrap gap-2 mt-2">
-                                {levels.map((level) => (
-                                    <div key={level} className={`badge ${colors.badge}`}>
-                                        {level}
+                                {levels.map(({ level, price }) => (
+                                    <div key={level} className={`badge ${colors.badge} gap-2 text-center whitespace-normal`}>
+                                        <span>{level}</span>
+                                        <span className="opacity-25">-</span>
+                                        <span className="font-bold tracking-wide">{price} €/h</span>
                                     </div>
                                 ))}
                             </div>

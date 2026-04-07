@@ -44,7 +44,7 @@ export default function CertifRequestsPage() {
     );
 
     return (
-        <>
+        <div className="flex flex-col h-full min-h-0">
             <MenuTitleLine> Demandes de certification </MenuTitleLine>
             
             {loading ? (
@@ -59,6 +59,6 @@ export default function CertifRequestsPage() {
                     refreshData={loadValidations} // On passe la fonction pour refresh après un bouton
                 />
             )}
-        </>
+        </div>
     );
 }

@@ -133,11 +133,11 @@ export default function ProfilPage() {
         const data = await profileService.fetchProfessorSubjectsById(authUser.profile_id);
         if (data) {
             const subjects = {};
-            data?.forEach(({ name, level }) => {
+            data?.forEach(({ name, level, price }) => {
                 if (!subjects[name]) {
                     subjects[name] = [];
                 }
-                subjects[name].push(level);
+                subjects[name].push({ level, price });
             });
             setUserSubjects(subjects)
         };

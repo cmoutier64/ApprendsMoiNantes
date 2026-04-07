@@ -85,14 +85,14 @@ export const profileService = {
     try {
       const { data, status } = await api.get(`/profiles/${id}/subjects`);
       if (status === 200) {
-        // toast.success("Matières enseignées récupérées !");
+        toast.success("Matières enseignées récupérées !");
         return data;
       } else {
-        // toast.error(data.error || "Erreur lors de la récupération des matières enseignées");
+        toast.error(data.error || "Erreur lors de la récupération des matières enseignées");
         return null;
       }
     } catch (err) {
-      // toast.error("Erreur serveur lors de la récupération des matières enseignées");
+      toast.error("Erreur serveur lors de la récupération des matières enseignées");
       return null;
     }
   },

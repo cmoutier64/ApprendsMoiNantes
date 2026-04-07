@@ -28,10 +28,10 @@ export default function ChooseSession({ professorId, subjects = [] }) {
         if (selection) {
             const selectedSubject = subjects.find(s => String(s.id) === String(selectedSubjectId));
             const childProfile = children.find(c => String(c.id) === String(selectedChildId));
-            
+
             const sessionPayload = {
                 prof_id: parseInt(professorId),
-                parent_id: parseInt(parentProfile?.id || authUser?.profile_id || authUser?.id), 
+                parent_id: parseInt(parentProfile?.id || authUser?.profile_id || authUser?.id),
                 student_id: parseInt(childProfile?.id),
                 subject_id: parseInt(selectedSubjectId),
                 title: `Session ${selectedSubject?.name || ''}`,
@@ -156,9 +156,9 @@ export default function ChooseSession({ professorId, subjects = [] }) {
 
     // Computations relatives aux matières et enfants
     const selectedChild = children.find(c => String(c.id) === selectedChildId);
-    
+
     // On filtre les matières qui ont le même level_id que l'enfant sélectionné
-    const availableSubjects = selectedChild 
+    const availableSubjects = selectedChild
         ? subjects.filter(s => s.level === selectedChild.level)
         : [];
 
@@ -170,7 +170,7 @@ export default function ChooseSession({ professorId, subjects = [] }) {
     }, [selectedChildId, availableSubjects, selectedSubjectId]);
 
     const activeSubject = availableSubjects.find(s => String(s.id) === selectedSubjectId);
-    
+
     // Calcul de la durée en heures du créneau
     let hoursDuration = 0;
     if (selection) {
@@ -200,7 +200,7 @@ export default function ChooseSession({ professorId, subjects = [] }) {
 
             {/* LA GRILLE DES CRÉNEAUX */}
             <div className="relative w-full">
-                {authUser?.role !== 'PARENT' && (
+                {authUser?.role === 'ENFANT' && (
                     <div className="absolute inset-0 z-50 bg-white/60 backdrop-blur-[2px] flex flex-col items-center justify-center rounded-xl">
                         <div className="bg-white p-6 md:p-8 rounded-2xl shadow-xl border border-blue-100 flex flex-col items-center gap-3 max-w-md text-center">
                             <i className="fa-solid fa-lock text-blue-500 text-4xl mb-2"></i>
@@ -361,11 +361,11 @@ export default function ChooseSession({ professorId, subjects = [] }) {
             {/* VALIDATION DE LA SÉLECTION EN BAS */}
             {selection && authUser?.role === 'PARENT' && (
                 <div className="mt-8 p-6 bg-white rounded-2xl flex flex-col md:flex-row items-stretch justify-between border border-gray-200 shadow-xl animate-in slide-in-from-bottom-2 fade-in sticky bottom-4 z-10 w-full mx-auto max-w-4xl gap-6">
-                    
+
                     {/* DETAILS DATE */}
                     <div className="flex-1 flex flex-col justify-center">
                         <div className="font-bold text-lg text-neutral mb-2 flex items-center gap-2">
-                            Créneau sélectionné 
+                            Créneau sélectionné
                         </div>
                         <div className="text-[15px] text-gray-600 font-medium bg-gray-50 p-3 rounded-lg border border-gray-100">
                             <span className="capitalize text-neutral font-semibold block mb-1">
@@ -380,7 +380,7 @@ export default function ChooseSession({ professorId, subjects = [] }) {
                     <div className="flex-1 flex flex-col justify-center gap-3 border-t md:border-t-0 md:border-l border-gray-100 pt-4 md:pt-0 md:pl-6">
                         <div>
                             <label className="block text-sm font-semibold text-gray-700 mb-1">Pour quel enfant ?</label>
-                            <select 
+                            <select
                                 className="w-full bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary focus:border-primary block p-2.5 cursor-pointer"
                                 value={selectedChildId}
                                 onChange={(e) => setSelectedChildId(e.target.value)}
@@ -397,7 +397,7 @@ export default function ChooseSession({ professorId, subjects = [] }) {
 
                         <div>
                             <label className="block text-sm font-semibold text-gray-700 mb-1">Matière</label>
-                            <select 
+                            <select
                                 className="w-full bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary focus:border-primary block p-2.5 cursor-pointer disabled:opacity-50"
                                 value={selectedSubjectId}
                                 onChange={(e) => setSelectedSubjectId(e.target.value)}
@@ -422,8 +422,8 @@ export default function ChooseSession({ professorId, subjects = [] }) {
                                 {totalPrice > 0 ? `${totalPrice} €` : '-'}
                             </span>
                         </div>
-                        <button 
-                            className="cursor-pointer w-full px-6 py-3 bg-primary text-white font-bold rounded-xl shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-md transition-all active:scale-95" 
+                        <button
+                            className="cursor-pointer w-full px-6 py-3 bg-primary text-white font-bold rounded-xl shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-md transition-all active:scale-95"
                             onClick={handleSessionSubmit}
                             disabled={!selectedChildId || !selectedSubjectId}
                         >

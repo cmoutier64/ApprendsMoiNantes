@@ -35,7 +35,12 @@ export async function GET(req, res) {
         { status: 404 }
       );
     }
-    const sessions = await ProfileDAO.getSessionsByProfileId(id);
+    let sessions
+    switch (profile.role) {
+      case "PARENT" : sessions = await ProfileDAO.getSessionsByParentId(id); break
+      case "PROFESSOR" : sessions = await ProfileDAO.getSessionsByProfId(id); break
+      case "STUDENT" : sessions = await ProfileDAO.getSessionsByProfileId(id); break
+    }
     return new Response(JSON.stringify(sessions), { status: 200 });
   } catch (err) {
     console.error("GET /profiles/[id]/sessions error:", err.message);

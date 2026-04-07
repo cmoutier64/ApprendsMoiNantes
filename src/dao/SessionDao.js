@@ -49,12 +49,14 @@ export const SessionDAO = {
   // Récupérer les étudiants/profiles inscrits à une session
   getProfilesBySession: async (session_id) => {
     const result = await pool.query(
-      `SELECT p.id, p.firstname, p.role, p.level, p.created_at
+      `SELECT p.id, p.firstname, p.role, l.name as level, p.created_at
        FROM session_student ss
        JOIN profiles p ON ss.student_id = p.id
+       JOIN levels l ON p.level_id = l.id
        WHERE ss.session_id = $1;`,
       [session_id]
     );
+
     return result.rows;
   },
 

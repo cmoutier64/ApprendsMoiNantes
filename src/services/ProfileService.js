@@ -55,15 +55,15 @@ export const profileService = {
     try {
       const { data, status } = await api.get("/profiles/professors/certified");
       if (status === 200) {
-        toast.success("Professeurs certifiés chargés !");
+        // toast.success("Professeurs certifiés chargés !");
         return data;
       } else {
-        toast.error(data.error || "Erreur lors de la récupération des professeurs certifiés");
+        // toast.error(data.error || "Erreur lors de la récupération des professeurs certifiés");
         return null;
       }
     } catch (err) {
       console.error(err);
-      toast.error("Erreur serveur lors de la récupération des professeurs certifiés");
+      // toast.error("Erreur serveur lors de la récupération des professeurs certifiés");
       return null;
     }
   },
@@ -72,11 +72,11 @@ export const profileService = {
   fetchAllProfessors: async () => {
     try {
       const { data } = await api.get("/profiles/professors");
-      toast.success("Professeurs chargés !");
+      // toast.success("Professeurs chargés !");
       return data;
     } catch (err) {
       console.error(err);
-      toast.error("Erreur lors du chargement des professeurs");
+      // toast.error("Erreur lors du chargement des professeurs");
       return null;
     }
   },
@@ -85,14 +85,14 @@ export const profileService = {
     try {
       const { data, status } = await api.get(`/profiles/${id}/subjects`);
       if (status === 200) {
-        toast.success("Matières enseignées récupérées !");
+        // toast.success("Matières enseignées récupérées !");
         return data;
       } else {
-        toast.error(data.error || "Erreur lors de la récupération des matières enseignées");
+        // toast.error(data.error || "Erreur lors de la récupération des matières enseignées");
         return null;
       }
     } catch (err) {
-      toast.error("Erreur serveur lors de la récupération des matières enseignées");
+      // toast.error("Erreur serveur lors de la récupération des matières enseignées");
       return null;
     }
   },

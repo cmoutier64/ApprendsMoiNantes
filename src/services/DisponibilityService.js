@@ -6,11 +6,11 @@ export const disponibilityService = {
     try {
       const { data, status } = await api.get(`/disponibilities/profile/${profile_id}`);
       if (status === 200) return data;
-      toast.error("Impossible de récupérer les disponibilités");
+      // toast.error("Impossible de récupérer les disponibilités");
       return [];
     } catch (err) {
       console.error(err);
-      toast.error("Erreur serveur");
+      // toast.error("Erreur serveur");
       return [];
     }
   },

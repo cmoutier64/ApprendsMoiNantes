@@ -12,7 +12,7 @@ export const sessionService = {
       return [];
     } catch (error) {
       console.error("Erreur lors de la récupération des sessions :", error);
-      toast.error("Impossible de récupérer les sessions");
+      // toast.error("Impossible de récupérer les sessions");
       return [];
     }
   },
@@ -144,18 +144,18 @@ export const sessionService = {
     }
   },
 
-    // Supprimer une session
+  // Récupérer les étudiants d'une session
   getStudentsInSessionById : async (id) => {
     try{
       const { data, status } = await api.get(`/sessions/${id}/students`);
       if (status === 200 || status === 204) {
-        toast.success("Students recup");
+        // toast.success("Students recup");
         return data;
       }
-      return students;
+      return [];
     } catch (error) {
       console.error("Erreur lors de la recuperation des students :", error);
-      toast.error("Erreur serveur lors de la recuperation");
+      // toast.error("Erreur serveur lors de la recuperation");
       return [];
     }
   },

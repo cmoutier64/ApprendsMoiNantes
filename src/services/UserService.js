@@ -7,11 +7,11 @@ export const userService = {
   fetchAllUsers: async () => {
     try {
       const { data } = await api.get("/users");
-      toast.success("Utilisateurs chargés !");
+      // toast.success("Utilisateurs chargés !");
       return data;
     } catch (err) {
       console.error(err);
-      toast.error("Erreur lors du chargement des utilisateurs");
+      // toast.error("Erreur lors du chargement des utilisateurs");
       return null;
     }
   },
@@ -20,11 +20,11 @@ export const userService = {
   fetchUserByEmail: async (email) => {
     try {
       const { data } = await api.get(`/users/${email}`);
-      toast.success("Utilisateur trouvé !");
+      // toast.success("Utilisateur trouvé !");
       return data;
     } catch (err) {
       console.error(err);
-      toast.error("Erreur lors de la recherche de l'utilisateur");
+      // toast.error("Erreur lors de la recherche de l'utilisateur");
       return null;
     }
   },
@@ -33,11 +33,11 @@ export const userService = {
   fetchUserById: async (id) => {
     try {
       const { data } = await api.get(`/users/${id}`);
-      toast.success("Utilisateur trouvé !");
+      // toast.success("Utilisateur trouvé !");
       return data;
     } catch (err) {
       console.error(err);
-      toast.error("Erreur lors de la recherche de l'utilisateur");
+      // toast.error("Erreur lors de la recherche de l'utilisateur");
       return null;
     }
   },
@@ -148,14 +148,14 @@ export const userService = {
     try {
       const { data, status } = await api.get(`/users/${id}/profiles`);
       if (status === 200) {
-        toast.success("Profils récupérés !");
+        // toast.success("Profils récupérés !");
         return data;
       } else {
-        toast.error(data.error || "Erreur lors de la récupération des profils");
+        // toast.error(data.error || "Erreur lors de la récupération des profils");
         return null;
       }
     } catch (err) {
-      toast.error("Erreur lors de la récupération des profils");
+      // toast.error("Erreur lors de la récupération des profils");
       return null;
     }
   },

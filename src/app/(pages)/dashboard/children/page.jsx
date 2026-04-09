@@ -16,7 +16,8 @@ export default function ChildsProfil() {
     const [childs, setChilds] = useState([]);
     const [isEdit, setIsEdit] = useState(false);
     const [levelOptions, setLevelOptions] = useState([]);
-    const [parentalPin, setParentalPin] = useState(null);
+    const [parentalPin, setParentalPin] = useState("");
+    const [isParentalPinSet, setIsParentalPinSet] = useState(null);
     const [currentChild, setCurrentChild] = useState({
         firstname: "",
         level: ""
@@ -41,12 +42,13 @@ export default function ChildsProfil() {
         const data = await userService.fetchUserInfosById(id);
         if (!data) {
             await userService.addUserInfosById(id, {})
-            setParentalPin("");
-            
+            setIsParentalPinSet(false);
         } else {
             if (!data.parental_pin) {
-                setParentalPin("");
-            }     
+                setIsParentalPinSet(false);
+            } else {
+                setIsParentalPinSet(true);
+            }
         }
     };
 
@@ -56,9 +58,10 @@ export default function ChildsProfil() {
         loadParentalPin();
         loadLevelOptions();
     }, []);
-    
+
     const registerParentalPin = async () => {
-        await userService.updateUserInfosById(id, {parental_pin: parentalPin})
+        await userService.updateUserInfosById(id, { parental_pin: parentalPin })
+        setIsParentalPinSet(true);
     }
 
     const openDeleteModal = (child) => {
@@ -106,7 +109,53 @@ export default function ChildsProfil() {
     return (
         <>
             <MenuTitleLine> Gestion des profils enfants </MenuTitleLine>
-            {childs.length > 0 ? (
+            {isParentalPinSet === null ? (
+                <div className="flex justify-center items-center h-64">
+                    <span className="loading loading-spinner text-primary loading-lg"></span>
+                </div>
+            ) : isParentalPinSet === false ? (
+                <div className="bg-white rounded-lg shadow-md p-10 flex flex-col items-center text-center gap-6">
+                    <div className="w-28 h-28 rounded-full bg-primary/25 flex items-center justify-center">
+                        <Image
+                            src="/dashboard/menu/children.svg"
+                            alt="Sécurité"
+                            width={100}
+                            height={100}
+                        />
+                    </div>
+
+                    <div className="flex flex-col gap-2 max-w-lg">
+                        <h2 className="text-xl font-bold text-neutral">
+                            Code parental requis
+                        </h2>
+                        <p className="text-accent font-medium">
+                            avant d'ajouter un profil enfant/eleve , vous devez defenir un code parental afin de proteger l'acces a votre compte profil parent
+                        </p>
+                    </div>
+
+                    <InputField
+                        type="text"
+                        label="Définir un code parental (4 chiffres)"
+                        placeholder="ex : 1234"
+                        value={parentalPin}
+                        onChange={(e) =>
+                            setParentalPin(e.target.value)
+                        }
+                        width="[100vw]"
+                    />
+
+                    <button
+                        onClick={async () => {
+                            if (parentalPin && parentalPin.length === 4) {
+                                await registerParentalPin();
+                            }
+                        }}
+                        className={`btn btn-primary text-white ${parentalPin.length !== 4 ? "btn-disabled" : ""}`}
+                    >
+                        Valider le code parental
+                    </button>
+                </div>
+            ) : childs.length > 0 ? (
                 <div className="flex flex-col gap-10">
                     <div className="flex flex-wrap justify-around gap-6">
                         {childs.map((c) => (
@@ -163,24 +212,9 @@ export default function ChildsProfil() {
                             Ajoutez un profil enfant pour suivre des cours.
                         </p>
                     </div>
-                    {parentalPin!=null && (
-                        <InputField
-                            type="text"
-                            label="Définir un code parental (4 chiffres)"
-                            placeholder="ex : 1234"
-                            value={parentalPin}
-                            onChange={(e) =>
-                                setParentalPin(e.target.value)
-                            }
-                        />
-                    )}
                     <button
-                        onClick={() => {
-                            if (parentalPin)
-                                registerParentalPin();
-                            openAddModal();
-                        }}
-                        className={`btn btn-primary text-white ${ parentalPin!=null && (parentalPin && parentalPin.length!=4)  ? "btn-disabled" : ""}`}
+                        onClick={openAddModal}
+                        className="btn btn-primary text-white"
                     >
                         Ajouter un enfant
                     </button>
@@ -238,13 +272,13 @@ export default function ChildsProfil() {
                             }
                         />
 
-                       <SelectField
+                        <SelectField
                             value={currentChild.level}
                             options={levelOptions}
                             onChange={(e) =>
                                 setCurrentChild({
-                                ...currentChild,
-                                level: e.target.value
+                                    ...currentChild,
+                                    level: e.target.value
                                 })
                             }
                         />

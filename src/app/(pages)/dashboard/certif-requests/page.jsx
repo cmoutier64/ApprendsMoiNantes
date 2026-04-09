@@ -7,7 +7,7 @@ import { validationService } from "@/services/ValidationService";
 import { useEffect, useState } from "react";
 
 export default function CertifRequestsPage() {
-    const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState(true);
     const [allRequests, setAllRequests] = useState([]);
 
     const loadValidations = async () => {
@@ -46,19 +46,15 @@ export default function CertifRequestsPage() {
     return (
         <div className="flex flex-col h-full min-h-0">
             <MenuTitleLine> Demandes de certification </MenuTitleLine>
-            
-            {loading ? (
-                <div className="flex justify-center p-10">Chargement des données...</div>
-            ) : (
-                <RequestsPage 
-                    content={{
-                        PENDING: pendingRequests,
-                        HIST: historyRequests,
-                        PAYMENT: []
-                    }}
-                    refreshData={loadValidations} // On passe la fonction pour refresh après un bouton
-                />
-            )}
+            <RequestsPage 
+                content={{
+                    PENDING: pendingRequests,
+                    HIST: historyRequests,
+                    PAYMENT: []
+                }}
+                loading={loading}
+                refreshData={loadValidations} // On passe la fonction pour refresh après un bouton
+            />
         </div>
     );
 }

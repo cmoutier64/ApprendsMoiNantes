@@ -11,11 +11,11 @@ export const conversationService = {
     try {
       const { data, status } = await api.get(`profiles/${profileId}/conversations`);
       if (status === 200) return data;
-      toast.error("Impossible de récupérer les conversations");
+      // toast.error("Impossible de récupérer les conversations");
       return [];
     } catch (err) {
       console.error(err);
-      toast.error("Erreur connexion serveur");
+      // toast.error("Erreur connexion serveur");
       return [];
     }
   },
@@ -37,11 +37,11 @@ export const conversationService = {
     try {
       const { data, status } = await api.get(`/conversations/${conversationId}/messages`);
       if (status === 200) return data;
-      toast.error("Impossible de récupérer les messages");
+      // toast.error("Impossible de récupérer les messages");
       return [];
     } catch (err) {
       console.error(err);
-      toast.error("Erreur serveur");
+      // toast.error("Erreur serveur");
       return [];
     }
   },

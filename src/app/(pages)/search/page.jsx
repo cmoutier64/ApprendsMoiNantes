@@ -94,25 +94,25 @@ export default function SearchPage(){
 
         if (levels.length > 0) {
             if (subjects.length > 0) {
-                // Pour chaque professeur, on vérifie s'il existe une matière sélectionnée
-                // et qu'il enseigne cette matière à un des niveaux sélectionnés
+                // Pour chaque professeur, on vérifie qu'il enseigne TOUTES les matières sélectionnées
+                // et ce, pour TOUS les niveaux sélectionnés.
                 temp = temp.filter(prof =>
-                    subjects.some(sub =>
-                        levels.some(lvl => prof.subjects?.[sub]?.includes(lvl))
+                    subjects.every(sub =>
+                        prof.subjects?.[sub] && levels.every(lvl => prof.subjects[sub].includes(lvl))
                     )
                 );
             } else {
                 // S'il y a un filtre niveau mais pas de matière: on vérifie 
-                // si le niveau est proposé dans N'IMPORTE QUELLE matière
+                // que le prof enseigne bien TOUS les niveaux sélectionnés (peu importe la matière)
                 temp = temp.filter(prof =>
-                    Object.values(prof.subjects || {}).some(profLevels =>
-                        levels.some(lvl => profLevels.includes(lvl))
+                    levels.every(lvl =>
+                        Object.values(prof.subjects || {}).some(profLevels => profLevels.includes(lvl))
                     )
                 );
             }
         } else if (subjects.length > 0) {
-            // S'il y a seulement des filtres matières
-            temp = temp.filter(prof => subjects.some(sub => prof.subjects?.[sub]));
+            // S'il y a seulement des filtres matières : le prof doit enseigner TOUTES les matières
+            temp = temp.filter(prof => subjects.every(sub => prof.subjects?.[sub]));
         }
 
         // filtre ville d'enseignement

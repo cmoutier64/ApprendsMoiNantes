@@ -1,7 +1,7 @@
 "use client"
 import { useState, useRef, useEffect } from "react";
 
-export default function DropDownCard({title, content}){ 
+export default function DropDownCard({title, content, avatar}){ 
     const [isOpen, setIsOpen] = useState(false);
     const dropdownRef = useRef(null);
 
@@ -38,23 +38,34 @@ export default function DropDownCard({title, content}){
         role="button"
         tabIndex={0}
       >
-        <h2 className="text-lg font-bold text-neutral tracking-tight">
-          {title}
-        </h2>
+        <div className="flex items-center gap-4">
+          {avatar && (
+            <img 
+              src={avatar} 
+              alt="Profil" 
+              className="h-10 w-10 rounded-full border-2 border-neutral object-cover" 
+            />
+          )}
+          <h2 className="text-lg font-bold text-neutral tracking-tight">
+            {title}
+          </h2>
+        </div>
         <ChevronIcon isOpen={isOpen} />
       </div>
 
       {/* Contenu avec animation fluide de hauteur */}
       <div 
-        className={`transition-all duration-300 ease-in-out ${
-          isOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
+        className={`grid transition-[grid-template-rows] duration-300 ease-in-out ${
+          isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
         }`}
       >
-        <div className="px-6">
-          <hr className="border-t border-gray-100 w-full" />
-        </div>
-        <div className="p-6 text-gray-600 text-lg">
-          {content}
+        <div className="overflow-hidden">
+          <div className="px-6">
+            <hr className="border-t border-gray-100 w-full" />
+          </div>
+          <div className="p-4 sm:p-6 bg-slate-50/50">
+            {content}
+          </div>
         </div>
       </div>
     </div>

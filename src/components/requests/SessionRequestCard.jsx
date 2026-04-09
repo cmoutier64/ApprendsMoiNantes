@@ -2,7 +2,7 @@ import SessionBadgeInfo from "./SessionBadgeInfo";
 import { useRouter } from "next/navigation";
 import { sessionService } from "@/services/SessionService";
 
-export default function SessionRequestCard({ req, isParent, currentTab, isPaymentMode = false }) {
+export default function SessionRequestCard({ req, isParent, currentTab, isPaymentMode = false, hideUser = false, hideActions = false }) {
     const router = useRouter();
 
     const handlePayment = (requests) => {
@@ -54,7 +54,7 @@ export default function SessionRequestCard({ req, isParent, currentTab, isPaymen
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
                     <span className="text-[11px] font-semibold tracking-wide truncate">{formatDate(req.start_time)}</span>
                 </div>
-                <div className="flex flex-row gap-1.5 w-full">
+                <div className="flex flex-row justify-between w-full">
                     <div className="flex items-center justify-center gap-1.5 px-2 py-1 bg-secondary/10 text-secondary rounded-md">
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
                         <span className="text-[11px] font-semibold">{getDurationInHours(req.start_time, req.end_time)}h</span>
@@ -65,7 +65,7 @@ export default function SessionRequestCard({ req, isParent, currentTab, isPaymen
                     </div>
                 </div>
             </div>
-            {targetUser && (
+            {!hideUser && targetUser && (
                 <div className="flex items-center gap-4 min-w-[200px]">
                     <img
                         src={targetUser?.profile_pic || "/profil_icon.svg"}
@@ -87,54 +87,58 @@ export default function SessionRequestCard({ req, isParent, currentTab, isPaymen
                 <>
                     <SessionBadgeInfo status={req.status} />
 
-                    {currentTab === "PENDING" && (
-                        <div className="flex flex-col gap-3">
-                            {!isParent ? (
-                                <div className="flex gap-2">
+                    {!hideActions && (
+                        <>
+                            {currentTab === "PENDING" && (
+                                <div className="flex flex-col gap-3">
+                                    {!isParent ? (
+                                        <div className="flex gap-2">
+                                            <button
+                                                onClick={() => handleClick(req.id, "REJETEE")}
+                                                className="px-4 py-2 text-sm font-medium text-red-600 bg-red-50 rounded-md hover:bg-red-100 transition-colors cursor-pointer"
+                                            >
+                                                Refuser
+                                            </button>
+                                            <button
+                                                onClick={() => handleClick(req.id, "ATTENTE_DE_PAIEMENT")}
+                                                className="px-4 py-2 text-sm font-medium text-white bg-primary rounded-md hover:bg-primary-focus transition-colors cursor-pointer shadow-sm"
+                                            >
+                                                Accepter
+                                            </button>
+                                        </div>
+                                    ) : (
+                                        <button
+                                            onClick={() => handleDelete(req.id)}
+                                            className="px-4 py-2 text-sm font-medium text-red-600 bg-red-50 rounded-md hover:bg-red-100 transition-colors cursor-pointer"
+                                        >
+                                            Annuler
+                                        </button>
+                                    )}
+                                </div>
+                            )}
+
+                            {currentTab === "PAYMENT" && isParent && (
+                                <div className="flex flex-col gap-3">
                                     <button
-                                        onClick={() => handleClick(req.id, "REJETEE")}
-                                        className="px-4 py-2 text-sm font-medium text-red-600 bg-red-50 rounded-md hover:bg-red-100 transition-colors cursor-pointer"
+                                        onClick={() => handlePayment([req])}
+                                        className="btn btn-primary btn-sm text-white transition-colors cursor-pointer shadow-sm text-center"
                                     >
-                                        Refuser
-                                    </button>
-                                    <button
-                                        onClick={() => handleClick(req.id, "ATTENTE_DE_PAIEMENT")}
-                                        className="px-4 py-2 text-sm font-medium text-white bg-primary rounded-md hover:bg-primary-focus transition-colors cursor-pointer shadow-sm"
-                                    >
-                                        Accepter
+                                        Payer
                                     </button>
                                 </div>
-                            ) : (
-                                <button
-                                    onClick={() => handleDelete(req.id)}
-                                    className="px-4 py-2 text-sm font-medium text-red-600 bg-red-50 rounded-md hover:bg-red-100 transition-colors cursor-pointer"
-                                >
-                                    Annuler
-                                </button>
                             )}
-                        </div>
-                    )}
 
-                    {currentTab === "PAYMENT" && isParent && (
-                        <div className="flex flex-col gap-3">
-                            <button
-                                onClick={() => handlePayment([req])}
-                                className="btn btn-primary btn-sm text-white transition-colors cursor-pointer shadow-sm text-center"
-                            >
-                                Payer
-                            </button>
-                        </div>
-                    )}
-
-                    {currentTab === "HIST" && (
-                        <div className="flex flex-col gap-3">
-                            <button
-                                onClick={() => handleClick(req.id, "ATTENTE")}
-                                className="px-4 py-2 text-sm font-medium text-white bg-primary rounded-md hover:bg-primary-focus transition-colors cursor-pointer shadow-sm"
-                            >
-                                Remettre en attente
-                            </button>
-                        </div>
+                            {currentTab === "HIST" && (
+                                <div className="flex flex-col gap-3">
+                                    <button
+                                        onClick={() => handleClick(req.id, "ATTENTE")}
+                                        className="px-4 py-2 text-sm font-medium text-white bg-primary rounded-md hover:bg-primary-focus transition-colors cursor-pointer shadow-sm"
+                                    >
+                                        Remettre en attente
+                                    </button>
+                                </div>
+                            )}
+                        </>
                     )}
                 </>
             )}

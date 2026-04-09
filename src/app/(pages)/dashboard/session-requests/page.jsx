@@ -10,7 +10,7 @@ import { useEffect, useRef, useState } from "react";
 export default function SessionRequestsPage() {
     const authUser = useAuthUser()
 
-    const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState(true);
     const [allRequests, setAllRequests] = useState([]);
     const isParent = useRef(authUser.role === "PARENT")
     console.log(isParent.current)
@@ -56,20 +56,17 @@ export default function SessionRequestsPage() {
         <div className="flex flex-col h-full min-h-0">
             <MenuTitleLine> Demandes de session </MenuTitleLine>
 
-            {loading ? (
-                <div className="flex justify-center p-10">Chargement des données...</div>
-            ) : (
-                <RequestsPage
-                    type="session"
-                    content={{
-                        PENDING: pendingRequests,
-                        PAYMENT: paymentRequests,
-                        HIST: historyRequests
-                    }}
-                    isParent={isParent}
-                    refreshData={loadSessions} // On passe la fonction pour refresh après un bouton
-                />
-            )}
+            <RequestsPage
+                type="session"
+                content={{
+                    PENDING: pendingRequests,
+                    PAYMENT: paymentRequests,
+                    HIST: historyRequests
+                }}
+                isParent={isParent}
+                loading={loading}
+                refreshData={loadSessions}
+            />
         </div>
     );
 }

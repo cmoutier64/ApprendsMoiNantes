@@ -35,7 +35,6 @@ export default function ProfessorProfilePage() {
             });
             setUserSubjects(subjects)
         };
-        console.log("test", data)
     };
 
     useEffect(() => {
@@ -49,10 +48,10 @@ export default function ProfessorProfilePage() {
                     return;
                 }
                 setProfessor(profData);
-                console.log(profData);
+                console.log(profData, professorId);
 
-                const user = await userService.fetchUserById(profData.user_id || professorId);
-                const infos = await userService.fetchUserInfosById(profData.user_id || professorId);
+                const user = await userService.fetchUserById(profData.owner_id);
+                const infos = await userService.fetchUserInfosById(profData.owner_id);
                 setUserInfos({ ...user, ...infos });
 
                 const subjectsData = await profileService.fetchProfessorSubjectsById(professorId);

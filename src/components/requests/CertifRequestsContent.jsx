@@ -6,6 +6,14 @@ import CertifBadgeInfo from "./CertifBadgeInfo";
 
 
 export function CertifRequestsContent ({ requests, isHist = false }) {
+    if (requests.length === 0) {
+        return (
+            <div className="flex flex-col gap-4">
+                <p className="text-center py-10 text-gray-500">Aucune demande trouvée.</p>
+            </div>
+        );
+    }
+
     const handleClick = async (profile_id, status) => {
         let comment = null
         if (status === "REJETE") {

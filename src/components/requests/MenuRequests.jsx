@@ -5,7 +5,7 @@ import { SessionRequestsContent } from "./SessionRequestsContent";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-export default function RequestsPage({ content = {}, type = "certif", isParent }) {
+export default function RequestsPage({ content = {}, type = "certif", isParent, loading }) {
     const [activeTab, setActiveTab] = useState("PENDING");
     const router = useRouter();
 
@@ -63,20 +63,26 @@ export default function RequestsPage({ content = {}, type = "certif", isParent }
             </div>
 
             <div className="mt-4 flex-1 min-h-0 overflow-y-auto pr-2 special-scrollbar">
-                <div className="animate-fadeIn pb-4">
-                    {type === "certif" ? (
-                        <CertifRequestsContent
-                            requests={getActiveContent()}
-                            isHist={activeTab === "HIST"}
-                        />
-                    ) : (
-                        <SessionRequestsContent
-                            requests={getActiveContent()}
-                            currentTab={activeTab}
-                            isParent={isParent}
-                        />
-                    )}
-                </div>
+                {loading ? (
+                    <div className="flex justify-center items-center p-10 h-[50vh]">
+                        <span className="loading loading-spinner text-primary loading-lg"></span>
+                    </div>
+                ) : (
+                    <div className="animate-fadeIn pb-4">
+                        {type === "certif" ? (
+                            <CertifRequestsContent
+                                requests={getActiveContent()}
+                                isHist={activeTab === "HIST"}
+                            />
+                        ) : (
+                            <SessionRequestsContent
+                                requests={getActiveContent()}
+                                currentTab={activeTab}
+                                isParent={isParent}
+                            />
+                        )}
+                    </div>
+                )}
             </div>
 
             {type !== "certif" && activeTab === "PAYMENT" && isParent?.current && getActiveContent().length > 1 && (

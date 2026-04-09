@@ -38,10 +38,34 @@ export default function MultiSelectField({
           {values.length === 0 ? (
             <span className="text-gray-400">Sélectionner {placeholder}</span>
           ) : (
-            <span>{values.join(", ")}</span>
+            <span className="font-medium text-primary">{values.length} sélectionné(s)</span>
           )}
         </div>
       </div>
+
+      {/* Badges */}
+      {values.length > 0 && (
+        <div className="flex flex-wrap gap-1.5 mt-2">
+          {values.map((val) => (
+            <span key={val} className="badge badge-primary text-white gap-1 py-3 px-3">
+              {val}
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className="h-3 w-3 cursor-pointer hover:opacity-75"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  toggleOption(val);
+                }}
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </span>
+          ))}
+        </div>
+      )}
 
       {isOpen && (
         <ul className="absolute z-10 w-[200px] bg-white border border-gray-200 rounded-lg mt-1 shadow-lg max-h-60 overflow-y-auto">

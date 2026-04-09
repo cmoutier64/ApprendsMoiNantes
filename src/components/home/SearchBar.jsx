@@ -30,14 +30,14 @@ export default function SearchBar({filters, onFiltersChange, onValidate}) {
 
     return (
         <form 
-            className="flex items-center gap-4 w-full mt-8" 
+            className="flex items-start gap-4 w-full mt-8" 
             onSubmit={(e) => {
                 e.preventDefault()
                 onValidate()
             }}
         >
             <MultiSelectField 
-                containerClassName="flex-1 py-2"
+                containerClassName="flex-1"
                 placeholder="un niveau"
                 options={levelOptions.map(o => o.name)}
                 values={Array.isArray(filters.level) ? filters.level : (filters.level ? [filters.level] : [])}
@@ -60,23 +60,25 @@ export default function SearchBar({filters, onFiltersChange, onValidate}) {
                     })
                 }
             />
-            <CityAutocomplete 
-                placeholder="Ville"
-                label=""
-                value={filters.city}
-                onChange={(e) =>
-                    onFiltersChange({
-                        ...filters,
-                        city: e.target.value
-                    })
-                }
-                onSelect={(selected) =>
-                    onFiltersChange({
-                        ...filters,
-                        city: selected.city
-                    })
-                }
-            />
+            <div className="flex-1">
+                <CityAutocomplete 
+                    placeholder="Ville"
+                    label=""
+                    value={filters.city}
+                    onChange={(e) =>
+                        onFiltersChange({
+                            ...filters,
+                            city: e.target.value
+                        })
+                    }
+                    onSelect={(selected) =>
+                        onFiltersChange({
+                            ...filters,
+                            city: selected.city
+                        })
+                    }
+                />
+            </div>
             <button className="btn btn-primary btn-lg shadow-md hover:opacity-90 transition transform hover:scale-105" >
                 <div className="text-center justify-center text-white font-bold font-['Poppins']">Trouver votre professeur</div>
             </button>

@@ -53,7 +53,7 @@ export default function SessionRequestsPage() {
     );
     console.log(pendingRequests, paymentRequests, historyRequests)
     return (
-        <div className="flex flex-col h-full min-h-0">
+        <div className="flex flex-col h-[calc(100vh-168px)] min-h-0">
             <MenuTitleLine> Demandes de session </MenuTitleLine>
 
             <RequestsPage

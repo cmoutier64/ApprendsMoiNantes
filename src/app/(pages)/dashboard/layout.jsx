@@ -44,7 +44,7 @@ export default async function Dashboard({ children }) {
 
 
             </div>
-            <div className="ml-[25%] w-full h-[calc(100vh-120px)] flex flex-col">
+            <div className="ml-[25%] w-full flex flex-col">
                 <div className="bg-white p-6 rounded-lg flex flex-col gap-5 flex-1 min-h-0 relative">
                     {children}
                 </div>

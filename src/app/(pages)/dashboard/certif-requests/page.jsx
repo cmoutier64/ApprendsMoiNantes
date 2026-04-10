@@ -44,7 +44,7 @@ export default function CertifRequestsPage() {
     );
 
     return (
-        <div className="flex flex-col h-full min-h-0">
+        <div className="flex flex-col h-[calc(100vh-168px)] min-h-0">
             <MenuTitleLine> Demandes de certification </MenuTitleLine>
             <RequestsPage 
                 content={{

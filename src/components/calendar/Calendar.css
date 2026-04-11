@@ -3,9 +3,10 @@
 .rbc-calendar {
   font-family: inherit;
 }
+
 .rbc-toolbar button {
   background-color: #273848;
-  border : none;
+  border: none;
   color: white;
   margin-right: 10px;
   border-radius: 0.25rem !important;
@@ -16,76 +17,97 @@
   background-color: red !important;
   color: white !important;
 }
+
 .rbc-toolbar button:hover {
   background-color: #273848d2;
-  color:white !important;
+  color: white !important;
 }
+
 .rbc-toolbar button.rbc-active:hover {
   opacity: 100%;
   background-color: red !important;
 }
+
 .rbc-today {
   background-color: var(--fallback-p, oklch(var(--p) / 0.05)) !important;
 }
 
-.rbc-time-view, .rbc-month-view {
+.rbc-time-view,
+.rbc-month-view {
   border-color: #e5e7eb !important;
   border-radius: 0.5rem;
   overflow: hidden;
 }
+
 .rbc-time-header.rbc-overflowing {
   border-right: none;
 }
 
-.addDisponibility{
+.addDisponibility {
   font-weight: 600;
 }
+
 /* --- STYLES DES ÉVÉNEMENTS (Créneaux) --- */
 
 /* Base commune à tous les événements */
 .rbc-event {
   border: none !important;
-  border-radius: 0.5rem !important; /* Arrondi des coins */
+  border-radius: 6px !important; /* Arrondi des coins plus subtil (comme l'image) */
 }
 
 /* Style SPÉCIFIQUE pour une Disponibilité (créneau libre) */
 .rbc-event-disponibility {
-  background-color: #9fddf485 !important;   
-  opacity: 70%;
+  background-color: #d1f2d6 !important;   
+  opacity: 0.8 !important;
+  border-radius: 0px !important; /* On veut un fond plat continu */
+  z-index: 1 !important;
+  width: 100% !important; /* Force la prise de tout l'espace de la colonne disponible */
+  left: 0 !important;
 }
+
+/* Cache le label natif de react-big-calendar pour la dispo */
 .rbc-event-disponibility .rbc-event-label {
-  color: #273848 !important; /* Couleur du texte de l'heure */
+  display: none !important; 
+}
+
+/* Cacher le label de rbc pour que notre composant custom s'affiche pleinement */
+.rbc-event-session .rbc-event-label {
+  display: none !important;
 }
 
 /* Style SPÉCIFIQUE pour une Séance (créneau réservé par un élève) */
 .rbc-event-session {
-  background-color: #273848 !important; /* Gris foncé */
-}
-.rbc-event-session .rbc-event-label,
-.rbc-event-session .event-session,
-.rbc-event-session div {
-  color: white !important; /* Texte en blanc pour contraster */
+  background-color: #1a73e8 !important; /* Bleu vif */
+  border-radius: 6px !important;
+  z-index: 10 !important; /* S'affiche SUR les disponibilités (si superposés) */
+  box-shadow: 0 1px 3px rgba(0,0,0,0.12) !important;
+  /* On ajuste légèrement la taille pour laisser la gouttière droite visible (où se loge l'icône de récurrence de la dispo) */
+  width: 86% !important;
+  left: 2% !important;
 }
 
-.rbc-event-label{
-  font-weight: 600 !important;
-  color: #273848 !important;
+/* Permettre au composant imbriqué de maîtriser ses couleurs textuelles */
+.rbc-event-session div, .rbc-event-session span {
+  color: white !important;
 }
 
 .rbc-time-slot {
-  min-height: 30px !important; /* Par défaut c'est autour de 20px. Ajuste le 50px à ton goût */
+  min-height: 35px !important; 
 }
 
 .rbc-allday-cell {
   display: none !important;
 }
+
 .rbc-time-view .rbc-time-header-content {
   border-left: none !important;
 }
-.rbc-time-view .rbc-time-header-content > .rbc-row.rbc-row-resource {
+
+.rbc-time-view .rbc-time-header-content>.rbc-row.rbc-row-resource {
   display: none !important;
 }
+
 /* Retire la bordure de séparation si la cellule all-day est masquée */
-.rbc-time-header > .rbc-row:nth-child(2) {
+.rbc-time-header>.rbc-row:nth-child(2) {
   display: none !important;
 }

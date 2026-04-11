@@ -69,15 +69,12 @@ export default function SessionRequestCard({ req, isParent, currentTab, isPaymen
                 <div className="flex items-center gap-4 min-w-[200px]">
                     <img
                         src={targetUser?.profile_pic || "/profil_icon.svg"}
-                        className="h-12 w-12 rounded-full border-2 border-neutral object-cover"
+                        className="h-15 w-15 rounded-full object-cover"
                         alt="Profil"
                     />
                     <div>
                         <p className="font-bold">
                             {targetUser.firstname || "N/A"}
-                        </p>
-                        <p className="text-xs text-accent uppercase font-semibold">
-                            {targetUser.role || (!isParent ? "PARENT" : "PROFESSEUR")}
                         </p>
                     </div>
                 </div>

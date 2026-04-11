@@ -4,9 +4,11 @@ export const ProfileDAO = {
   // Récupérer un profile par ID
   getById: async (id) => {
     const result = await pool.query(
-      `SELECT profiles.*, levels.name AS level
-      FROM profiles
-      LEFT JOIN levels ON profiles.level_id = levels.id WHERE profiles.id = $1`,
+      `SELECT p.*, l.name AS level, u.lastname
+      FROM profiles p
+      LEFT JOIN levels l ON p.level_id = l.id 
+      LEFT JOIN users u ON p.owner_id = u.id
+      WHERE p.id = $1`,
       [id]
     );
     return result.rows[0];

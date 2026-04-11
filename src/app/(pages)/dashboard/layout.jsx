@@ -4,18 +4,17 @@ import { cookies } from "next/headers";
 
 const dashboardMenus = {
     ALL: [
-        { name: "Calendrier", path: "calendar" },
+        
     ],
     STUDENT: [],
     PARENT: [
-        { name: "Demandes de sessions", path: "session-requests" },
+        { name: "Sessions", path: "session-requests" },
         { name: "Profils enfants", path: "children" },
     ],
     PROFESSOR: [
-        { name: "Disponibilités", path: "availabilities" },
-        { name: "Demandes de session", path: "session-requests" },
+        { name: "Calendrier", path: "calendar" },
+        { name: "Sessions", path: "session-requests" },
         { name: "Certification", path: "certification" }
-
     ],
     ADMIN: [
         { name: "Utilisateurs", path: "users" },

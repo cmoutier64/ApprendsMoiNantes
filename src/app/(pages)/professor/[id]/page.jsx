@@ -121,16 +121,18 @@ export default function ProfessorProfilePage() {
                         <span className="font-semibold text-lg">{professor?.teaching_city || 'Non renseignée'}</span>
                     </div>
 
-                    <div className="w-full flex flex-col gap-3">
+                    {authUser?.role !== 'STUDENT' && (
+                        <div className="w-full flex flex-col gap-3">
 
-                        <button
-                            onClick={handleSendMessage}
-                            className="bg-white border-2 border-primary text-primary hover:bg-orange-50 hover:cursor-pointer font-bold py-3 px-6 rounded-lg shadow-sm transition-colors text-lg w-full flex items-center justify-center gap-2"
-                        >
-                            <i className="fa-solid fa-envelope"></i>
-                            Envoyer un message
-                        </button>
-                    </div>
+                            <button
+                                onClick={handleSendMessage}
+                                className="bg-white border-2 border-primary text-primary hover:bg-orange-50 hover:cursor-pointer font-bold py-3 px-6 rounded-lg shadow-sm transition-colors text-lg w-full flex items-center justify-center gap-2"
+                            >
+                                <i className="fa-solid fa-envelope"></i>
+                                Envoyer un message
+                            </button>
+                        </div>
+                    )}
                 </div>
 
                 {/* --- MAIN CONTENT --- */}

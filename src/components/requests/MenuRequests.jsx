@@ -15,15 +15,17 @@ export default function RequestsPage({ content = {}, type = "certif", isParent, 
     };
 
     const getTabStyles = () => {
-        if (activeTab === "PENDING") return { left: "0px", width: "13vw" };
-        if (activeTab === "PAYMENT") return { left: "13vw", width: "14vw" };
-        if (activeTab === "HIST") return { left: type === "certif" ? "13vw" : "27vw", width: "14vw" };
+        if (activeTab === "PENDING") return { left: "0px", width: "14vw" };
+        if (activeTab === "PAYMENT") return { left: "16vw", width: "16vw" };
+        if (activeTab === "UPCOMING") return { left: type === "certif" ? "16vw" : "34vw", width: "13vw" };
+        if (activeTab === "HIST") return { left: type === "certif" ? "16vw" : "49vw", width: "10vw" };
         return {};
     };
 
     const getActiveContent = () => {
         if (activeTab === "HIST") return content?.HIST || [];
         if (activeTab === "PAYMENT") return content?.PAYMENT || [];
+        if (activeTab === "UPCOMING") return content?.UPCOMING || [];
         return content?.PENDING || [];
     };
 
@@ -33,26 +35,35 @@ export default function RequestsPage({ content = {}, type = "certif", isParent, 
                 <div className="flex gap-[2vw]">
                     <button
                         onClick={() => setActiveTab("PENDING")}
-                        className={`pb-4 w-[12vw] text-lg font-semibold transition-colors cursor-pointer duration-300 ${activeTab === "PENDING" ? "text-primary" : "text-accent hover:text-neutral"
+                        className={`pb-4 w-[14vw] text-lg font-semibold transition-colors cursor-pointer duration-300 ${activeTab === "PENDING" ? "text-primary" : "text-accent hover:text-neutral"
                             }`}
                     >
-                        Requêtes à traiter
+                        {type === "certif" ? "Demandes de certification" : "Demande de sessions"}
                     </button>
                     {type !== "certif" && (
                         <button
                             onClick={() => setActiveTab("PAYMENT")}
-                            className={`pb-4 w-[12vw] text-lg font-semibold transition-colors cursor-pointer duration-300 ${activeTab === "PAYMENT" ? "text-primary" : "text-accent hover:text-neutral"
+                            className={`pb-4 w-[14vw] text-lg font-semibold transition-colors cursor-pointer duration-300 ${activeTab === "PAYMENT" ? "text-primary" : "text-accent hover:text-neutral"
                                 }`}
                         >
-                            Attente de paiement
+                            En attente de paiement
+                        </button>
+                    )}
+                    {type !== "certif" && (
+                        <button
+                            onClick={() => setActiveTab("UPCOMING")}
+                            className={`pb-4 w-[12vw] text-lg font-semibold transition-colors cursor-pointer duration-300 ${activeTab === "UPCOMING" ? "text-primary" : "text-accent hover:text-neutral"
+                                }`}
+                        >
+                            Sessions à venir
                         </button>
                     )}
                     <button
                         onClick={() => setActiveTab("HIST")}
-                        className={`pb-4 w-[12vw] text-lg font-semibold transition-colors duration-300 cursor-pointer ${activeTab === "HIST" ? "text-primary" : "text-accent hover:text-neutral"
+                        className={`pb-4 w-[9vw] text-lg font-semibold transition-colors duration-300 cursor-pointer ${activeTab === "HIST" ? "text-primary" : "text-accent hover:text-neutral"
                             }`}
                     >
-                        Historique des requêtes
+                        Historique
                     </button>
                 </div>
 

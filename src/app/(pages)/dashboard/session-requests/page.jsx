@@ -13,7 +13,7 @@ export default function SessionRequestsPage() {
     const [loading, setLoading] = useState(true);
     const [allRequests, setAllRequests] = useState([]);
     const isParent = useRef(authUser.role === "PARENT")
-    console.log(isParent.current)
+
     const loadSessions = async () => {
         setLoading(true);
         try {
@@ -48,19 +48,26 @@ export default function SessionRequestsPage() {
         req => req.status === 'ATTENTE_DE_PAIEMENT'
     );
 
-    const historyRequests = allRequests.filter(
-        req => ['VALIDEE', 'REJETEE'].includes(req.status)
+    // Sessions à venir = validées ET dont le créneau est dans le futur
+    const upcomingRequests = allRequests.filter(
+        req => req.status === 'VALIDEE' && new Date(req.start_time) > new Date()
     );
-    console.log(pendingRequests, paymentRequests, historyRequests)
+
+    // Historique = sessions rejetées uniquement (sessions passées à venir)
+    const historyRequests = allRequests.filter(
+        req => req.status === 'REJETEE'
+    );
+
     return (
         <div className="flex flex-col h-[calc(100vh-168px)] min-h-0">
-            <MenuTitleLine> Demandes de session </MenuTitleLine>
+            <MenuTitleLine> Sessions de cours </MenuTitleLine>
 
             <RequestsPage
                 type="session"
                 content={{
                     PENDING: pendingRequests,
                     PAYMENT: paymentRequests,
+                    UPCOMING: upcomingRequests,
                     HIST: historyRequests
                 }}
                 isParent={isParent}

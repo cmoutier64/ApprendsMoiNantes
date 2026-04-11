@@ -19,7 +19,8 @@ export default function CertifRequestsPage() {
                 const validsWithProfile = await Promise.all(
                     validations.map(async (valid) => {
                         const profile = await profileService.fetchProfileById(valid.profile_id);
-                        return { ...valid, profile };
+                        const subjects = await profileService.fetchProfessorSubjectsById(valid.profile_id);
+                        return { ...valid, profile, subjects };
                     })
                 );
                 setAllRequests(validsWithProfile);

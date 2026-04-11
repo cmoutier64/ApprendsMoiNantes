@@ -18,6 +18,7 @@ export default function ChooseSession({ professorId, subjects = [] }) {
 
     const [selectedChildId, setSelectedChildId] = useState("");
     const [selectedSubjectId, setSelectedSubjectId] = useState("");
+    console.log(authUser.role);
 
     const handleSessionSubmit = async () => {
         if (!selectedChildId || !selectedSubjectId) {
@@ -56,7 +57,8 @@ export default function ChooseSession({ professorId, subjects = [] }) {
         if (authUser && professorId) {
             // 1. fetch availabilities from the professor
             const fetchedAvailabilities = await disponibilityService.getByProfileId(professorId);
-            setAvailabilities(fetchedAvailabilities);
+            setAvailabilities(fetchedAvailabilities); 
+            console.log("availabilities", fetchedAvailabilities);
 
             // 2. fetch sessions validated from the professor 
             const fetchedSessions = await sessionService.getSessions(professorId);
@@ -179,7 +181,13 @@ export default function ChooseSession({ professorId, subjects = [] }) {
     const totalPrice = activeSubject && selection ? parseFloat(activeSubject.price) * hoursDuration : 0;
 
     return (
-        <div className="flex flex-col w-full bg-white rounded-xl py-6 relative">
+        <div className="flex flex-col w-full bg-white rounded-xl py-6 relative"> 
+
+        {availabilities.length === 0 && (
+            <div className="flex flex-col italic text-lg items-center absolute top-0 left-0 w-full h-full bg-white/60 backdrop-blur-[3px] flex flex-col items-center justify-center z-1000">
+                <p>Aucune disponibilité</p>
+            </div>
+        )}
 
             {/* En-tête Navigation */}
             <div className="flex items-center justify-between mb-8 px-2 border-b border-gray-100 pb-6">
@@ -200,8 +208,8 @@ export default function ChooseSession({ professorId, subjects = [] }) {
 
             {/* LA GRILLE DES CRÉNEAUX */}
             <div className="relative w-full">
-                {authUser?.role === 'ENFANT' && (
-                    <div className="absolute inset-0 z-50 bg-white/60 backdrop-blur-[2px] flex flex-col items-center justify-center rounded-xl">
+                {authUser?.role === 'STUDENT' && (
+                    <div className="absolute inset-0 z-1000 bg-white/60 backdrop-blur-[2px] flex flex-col items-center justify-center rounded-xl">
                         <div className="bg-white p-6 md:p-8 rounded-2xl shadow-xl border border-blue-100 flex flex-col items-center gap-3 max-w-md text-center">
                             <i className="fa-solid fa-lock text-blue-500 text-4xl mb-2"></i>
                             <h3 className="text-xl font-bold text-slate-800">Réservation sécurisée</h3>

@@ -82,6 +82,16 @@ export default function MessagesPage() {
         setLoadingMessages(true);
         const msgs = await conversationService.fetchMessages(convId);
         setMessages(msgs || []);
+
+        const unreadMsgs = msgs?.filter(m => Number(m.sender_id) !== Number(authUser?.profile_id) && m.is_read === false);
+        if (unreadMsgs?.length > 0 && authUser?.profile_id) {
+            await conversationService.markAsRead(convId, authUser.profile_id);
+            setConversations(prev => prev.map(c => 
+                c.id === convId ? { ...c, last_message_is_read: true } : c
+            ));
+            window.dispatchEvent(new Event("messageRead"));
+        }
+
         setLoadingMessages(false);
     };
 
@@ -129,6 +139,21 @@ export default function MessagesPage() {
         if (diffInSeconds < 86400) return `Il y a ${Math.floor(diffInSeconds / 3600)} h`;
         if (diffInSeconds < 604800) return `Il y a ${Math.floor(diffInSeconds / 86400)} j`;
         return date.toLocaleDateString('fr-FR');
+    };
+
+    const formatSeparatorDate = (dateString) => {
+        const date = new Date(dateString);
+        const today = new Date();
+        const yesterday = new Date(today);
+        yesterday.setDate(yesterday.getDate() - 1);
+
+        if (date.toDateString() === today.toDateString()) {
+            return "Aujourd'hui";
+        } else if (date.toDateString() === yesterday.toDateString()) {
+            return "Hier";
+        } else {
+            return date.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+        }
     };
 
     const handleSendMessage = async () => {
@@ -205,6 +230,8 @@ export default function MessagesPage() {
                     ) : (
                         conversations.map((conv) => {
                             const isSelected = conv.id === selectedConvId;
+                            const isUnread = conv.last_message_is_read === false && Number(conv.last_message_sender_id) !== Number(authUser?.profile_id);
+
                             return (
                                 <div
                                     key={conv.id}
@@ -212,7 +239,9 @@ export default function MessagesPage() {
                                     className={`flex items-center gap-3 p-3 cursor-pointer transition-all rounded-xl shadow-sm border
                                         ${isSelected
                                             ? 'bg-primary border-primary text-white'
-                                            : 'bg-primary/5 border-transparent hover:bg-primary/30 text-neutral'}
+                                            : isUnread 
+                                                ? 'bg-primary/10 border-primary/20 hover:bg-primary/20 text-neutral' 
+                                                : 'bg-primary/5 border-transparent hover:bg-primary/30 text-neutral'}
                                     `}
                                 >
                                     <div className={`w-12 h-12 rounded-full flex items-center justify-center font-bold text-lg shrink-0 border-2 overflow-hidden
@@ -222,14 +251,17 @@ export default function MessagesPage() {
                                     </div>
                                     <div className="flex-1 min-w-0">
                                         <div className="flex justify-between items-baseline">
-                                            <h3 className="text-sm truncate font-bold">{conv.other_profile_name}</h3>
+                                            <h3 className={`text-sm truncate ${isUnread && !isSelected ? 'font-extrabold text-primary' : 'font-bold'}`}>
+                                                {conv.other_profile_name}
+                                                {isUnread && !isSelected && <span className="ml-2 inline-block w-2.5 h-2.5 bg-orange-500 rounded-full" title="Message non lu"></span>}
+                                            </h3>
                                             {conv.last_message_date && (
-                                                <span className={`text-[10px] whitespace-nowrap ml-2 ${isSelected ? 'text-white/80' : 'text-accent'}`}>
+                                                <span className={`text-[10px] whitespace-nowrap ml-2 ${isSelected ? 'text-white/80' : isUnread ? 'text-primary font-bold' : 'text-accent'}`}>
                                                     {formatRelativeDate(conv.last_message_date)}
                                                 </span>
                                             )}
                                         </div>
-                                        <p className={`text-xs truncate ${isSelected ? 'text-white/90' : 'text-neutral'}`}>
+                                        <p className={`text-xs truncate ${isSelected ? 'text-white/90' : isUnread ? 'text-neutral font-bold' : 'text-neutral'}`}>
                                             {conv.last_message_content || "Aucun message"}
                                         </p>
                                     </div>
@@ -261,19 +293,30 @@ export default function MessagesPage() {
                                 <div className="text-center py-10 text-accent">Début de la conversation</div>
                             ) : (
                                 <>
-                                    <div className="text-center mb-4">
-                                        <span className="text-xs font-bold text-accent uppercase tracking-wider px-4">Aujourd'hui</span>
-                                    </div>
                                     {messages.map((msg, idx) => {
-                                        const isMe = Number(msg.sender_id) === Number(authUser.profile_id);
+                                        const isMe = Number(msg.sender_id) === Number(authUser?.profile_id);
+                                        const msgDate = new Date(msg.created_at);
+                                        const prevMsgDate = idx > 0 ? new Date(messages[idx - 1].created_at) : null;
+                                        
+                                        const showDate = !prevMsgDate || msgDate.toDateString() !== prevMsgDate.toDateString();
+
                                         return (
-                                            <div key={idx} className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}>
-                                                <div className={`max-w-[75%] px-6 pt-4 pb-2 rounded-[2rem] text-sm shadow-sm
-                                                    ${isMe ? 'bg-primary text-white rounded-br-sm' : 'bg-white text-neutral rounded-bl-sm'}`}
-                                                >
-                                                    <p className="leading-relaxed whitespace-pre-wrap">{msg.content}</p>
-                                                    <div className={`text-[10px] text-right mt-1 ${isMe ? 'text-white/80' : 'text-accent'}`}>
-                                                        {new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                            <div key={idx} className="flex flex-col">
+                                                {showDate && (
+                                                    <div className="text-center my-6">
+                                                        <span className="text-[10px] font-bold text-accent uppercase tracking-wider px-4 py-1.5 bg-white rounded-full border shadow-sm">
+                                                            {formatSeparatorDate(msg.created_at)}
+                                                        </span>
+                                                    </div>
+                                                )}
+                                                <div className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}>
+                                                    <div className={`max-w-[75%] px-6 pt-4 pb-2 rounded-[2rem] text-sm shadow-sm
+                                                        ${isMe ? 'bg-primary text-white rounded-br-sm' : 'bg-white text-neutral rounded-bl-sm'}`}
+                                                    >
+                                                        <p className="leading-relaxed whitespace-pre-wrap">{msg.content}</p>
+                                                        <div className={`text-[10px] text-right mt-1 ${isMe ? 'text-white/80' : 'text-accent'}`}>
+                                                            {new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </div>

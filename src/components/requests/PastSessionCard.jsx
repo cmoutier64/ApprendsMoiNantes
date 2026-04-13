@@ -117,11 +117,13 @@ export default function PastSessionCard({ req, isParent, userRole }) {
                 </div>
                 <div className="flex items-center gap-3">
                     
-                    <ConfirmBadge
-                        profConfirmed={session.prof_confirmed}
-                        parentConfirmed={session.parent_confirmed}
-                        status={session.status}
-                    />
+                    {userRole !== 'STUDENT' && (
+                        <ConfirmBadge
+                            profConfirmed={session.prof_confirmed}
+                            parentConfirmed={session.parent_confirmed}
+                            status={session.status}
+                        />
+                    )}
 
                     {userRole === 'PROFESSOR' && req.price != null && (
                         <span className="inline-flex items-center gap-1.5 px-3 py-1 text-white bg-primary rounded-full text-sm font-bold border border-primary">
@@ -138,17 +140,19 @@ export default function PastSessionCard({ req, isParent, userRole }) {
                 <div className="border-t border-gray-100 bg-gray-50/60 p-5 flex flex-col gap-6">
 
                     {/* Indicateur de progression des confirmations */}
-                    <div className="flex items-center gap-4 text-sm">
-                        <span className={`flex items-center gap-1.5 font-medium ${session.prof_confirmed ? 'text-green-600' : 'text-gray-400'}`}>
-                            <i className={`fa-solid ${session.prof_confirmed ? 'fa-circle-check' : 'fa-circle'} text-sm`}></i>
-                            {session.prof_confirmed ? 'Session validée par le Professeur' : 'En attente de validation Professeur'}
-                        </span>
-                        <span className="text-gray-300">·</span>
-                        <span className={`flex items-center gap-1.5 font-medium ${session.parent_confirmed ? 'text-green-600' : 'text-gray-400'}`}>
-                            <i className={`fa-solid ${session.parent_confirmed ? 'fa-circle-check' : 'fa-circle'} text-sm`}></i>
-                            {session.parent_confirmed ? 'Session validée par le Parent' : 'En attente de validation Parent'}
-                        </span>
-                    </div>
+                    {userRole !== 'STUDENT' && (
+                        <div className="flex items-center gap-4 text-sm">
+                            <span className={`flex items-center gap-1.5 font-medium ${session.prof_confirmed ? 'text-green-600' : 'text-gray-400'}`}>
+                                <i className={`fa-solid ${session.prof_confirmed ? 'fa-circle-check' : 'fa-circle'} text-sm`}></i>
+                                {session.prof_confirmed ? 'Session validée par le Professeur' : 'En attente de validation Professeur'}
+                            </span>
+                            <span className="text-gray-300">·</span>
+                            <span className={`flex items-center gap-1.5 font-medium ${session.parent_confirmed ? 'text-green-600' : 'text-gray-400'}`}>
+                                <i className={`fa-solid ${session.parent_confirmed ? 'fa-circle-check' : 'fa-circle'} text-sm`}></i>
+                                {session.parent_confirmed ? 'Session validée par le Parent' : 'En attente de validation Parent'}
+                            </span>
+                        </div>
+                    )}
 
                     {/* ── Section prof : notes + fichiers + confirmation ── */}
                     {userRole === 'PROFESSOR' && canConfirm && !hasConfirmed && (
@@ -254,7 +258,7 @@ export default function PastSessionCard({ req, isParent, userRole }) {
                     )}
 
                     {/* ── Parent : confirmation simple ── */}
-                    {userRole !== 'PROFESSOR' && canConfirm && !hasConfirmed && (
+                    {userRole === 'PARENT' && canConfirm && !hasConfirmed && (
                         <div className="flex items-center justify-between bg-white rounded-xl border border-amber-200 p-4 shadow-sm">
                             <div>
                                 <p className="font-semibold text-neutral text-sm">Confirmer la session</p>
@@ -271,7 +275,7 @@ export default function PastSessionCard({ req, isParent, userRole }) {
                     )}
 
                     {/* Parent a déjà confirmé */}
-                    {userRole !== 'PROFESSOR' && (hasConfirmed || isFinished) && (
+                    {userRole === 'PARENT' && (hasConfirmed || isFinished) && (
                         <div className="flex items-center gap-2 text-green-700 bg-green-50 rounded-lg px-4 py-3 text-sm font-medium">
                             <i className="fa-solid fa-circle-check text-lg"></i>
                             Vous avez confirmé cette session.
@@ -282,49 +286,59 @@ export default function PastSessionCard({ req, isParent, userRole }) {
                     {/* ── Compte-rendu & Ressources (lecture seule après confirmation) ── */}
                     {(isFinished || hasConfirmed || userRole !== 'PROFESSOR') && !isRejected && (
                         <>
-                            {/* Note (lecture seule pour le parent, ou après confirmation pour le prof) */}
-                            {student && (
-                                <div className="flex flex-col gap-2">
-                                    <h4 className="font-bold text-sm text-neutral flex items-center gap-2">
-                                        <i className="fa-solid fa-clipboard text-primary"></i>
-                                        Compte-rendu du professeur
-                                    </h4>
-                                    <div className="bg-white rounded-lg border border-gray-200 p-3 shadow-sm">
-                                        {student.firstname && (
-                                            <span className="text-sm font-semibold text-neutral block mb-1">
-                                                {student.firstname}
-                                                {student.level && <span className="ml-1 text-sm text-gray-400 font-normal">({student.level})</span>}
-                                            </span>
-                                        )}
-                                        <p className="text-sm text-gray-600 italic border-l-2 border-primary/30 pl-3 py-1">
-                                            {note || student.notes || "Aucun compte-rendu pour le moment."}
-                                        </p>
-                                    </div>
+                            {userRole === 'STUDENT' && ressources.length === 0 && !(note || student?.notes) ? (
+                                <div className="text-center py-6 text-gray-500 italic">
+                                    Le professeur n'a pas encore ajouté de compte-rendu ou de ressources.
                                 </div>
-                            )}
-
-                            {/* Ressources (téléchargeables) */}
-                            <div className="flex flex-col gap-2">
-                                <h4 className="font-bold text-sm text-neutral flex items-center gap-2">
-                                    <i className="fa-solid fa-folder-open text-primary"></i>
-                                    Ressources du cours
-                                </h4>
-                                {ressources.length === 0 ? (
-                                    <p className="text-sm text-gray-400 italic">Aucune ressource partagée.</p>
-                                ) : (
-                                    ressources.map(r => (
-                                        <a key={r.id} href={r.file_url} target="_blank"
-                                            className="flex items-center gap-3 bg-white border border-gray-200 rounded-lg px-3 py-2 hover:bg-primary/5 transition-colors shadow-sm">
-                                            <i className="fa-solid fa-file text-primary"></i>
-                                            <div className="flex flex-col min-w-0 flex-1">
-                                                <span className="text-sm font-medium text-neutral truncate">{r.file_name}</span>
-                                                {r.description && <span className="text-sm text-gray-400 truncate">{r.description}</span>}
+                            ) : (
+                                <>
+                                    {/* Note (lecture seule pour le parent, ou après confirmation pour le prof) */}
+                                    {student && (note || student.notes || userRole !== 'STUDENT') && (
+                                        <div className="flex flex-col gap-2">
+                                            <h4 className="font-bold text-sm text-neutral flex items-center gap-2">
+                                                <i className="fa-solid fa-clipboard text-primary"></i>
+                                                Compte-rendu du professeur
+                                            </h4>
+                                            <div className="bg-white rounded-lg border border-gray-200 p-3 shadow-sm">
+                                                {student.firstname && userRole !== 'STUDENT' && (
+                                                    <span className="text-sm font-semibold text-neutral block mb-1">
+                                                        {student.firstname}
+                                                        {student.level && <span className="ml-1 text-sm text-gray-400 font-normal">({student.level})</span>}
+                                                    </span>
+                                                )}
+                                                <p className="text-sm text-gray-600 italic border-l-2 border-primary/30 pl-3 py-1">
+                                                    {note || student.notes || "Aucun compte-rendu pour le moment."}
+                                                </p>
                                             </div>
-                                            <i className="fa-solid fa-arrow-down-to-line text-gray-400 text-sm ml-auto"></i>
-                                        </a>
-                                    ))
-                                )}
-                            </div>
+                                        </div>
+                                    )}
+
+                                    {/* Ressources (téléchargeables) */}
+                                    {(ressources.length > 0 || userRole !== 'STUDENT') && (
+                                        <div className="flex flex-col gap-2">
+                                            <h4 className="font-bold text-sm text-neutral flex items-center gap-2">
+                                                <i className="fa-solid fa-folder-open text-primary"></i>
+                                                Ressources du cours
+                                            </h4>
+                                            {ressources.length === 0 ? (
+                                                <p className="text-sm text-gray-400 italic">Aucune ressource partagée.</p>
+                                            ) : (
+                                                ressources.map(r => (
+                                                    <a key={r.id} href={r.file_url} target="_blank"
+                                                        className="flex items-center gap-3 bg-white border border-gray-200 rounded-lg px-3 py-2 hover:bg-primary/5 transition-colors shadow-sm">
+                                                        <i className="fa-solid fa-file text-primary"></i>
+                                                        <div className="flex flex-col min-w-0 flex-1">
+                                                            <span className="text-sm font-medium text-neutral truncate">{r.file_name}</span>
+                                                            {r.description && <span className="text-sm text-gray-400 truncate">{r.description}</span>}
+                                                        </div>
+                                                        <i className="fa-solid fa-arrow-down-to-line text-gray-400 text-sm ml-auto"></i>
+                                                    </a>
+                                                ))
+                                            )}
+                                        </div>
+                                    )}
+                                </>
+                            )}
                         </>
                     )}
                 </div>

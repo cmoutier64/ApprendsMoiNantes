@@ -6,7 +6,9 @@ const dashboardMenus = {
     ALL: [
         
     ],
-    STUDENT: [],
+    STUDENT: [
+        { name: "Sessions", path: "children-session-requests" }
+    ],
     PARENT: [
         { name: "Sessions", path: "session-requests" },
         { name: "Profils enfants", path: "children" },

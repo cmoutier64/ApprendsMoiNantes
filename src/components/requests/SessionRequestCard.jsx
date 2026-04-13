@@ -35,12 +35,14 @@ export default function SessionRequestCard({ req, isParent, currentTab, isPaymen
     };
 
     const targetUser = !isParent ? req.parent : req.professor;
+    const student0 = req.students?.[0];
+    const studentLabel = student0 ? [student0.firstname, student0.level ? `(${student0.level})` : null].filter(Boolean).join(' ') : null;
+    const displayTitle = [req.subject, studentLabel].filter(Boolean).join(' – ');
 
     return (
         <div className="flex flex-row items-center justify-between p-3 bg-white rounded-lg border border-gray-200 shadow-sm gap-4 shrink-0">
             <div className="flex flex-col w-[10vw]">
-                <h4 className="font-semibold text-primary">{req.title}</h4>
-                <p className="text-sm italic">{req.subject}</p>
+                <h4 className="font-semibold text-primary">{displayTitle}</h4>
                 {/* Liste des étudiants */}
                 <div className="mt-2">
                     <p className="text-[10px] uppercase text-accent font-bold">Élève(s) :</p>

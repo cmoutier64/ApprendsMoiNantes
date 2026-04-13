@@ -51,7 +51,8 @@ CREATE TYPE status_session AS ENUM (
   'ATTENTE',
   'VALIDEE',
   'REJETEE',
-  'ATTENTE_DE_PAIEMENT'
+  'ATTENTE_DE_PAIEMENT',
+  'TERMINEE'
 );
 
 -- =============================
@@ -141,12 +142,13 @@ CREATE TABLE sessions (
     prof_id INT NOT NULL,
     parent_id INT NOT NULL,
     subject_id INT NOT NULL,
-    title VARCHAR(255) NOT NULL,
     start_time TIMESTAMP WITH TIME ZONE NOT NULL,
     end_time TIMESTAMP WITH TIME ZONE NOT NULL,
     visio BOOLEAN DEFAULT FALSE,
     price DECIMAL(10,2) NOT NULL,
     status status_session DEFAULT 'ATTENTE',
+    prof_confirmed BOOLEAN DEFAULT FALSE,
+    parent_confirmed BOOLEAN DEFAULT FALSE,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (prof_id) REFERENCES profiles(id) ON DELETE CASCADE,
     FOREIGN KEY (parent_id) REFERENCES profiles(id) ON DELETE CASCADE,
@@ -309,18 +311,21 @@ INSERT INTO prof_subjects (prof_id, subject_id, level_id, price) VALUES
 (3,5,4,28),(3,6,3,32);
 
 -- SESSIONS
-INSERT INTO sessions (prof_id, parent_id, subject_id, title, start_time, end_time, visio, price, status) VALUES
-(2,4,1,'Soutien Maths CM1',NOW()+INTERVAL '1 day',NOW()+INTERVAL '1 day 1 hour',true,30, 'VALIDEE'),
-(2,4,2,'Français CE2',NOW()+INTERVAL '2 days',NOW()+INTERVAL '2 days 1 hour',false,25, 'VALIDEE'),
-(3,5,5,'Anglais CM2',NOW()+INTERVAL '3 days',NOW()+INTERVAL '3 days 1 hour',true,28, 'VALIDEE'),
-(3,5,6,'Histoire 6e',NOW()+INTERVAL '4 days',NOW()+INTERVAL '4 days 1 hour',false,32, 'VALIDEE');
+INSERT INTO sessions (prof_id, parent_id, subject_id, start_time, end_time, visio, price, status) VALUES
+(2,4,1,NOW()+INTERVAL '1 day',NOW()+INTERVAL '1 day 1 hour',true,30, 'VALIDEE'),
+(2,4,2,NOW()+INTERVAL '2 days',NOW()+INTERVAL '2 days 1 hour',false,25, 'VALIDEE'),
+(3,5,5,NOW()+INTERVAL '3 days',NOW()+INTERVAL '3 days 1 hour',true,28, 'VALIDEE'),
+(3,5,6,NOW()+INTERVAL '4 days',NOW()+INTERVAL '4 days 1 hour',false,32, 'VALIDEE'),
+(2,4,1,NOW()-INTERVAL '1 day',NOW()-INTERVAL '1 day 1 hour',true,30, 'VALIDEE');
+
 
 -- SESSION_STUDENT
 INSERT INTO session_student (student_id, session_id, notes) VALUES
 (6,1,'Très bon élève'),
 (7,2,'En progrès'),
 (8,3,'Motivé'),
-(9,4,'Excellent');
+(9,4,'Excellent'),
+(6,5,NULL);
 
 -- RESSOURCES
 INSERT INTO ressources (session_id, file_url, file_name, description) VALUES
@@ -354,4 +359,4 @@ INSERT INTO disponibilities (prof_id, start_time, end_time, is_recurring) VALUES
 (2, NOW() + INTERVAL '1 day', NOW() + INTERVAL '1 day 2 hours', false),
 (2, NOW() + INTERVAL '2 days', NOW() + INTERVAL '2 days 4 hours', true),
 (3, NOW() + INTERVAL '1 day', NOW() + INTERVAL '1 day 3 hours', true),
-(3, NOW() + INTERVAL '3 days', NOW() + INTERVAL '3 days 2 hours', false);
+(3, NOW() + INTERVAL '3 days', NOW() + INTERVAL '3 days 2 hours', false); 

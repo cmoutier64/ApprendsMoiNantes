@@ -20,7 +20,6 @@ export default function CityAutocomplete({
   const wrapperRef = useRef(null);
   const selectedValueRef = useRef(null);
 
-  // Close dropdown when clicking outside
   useEffect(() => {
     function handleClickOutside(event) {
       if (wrapperRef.current && !wrapperRef.current.contains(event.target)) {
@@ -33,10 +32,8 @@ export default function CityAutocomplete({
     };
   }, [wrapperRef]);
 
-  // Fetch from standard geo.api.gouv.fr
   useEffect(() => {
     const fetchCities = async () => {
-      // Pour éviter de faire une requête à chaque lettre au tout début
       if (!value || value.length < 2 || readOnly || value === selectedValueRef.current) {
         setSuggestions([]);
         return;
@@ -46,27 +43,18 @@ export default function CityAutocomplete({
         const res = await fetch(
           `https://geo.api.gouv.fr/communes?nom=${encodeURIComponent(
             value
-          )}&fields=departement,codesPostaux&boost=population&limit=5`
+          )}&fields=departement,codesPostaux&boost=population&limit=7`
         );
         const data = await res.json();
-        
-        // Formatter les données : s'il y a plusieurs codes postaux pour une ville, 
-        // on peut soit les regrouper, soit créer une entrée par code postal.
-        // Ici, on va créer une ligne par code postal pour que l'utilisateur 
-        // puisse choisir le bon arrondissement ou la bonne distribution.
-        const formattedSuggestions = [];
-        data.forEach(city => {
-          city.codesPostaux.forEach(cp => {
-            formattedSuggestions.push({
-              nom: city.nom,
-              codePostal: cp,
-              departement: city.departement ? city.departement.nom : ""
-            });
-          });
-        });
-        
-        // On limite à 7 suggestions max après développement des codes postaux
-        setSuggestions(formattedSuggestions.slice(0, 7));
+
+        // Une seule entrée par ville : on prend uniquement le premier code postal
+        const formattedSuggestions = data.map((city) => ({
+          nom: city.nom,
+          codePostal: city.codesPostaux[0],
+          departement: city.departement ? city.departement.nom : "",
+        }));
+
+        setSuggestions(formattedSuggestions);
         setIsOpen(true);
       } catch (err) {
         console.error("Erreur lors de la récupération des villes", err);
@@ -123,7 +111,7 @@ export default function CityAutocomplete({
                   {suggestion.nom}
                 </div>
                 <div className="text-xs text-gray-500">
-                  {suggestion.codePostal} {suggestion.departement ? `- ${suggestion.departement}` : ""}
+                  {suggestion.codePostal}{suggestion.departement ? ` - ${suggestion.departement}` : ""}
                 </div>
               </li>
             ))}

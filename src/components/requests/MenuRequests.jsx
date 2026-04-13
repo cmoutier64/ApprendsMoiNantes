@@ -5,7 +5,7 @@ import { SessionRequestsContent } from "./SessionRequestsContent";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-export default function RequestsPage({ content = {}, type = "certif", isParent, loading }) {
+export default function RequestsPage({ content = {}, type = "certif", isParent, userRole, loading }) {
     const [activeTab, setActiveTab] = useState("PENDING");
     const router = useRouter();
 
@@ -60,10 +60,10 @@ export default function RequestsPage({ content = {}, type = "certif", isParent, 
                     )}
                     <button
                         onClick={() => setActiveTab("HIST")}
-                        className={`pb-4 w-[9vw] text-lg font-semibold transition-colors duration-300 cursor-pointer ${activeTab === "HIST" ? "text-primary" : "text-accent hover:text-neutral"
+                        className={`pb-4 w-[11vw] text-lg font-semibold transition-colors duration-300 cursor-pointer ${activeTab === "HIST" ? "text-primary" : "text-accent hover:text-neutral"
                             }`}
                     >
-                        Historique
+                        Sessions passées
                     </button>
                 </div>
 
@@ -90,6 +90,7 @@ export default function RequestsPage({ content = {}, type = "certif", isParent, 
                                 requests={getActiveContent()}
                                 currentTab={activeTab}
                                 isParent={isParent}
+                                userRole={userRole}
                             />
                         )}
                     </div>

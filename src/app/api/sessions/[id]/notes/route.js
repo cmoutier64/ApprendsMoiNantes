@@ -1,0 +1,36 @@
+import { SessionDAO } from "@/dao/SessionDao";
+
+// GET /api/sessions/[id]/notes  → toutes les notes des élèves
+export async function GET(req, res) {
+  try {
+    const session_id = (await res.params).id;
+    const notes = await SessionDAO.getStudentNotes(session_id);
+    return new Response(JSON.stringify(notes), { status: 200 });
+  } catch (err) {
+    console.error("GET /sessions/[id]/notes error:", err.message);
+    return new Response(JSON.stringify({ error: "Server Error" }), { status: 500 });
+  }
+}
+
+// PATCH /api/sessions/[id]/notes
+// Body: { student_id: number, notes: string }
+export async function PATCH(req, res) {
+  try {
+    const session_id = (await res.params).id;
+    const body = await req.json();
+    const { student_id, notes } = body;
+
+    if (!student_id) {
+      return new Response(JSON.stringify({ error: "student_id requis" }), { status: 400 });
+    }
+
+    const updated = await SessionDAO.updateStudentNote(session_id, student_id, notes);
+    if (!updated) {
+      return new Response(JSON.stringify({ error: "Association session/élève introuvable" }), { status: 404 });
+    }
+    return new Response(JSON.stringify(updated), { status: 200 });
+  } catch (err) {
+    console.error("PATCH /sessions/[id]/notes error:", err.message);
+    return new Response(JSON.stringify({ error: "Server Error" }), { status: 500 });
+  }
+}

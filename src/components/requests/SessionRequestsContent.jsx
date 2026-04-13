@@ -3,14 +3,17 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { sessionService } from "@/services/SessionService";
 import SessionRequestCard from "./SessionRequestCard";
+import PastSessionCard from "./PastSessionCard";
 import DropDownCard from "@/components/ui/DropDownCard";
 
-export function SessionRequestsContent({ requests, currentTab, isParent }) {
+export function SessionRequestsContent({ requests, currentTab, isParent, userRole }) {
     const [isGrouped, setIsGrouped] = useState(true);
     // Pour les parents : mode de groupement ('professor' ou 'child'), enfant par défaut
     const [groupBy, setGroupBy] = useState('child');
     const [selectedIds, setSelectedIds] = useState(new Set());
     const router = useRouter();
+
+    const isParentVal = isParent?.current !== undefined ? isParent.current : isParent;
 
     if (requests.length === 0) {
         return (
@@ -20,7 +23,21 @@ export function SessionRequestsContent({ requests, currentTab, isParent }) {
         );
     }
 
-    const isParentVal = isParent?.current !== undefined ? isParent.current : isParent;
+    // ── Onglet Historique : affichage spécial via PastSessionCard ──
+    if (currentTab === 'HIST') {
+        return (
+            <div className="flex flex-col gap-3">
+                {requests.map(req => (
+                    <PastSessionCard
+                        key={req.id}
+                        req={req}
+                        isParent={isParentVal}
+                        userRole={userRole}
+                    />
+                ))}
+            </div>
+        );
+    }
 
     // Compute grouping: par prof, par parent ou par enfant
     const groupedRequests = requests.reduce((acc, req) => {

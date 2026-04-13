@@ -53,9 +53,11 @@ export default function SessionRequestsPage() {
         req => req.status === 'VALIDEE' && new Date(req.start_time) > new Date()
     );
 
-    // Historique = sessions rejetées uniquement (sessions passées à venir)
-    const historyRequests = allRequests.filter(
-        req => req.status === 'REJETEE'
+    // Sessions passées = VALIDEE avec start_time dans le passé + REJETEE + TERMINEE
+    const historyRequests = allRequests.filter(req => 
+        (req.status === 'VALIDEE' && new Date(req.start_time) <= new Date()) ||
+        req.status === 'REJETEE' ||
+        req.status === 'TERMINEE'
     );
 
     return (
@@ -71,6 +73,7 @@ export default function SessionRequestsPage() {
                     HIST: historyRequests
                 }}
                 isParent={isParent}
+                userRole={authUser.role}
                 loading={loading}
                 refreshData={loadSessions}
             />

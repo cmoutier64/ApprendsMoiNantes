@@ -43,6 +43,39 @@
         scrollbar-width: none;
         /* Firefox */
     }
+
+    /* ================================
+       Fluid typography (responsive vw)
+       Usage : remplace text-xs / text-sm etc.
+       clamp(min, preferred-vw, max)
+    ================================ */
+
+    /* text-xs  → 10px–12px */
+    .text-xs  { font-size: clamp(0.625rem, 0.9vw, 0.75rem) !important; }
+
+    /* text-sm  → 12px–14px */
+    .text-sm  { font-size: clamp(0.75rem,  1.1vw, 0.875rem) !important; }
+
+    /* text-base → 14px–16px */
+    .text-base { font-size: clamp(0.875rem, 1.3vw, 1rem) !important; }
+
+    /* text-lg  → 16px–18px */
+    .text-lg  { font-size: clamp(1rem,     1.5vw, 1.125rem) !important; }
+
+    /* text-xl  → 18px–20px */
+    .text-xl  { font-size: clamp(1.1rem,   1.7vw, 1.25rem) !important; }
+
+    /* text-2xl → 20px–24px */
+    .text-2xl { font-size: clamp(1.2rem,   2vw,   1.5rem) !important; }
+
+    /* text-3xl → 24px–30px */
+    .text-3xl { font-size: clamp(1.4rem,   2.5vw, 1.875rem) !important; }
+
+    /* text-4xl → 28px–36px */
+    .text-4xl { font-size: clamp(1.6rem,   3vw,   2.25rem) !important; }
+
+    /* text-5xl → 32px–48px */
+    .text-5xl { font-size: clamp(2rem,     4vw,   3rem) !important; }
 }
 
 @layer components {
@@ -66,9 +99,9 @@ body {
     background-color: var(--background);
     color: var(--color-base-content);
     font-family: var(--font-sans);
+    font-size: clamp(0.875rem, 1.3vw, 1rem); /* texte de base fluide : 14px → 16px */
     letter-spacing: -1px !important;
     overflow-x: hidden;
-
 }
 
 * {

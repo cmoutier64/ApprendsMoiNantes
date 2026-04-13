@@ -72,7 +72,7 @@ export default function AvailabilitiesPage() {
                 const studentsInfo = students.map(s => `${s.firstname}${s.level ? ` (${s.level})` : ''}`).join(", ");
                 
                 // On essaie de récupérer le nom de la matière si possible sinon le titre
-                const subjectName = session.subject_name || session.subject || session.title;
+                const subjectName = session.subject_name || session.subject || "Cours";
 
                 expandedEvents.push({
                     ...session,

@@ -149,14 +149,74 @@ export const sessionService = {
     try{
       const { data, status } = await api.get(`/sessions/${id}/students`);
       if (status === 200 || status === 204) {
-        // toast.success("Students recup");
         return data;
       }
       return [];
     } catch (error) {
       console.error("Erreur lors de la recuperation des students :", error);
-      // toast.error("Erreur serveur lors de la recuperation");
       return [];
     }
   },
+
+  // Confirmer une session passée (prof ou parent)
+  confirmSession: async (session_id, role) => {
+    try {
+      const { data, status } = await api.patch(`/sessions/${session_id}/confirm`, { role });
+      if (status === 200) {
+        toast.success("Session confirmée !");
+        return data;
+      }
+      return null;
+    } catch (error) {
+      console.error("Erreur lors de la confirmation :", error);
+      toast.error("Erreur lors de la confirmation");
+      return null;
+    }
+  },
+
+  // Mettre à jour la note d'un élève pour une session
+  updateStudentNote: async (session_id, student_id, notes) => {
+    try {
+      const { data, status } = await api.patch(`/sessions/${session_id}/notes`, { student_id, notes });
+      if (status === 200) return data;
+      return null;
+    } catch (error) {
+      console.error("Erreur lors de la mise à jour de la note :", error);
+      return null;
+    }
+  },
+
+  // Récupérer les ressources d'une session
+  getRessources: async (session_id) => {
+    try {
+      const { data, status } = await api.get(`/sessions/${session_id}/ressources`);
+      if (status === 200) return data;
+      return [];
+    } catch (error) {
+      console.error("Erreur lors de la récupération des ressources :", error);
+      return [];
+    }
+  },
+
+  // Uploader une ressource pour une session
+  uploadRessource: async (session_id, file, description = "") => {
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("description", description);
+      const { data, status } = await api.post(`/sessions/${session_id}/ressources`, formData, {
+        headers: { "Content-Type": "multipart/form-data" }
+      });
+      if (status === 201) {
+        toast.success("Ressource ajoutée !");
+        return data;
+      }
+      return null;
+    } catch (error) {
+      console.error("Erreur lors de l'upload :", error);
+      toast.error("Erreur lors de l'upload");
+      return null;
+    }
+  },
 };
+

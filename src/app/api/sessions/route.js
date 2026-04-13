@@ -48,7 +48,7 @@ export async function GET(req) {
 export async function POST(req) {
   try {
     const data = await req.json();
-    const { prof_id, parent_id, student_id, subject_id, title, start_time, end_time, visio, price } = data;
+    const { prof_id, parent_id, student_id, subject_id, start_time, end_time, visio, price } = data;
 
     if (!prof_id || !start_time || !end_time) {
         return new Response(JSON.stringify({ error: "Les champs prof_id, start_time et end_time sont requis." }), { status: 400 });
@@ -111,7 +111,6 @@ export async function POST(req) {
     const newSession = await SessionDAO.createSessionByProfId({
       parent_id,
       subject_id,
-      title,
       start_time,
       end_time,
       visio,

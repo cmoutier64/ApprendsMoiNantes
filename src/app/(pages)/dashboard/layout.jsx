@@ -14,7 +14,8 @@ const dashboardMenus = {
     PROFESSOR: [
         { name: "Calendrier", path: "calendar" },
         { name: "Sessions", path: "session-requests" },
-        { name: "Certification", path: "certification" }
+        { name: "Certification", path: "certification" },
+       // { name: "Paiements", path: "payments" }
     ],
     ADMIN: [
         { name: "Utilisateurs", path: "users" },

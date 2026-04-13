@@ -7,6 +7,8 @@ import { useState, useEffect } from "react";
 import { validationService } from "@/services/ValidationService";
 import SelectProfileDialog from "@/components/login/SelectProfileDialog";
 import toast from "react-hot-toast";
+import { conversationService } from "@/services/ConversationService";
+import { profileService } from "@/services/ProfileService";
 
 const STATUS_CONFIG = {
     BROUILLON: {
@@ -94,10 +96,57 @@ export default function Header({ isConnect }) {
     const [picError, setPicError] = useState(false);
     const [validationStatus, setValidationStatus] = useState(null);
     const [validationStep, setValidationStep] = useState(1);
+    const [unreadCount, setUnreadCount] = useState(0);
+    const [dashboardNotif, setDashboardNotif] = useState(false);
+
+    // Vérifier les sessions et MAJ des notifications dashboard
+    useEffect(() => {
+        if (!isConnect?.profile_id) return;
+
+        const checkSessions = async () => {
+            try {
+                const requests = await profileService.fetchSessionsByProfileId(isConnect.profile_id);
+                if (requests && Array.isArray(requests)) {
+                    // Stringify id + status to track changes
+                    const currentState = requests.map(r => `${r.id}:${r.status}`).sort().join(',');
+                    const storageKey = `sessions_notif_${isConnect.profile_id}`;
+                    const savedState = localStorage.getItem(storageKey);
+
+                    if (path === '/dashboard/session-requests') {
+                        localStorage.setItem(storageKey, currentState);
+                        setDashboardNotif(false);
+                    } else {
+                        if (!savedState) {
+                            localStorage.setItem(storageKey, currentState);
+                        } else if (savedState !== currentState) {
+                            setDashboardNotif(true);
+                        }
+                    }
+                }
+            } catch (err) {
+                console.error("Erreur notif sessions:", err);
+            }
+        };
+
+        checkSessions();
+    }, [path, isConnect?.profile_id]);
 
     // Récupérer la photo de profil via l'API et le statut de validation
     useEffect(() => {
         if (!isConnect?.profile_id) return;
+        
+        const fetchUnreadCount = async () => {
+            try {
+                const convs = await conversationService.fetchConversationsByProfile(isConnect.profile_id);
+                const unread = convs?.filter(c => c.last_message_is_read === false && Number(c.last_message_sender_id) !== Number(isConnect.profile_id)) || [];
+                setUnreadCount(unread.length);
+            } catch (err) {
+                console.error("Erreur unread messages:", err);
+            }
+        };
+        fetchUnreadCount();
+        
+        window.addEventListener("messageRead", fetchUnreadCount);
         
         const fetchProfileData = async () => {
             try {
@@ -142,7 +191,10 @@ export default function Header({ isConnect }) {
         };
 
         window.addEventListener("profilePicUpdated", handleProfilePicUpdated);
-        return () => window.removeEventListener("profilePicUpdated", handleProfilePicUpdated);
+        return () => {
+            window.removeEventListener("profilePicUpdated", handleProfilePicUpdated);
+            window.removeEventListener("messageRead", fetchUnreadCount);
+        };
 
     }, [isConnect?.profile_id, isConnect?.role]);
 
@@ -185,8 +237,26 @@ export default function Header({ isConnect }) {
                         <li className={pageName === '' ? 'font-bold' : ''}><Link href="/">Accueil</Link></li>
                         <li className={pageName === 'search' ? 'font-bold' : ''}><Link href="/search">Recherche</Link></li>
                         {isConnect && (<>
-                            <li className={pageName === 'messages' ? 'font-bold' : ''}><Link href="/messages">Messagerie</Link></li>
-                            <li className={pageName === 'dashboard' ? 'font-bold' : ''}><Link href="/dashboard">Mon espace</Link></li>
+                            <li className={pageName === 'messages' ? 'font-bold' : ''}>
+                                <Link href="/messages">
+                                    <span className="relative inline-block">
+                                        Messagerie
+                                        {unreadCount > 0 && (
+                                            <span className="absolute -top-0.5 -right-2.5 rounded-full h-2 w-2 bg-orange-500"></span>
+                                        )}
+                                    </span>
+                                </Link>
+                            </li>
+                            <li className={pageName === 'dashboard' ? 'font-bold' : ''}>
+                                <Link href="/dashboard">
+                                    <span className="relative inline-block">
+                                        Mon espace
+                                        {dashboardNotif && (
+                                            <span className="absolute -top-0.5 -right-2.5 rounded-full h-2 w-2 bg-orange-500"></span>
+                                        )}
+                                    </span>
+                                </Link>
+                            </li>
                             </>
                         )}
                     </ul>

@@ -2,12 +2,41 @@
 
 import { CertifRequestsContent } from "./CertifRequestsContent";
 import { SessionRequestsContent } from "./SessionRequestsContent";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 
 export default function RequestsPage({ content = {}, type = "certif", isParent, userRole, loading }) {
     const [activeTab, setActiveTab] = useState("PENDING");
+    const [notif, setNotif] = useState({ PENDING: false, PAYMENT: false, HIST: false });
     const router = useRouter();
+
+    useEffect(() => {
+        if (loading || Object.keys(content).length === 0) return;
+
+        const checkTab = (tabName, tabContent) => {
+            if (!tabContent) return false;
+            const currentState = JSON.stringify(tabContent.map(r => `${r.id}:${r.status}`).sort());
+            const storageKey = `requests_tab_notif_${type}_${tabName}`;
+            const savedState = localStorage.getItem(storageKey);
+
+            if (activeTab === tabName) {
+                localStorage.setItem(storageKey, currentState);
+                return false;
+            } else {
+                if (!savedState) {
+                    localStorage.setItem(storageKey, currentState);
+                    return false;
+                }
+                return savedState !== currentState;
+            }
+        };
+
+        setNotif({
+            PENDING: checkTab("PENDING", content?.PENDING),
+            PAYMENT: checkTab("PAYMENT", content?.PAYMENT),
+            HIST: checkTab("HIST", content?.HIST)
+        });
+    }, [content, activeTab, type, loading]);
 
     const handlePayment = (requestsToPay) => {
         localStorage.setItem('paymentRequests', JSON.stringify(requestsToPay));
@@ -35,15 +64,18 @@ export default function RequestsPage({ content = {}, type = "certif", isParent, 
                 <div className="flex gap-[2vw]">
                     <button
                         onClick={() => setActiveTab("PENDING")}
-                        className={`pb-4 w-[14vw] text-lg font-semibold transition-colors cursor-pointer duration-300 ${activeTab === "PENDING" ? "text-primary" : "text-accent hover:text-neutral"
+                        className={`pb-4 w-[14vw] text-lg font-semibold transition-colors cursor-pointer duration-300 relative ${activeTab === "PENDING" ? "text-primary" : "text-accent hover:text-neutral"
                             }`}
                     >
                         {type === "certif" ? "Demandes de certification" : "Demande de sessions"}
+                        {notif.PENDING && (
+                            <span className="absolute top-1 md:right-2 w-2 h-2 bg-orange-500 rounded-full"></span>
+                        )}
                     </button>
                     {type !== "certif" && (
                         <button
                             onClick={() => setActiveTab("PAYMENT")}
-                            className={`pb-4 w-[14vw] text-lg font-semibold transition-colors cursor-pointer duration-300 ${activeTab === "PAYMENT" ? "text-primary" : "text-accent hover:text-neutral"
+                            className={`pb-4 w-[14vw] text-lg font-semibold transition-colors cursor-pointer duration-300 relative ${activeTab === "PAYMENT" ? "text-primary" : "text-accent hover:text-neutral"
                                 }`}
                         >
                             En attente de paiement

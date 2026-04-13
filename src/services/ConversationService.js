@@ -59,6 +59,17 @@ export const conversationService = {
     }
   },
 
+  markAsRead: async (conversationId, profileId) => {
+    try {
+      const { data, status } = await api.put(`/conversations/${conversationId}/read`, { profileId });
+      if (status === 200) return data;
+      return null;
+    } catch (err) {
+      console.error(err);
+      return null;
+    }
+  },
+
   // --- SOCKET.IO ---
 
   initSocket: (profileId, onNewMessage) => {

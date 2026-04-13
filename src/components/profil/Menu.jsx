@@ -6,7 +6,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import SelectProfileDialog from "../login/SelectProfileDialog";
 import { profileService } from "@/services/ProfileService";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import toast from "react-hot-toast";
 
 export default function Menu({MenuList, mainPage, authUser}) {
@@ -15,6 +15,34 @@ export default function Menu({MenuList, mainPage, authUser}) {
 
     const router = useRouter();
     const [profiles, setProfiles] = useState([]);
+    const [dashboardNotif, setDashboardNotif] = useState(false);
+
+    useEffect(() => {
+        if (!authUser?.profile_id) return;
+
+        const checkSessions = async () => {
+            try {
+                const requests = await profileService.fetchSessionsByProfileId(authUser.profile_id);
+                if (requests && Array.isArray(requests)) {
+                    const currentState = requests.map(r => `${r.id}:${r.status}`).sort().join(',');
+                    const storageKey = `sessions_notif_${authUser.profile_id}`;
+                    const savedState = localStorage.getItem(storageKey);
+
+                    if (pathname === '/dashboard/session-requests') {
+                        localStorage.setItem(storageKey, currentState);
+                        setDashboardNotif(false);
+                    } else {
+                        if (savedState && savedState !== currentState) {
+                            setDashboardNotif(true);
+                        }
+                    }
+                }
+            } catch (err) { }
+        };
+
+        checkSessions();
+    }, [pathname, authUser?.profile_id]);
+
 
     async function logout () {
         await userService.logout();
@@ -57,13 +85,18 @@ export default function Menu({MenuList, mainPage, authUser}) {
                                 href={menu.path == mainPage ? `/${mainPage}`: `/${mainPage}/${menu.path}`} 
                                 className="px-4 py-2 pr-20 text-neutral font-semibold text-sm"
                             >
-                                <Image
-                                    src={`/${mainPage}/menu/${menu.path}.svg`}
-                                    width={24}
-                                    height={24}
-                                    alt={`${mainPage} icon menu ${menu.path}`}
-                                />
-                                {menu.name}
+                                <span className="relative flex items-center gap-2">
+                                    <Image
+                                        src={`/${mainPage}/menu/${menu.path}.svg`}
+                                        width={24}
+                                        height={24}
+                                        alt={`${mainPage} icon menu ${menu.path}`}
+                                    />
+                                    {menu.name}
+                                    {menu.path === 'session-requests' && dashboardNotif && (
+                                        <span className="absolute top-0 -right-3 rounded-full h-2 w-2 bg-orange-500"></span>
+                                    )}
+                                </span>
                             </Link>
                         </li>
                     )})}

@@ -99,4 +99,13 @@ export const ConversationDAO = {
     );
     return result.rows[0];
   },
+
+  // Marque les messages comme lus pour une conversation et un profil
+  markMessagesAsRead: async (conversationId, profileId) => {
+    const result = await pool.query(
+      "UPDATE messages SET is_read = true WHERE conversation_id = $1 AND sender_id != $2 RETURNING *;",
+      [conversationId, profileId]
+    );
+    return result.rows;
+  },
 };

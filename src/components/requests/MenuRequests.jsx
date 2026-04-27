@@ -95,7 +95,7 @@ export default function RequestsPage({ content = {}, type = "certif", isParent, 
                         className={`pb-4 w-[11vw] text-lg font-semibold transition-colors duration-300 cursor-pointer ${activeTab === "HIST" ? "text-primary" : "text-accent hover:text-neutral"
                             }`}
                     >
-                        Sessions passées
+                        {type === "certif" ? "Historique" : "Sessions passées"}
                     </button>
                 </div>
 

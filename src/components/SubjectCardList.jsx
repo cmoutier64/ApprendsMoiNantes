@@ -9,7 +9,7 @@ export default function SubjectCardList({ userSubjects }) {
     };
 
     return (
-        <div className="columns-[11.5vw] gap-5">
+        <div className="columns-[12vw] gap-5">
             {Object.entries(userSubjects).map(([subject, levels]) => {
                 const colors = subjectColors[subject] || { card: "bg-gray-50", badge: "bg-gray-200 text-gray-800" };
                 return (
@@ -24,7 +24,7 @@ export default function SubjectCardList({ userSubjects }) {
                                         <span className="opacity-25">-</span>
                                         <span className="font-bold tracking-wide">{price} €/h</span>
                                     </div>
-                                ))}
+                                ))} 
                             </div>
                         </div>
                     </div>

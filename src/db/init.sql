@@ -287,8 +287,8 @@ INSERT INTO levels (name) VALUES
 -- PROFILES
 INSERT INTO profiles (owner_id, firstname, role, level_id, is_certified, description, teaching_city) VALUES
 (1,'Admin','ADMIN',NULL, TRUE, 'Admin', NULL),
-(2,'Paul','PROFESSOR',NULL, TRUE, 'Bonjour, je suis Paul, professeur de mathématiques et de physique. J\'enseigne depuis 5 ans et j\'ai aidé de nombreux élèves à améliorer leurs résultats.', 'Lyon'),
-(3,'Claire','PROFESSOR',NULL, TRUE, 'Prof 2', 'Marseille'),
+(2,'Paul','PROFESSOR',NULL, TRUE, 'Bonjour, je suis Paul, professeur de mathématiques et de physique. J''enseigne depuis 5 ans et j''ai aidé de nombreux élèves à améliorer leurs résultats.', 'Lyon'),
+(3,'Claire','PROFESSOR',NULL, TRUE, 'Bonjour, je suis Claire, professeur de français et d''histoire. J''enseigne depuis 5 ans et j''ai aidé de nombreux élèves à améliorer leurs résultats.', 'Marseille'),
 (4,'Julie','PARENT',NULL, TRUE, 'Parent 1', NULL),
 (5,'Thomas','PARENT',NULL, TRUE, 'Parent 2', NULL),
 (4,'Lucas','STUDENT',1, TRUE, NULL, NULL),
@@ -312,33 +312,21 @@ INSERT INTO prof_subjects (prof_id, subject_id, level_id, price) VALUES
 
 -- SESSIONS
 INSERT INTO sessions (prof_id, parent_id, subject_id, start_time, end_time, visio, price, status) VALUES
-(2,4,1,NOW()+INTERVAL '1 day',NOW()+INTERVAL '1 day 1 hour',true,30, 'VALIDEE'),
-(2,4,2,NOW()+INTERVAL '2 days',NOW()+INTERVAL '2 days 1 hour',false,25, 'VALIDEE'),
-(3,5,5,NOW()+INTERVAL '3 days',NOW()+INTERVAL '3 days 1 hour',true,28, 'VALIDEE'),
-(3,5,6,NOW()+INTERVAL '4 days',NOW()+INTERVAL '4 days 1 hour',false,32, 'VALIDEE'),
+
 (2,4,1,NOW()-INTERVAL '1 day',NOW()-INTERVAL '1 day 1 hour',true,30, 'VALIDEE');
 
 
 -- SESSION_STUDENT
 INSERT INTO session_student (student_id, session_id, notes) VALUES
-(6,1,'Très bon élève'),
-(7,2,'En progrès'),
-(8,3,'Motivé'),
-(9,4,'Excellent'),
-(6,5,NULL);
+(6,1,NULL);
 
 -- RESSOURCES
 INSERT INTO ressources (session_id, file_url, file_name, description) VALUES
-(1,'https://example.com/maths_cm1.pdf','maths_cm1.pdf','Exercices Maths CM1'),
-(2,'https://example.com/francais_ce2.pdf','francais_ce2.pdf','Lecture CE2'),
-(3,'https://example.com/anglais_cm2.pdf','anglais_cm2.pdf','Vocabulaire Anglais'),
-(4,'https://example.com/histoire_6e.pdf','histoire_6e.pdf','Fiches Histoire');
+
+(1,'https://example.com/histoire_6e.pdf','histoire_6e.pdf','Fiches Histoire');
 
 -- REVIEWS
 INSERT INTO reviews (prof_id, parent_id, title, description, rate) VALUES
-(2,4,'Super prof','Très pédagogue avec mon fils',5),
-(2,4,'Bon suivi','Cours clairs et efficaces',4),
-(3,5,'Excellente prof','Ma fille adore',5),
 (3,5,'Très professionnelle','Contenu de qualité',5);
 
 -- CONVERSATIONS

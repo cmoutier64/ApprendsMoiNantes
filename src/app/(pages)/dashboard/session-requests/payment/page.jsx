@@ -20,7 +20,11 @@ export default function PaymentPage() {
                 setRequests(parsedRequests);
 
                 // Calculate total
-                const sum = parsedRequests.reduce((acc, req) => acc + (Number(req.price) || 0), 0);
+                const sum = parsedRequests.reduce((acc, req) => {
+                    const diffInMs = new Date(req.end_time) - new Date(req.start_time);
+                    const durationInHours = diffInMs / (1000 * 60 * 60);
+                    return acc + ((Number(req.price) || 0) * durationInHours);
+                }, 0);
                 setTotal(sum);
             } catch (error) {
                 console.error("Error parsing stored requests:", error);

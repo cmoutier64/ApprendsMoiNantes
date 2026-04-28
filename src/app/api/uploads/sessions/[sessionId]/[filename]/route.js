@@ -2,21 +2,21 @@ import { readFile } from "fs/promises";
 import path from "path";
 
 const MIME_MAP = {
-  ".pdf":  "application/pdf",
-  ".png":  "image/png",
-  ".jpg":  "image/jpeg",
+  ".pdf": "application/pdf",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",
-  ".gif":  "image/gif",
+  ".gif": "image/gif",
   ".webp": "image/webp",
-  ".doc":  "application/msword",
+  ".doc": "application/msword",
   ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-  ".xls":  "application/vnd.ms-excel",
+  ".xls": "application/vnd.ms-excel",
   ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-  ".ppt":  "application/vnd.ms-powerpoint",
+  ".ppt": "application/vnd.ms-powerpoint",
   ".pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-  ".txt":  "text/plain",
-  ".zip":  "application/zip",
-  ".mp4":  "video/mp4",
+  ".txt": "text/plain",
+  ".zip": "application/zip",
+  ".mp4": "video/mp4",
 };
 
 function getMimeType(filename) {
@@ -24,6 +24,40 @@ function getMimeType(filename) {
   return MIME_MAP[ext] || "application/octet-stream";
 }
 
+/**
+ * @swagger
+ * /api/uploads/sessions/{sessionId}/{filename}:
+ *   get:
+ *     tags:
+ *       - Uploads
+ *     summary: Récupérer une ressource de cours d'une session
+ *     description: Sert un fichier de ressource pédagogique depuis le stockage privé d'une session
+ *     parameters:
+ *       - name: sessionId
+ *         in: path
+ *         required: true
+ *         schema:
+ *           type: string
+ *           example: "1"
+ *       - name: filename
+ *         in: path
+ *         required: true
+ *         schema:
+ *           type: string
+ *           example: "exercices_ch3.pdf"
+ *     responses:
+ *       200:
+ *         description: Fichier servi avec succès
+ *         content:
+ *           application/octet-stream:
+ *             schema:
+ *               type: string
+ *               format: binary
+ *       404:
+ *         description: Fichier introuvable
+ *       500:
+ *         description: Erreur serveur
+ */
 // GET /api/uploads/sessions/[sessionId]/[filename]
 export async function GET(req, { params }) {
   try {

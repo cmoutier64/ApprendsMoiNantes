@@ -287,7 +287,7 @@ INSERT INTO levels (name) VALUES
 -- PROFILES
 INSERT INTO profiles (owner_id, firstname, role, level_id, is_certified, description, teaching_city) VALUES
 (1,'Admin','ADMIN',NULL, TRUE, 'Admin', NULL),
-(2,'Paul','PROFESSOR',NULL, TRUE, 'Bonjour, je suis Paul, professeur de mathématiques et de physique. J\'enseigne depuis 5 ans et j\'ai aidé de nombreux élèves à améliorer leurs résultats.', 'Lyon'),
+(2,'Paul','PROFESSOR',NULL, TRUE, 'Bonjour, je suis Paul, professeur de mathématiques et de physique. J''enseigne depuis 5 ans et j''ai aidé de nombreux élèves à améliorer leurs résultats.', 'Lyon'),
 (3,'Claire','PROFESSOR',NULL, TRUE, 'Prof 2', 'Marseille'),
 (4,'Julie','PARENT',NULL, TRUE, 'Parent 1', NULL),
 (5,'Thomas','PARENT',NULL, TRUE, 'Parent 2', NULL),

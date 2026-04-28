@@ -1,5 +1,41 @@
 import { SessionDAO } from "@/dao/SessionDao";
 
+/**
+ * @swagger
+ * /api/sessions/{id}/confirm:
+ *   patch:
+ *     tags:
+ *       - Sessions
+ *     summary: Confirmer une session (Professeur ou Parent)
+ *     description: Permet au Professeur ou au Parent de confirmer que la session s'est bien déroulée. Quand les deux ont confirmé, la session passe au statut TERMINEE.
+ *     parameters:
+ *       - name: id
+ *         in: path
+ *         required: true
+ *         schema:
+ *           type: string
+ *           example: "1"
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - role
+ *             properties:
+ *               role:
+ *                 type: string
+ *                 enum: [PROFESSOR, PARENT]
+ *                 example: "PARENT"
+ *     responses:
+ *       200:
+ *         description: Session mise à jour
+ *       400:
+ *         description: Rôle invalide
+ *       500:
+ *         description: Erreur serveur
+ */
 // PATCH /api/sessions/[id]/confirm
 // Body: { role: 'PROFESSOR' | 'PARENT' }
 export async function PATCH(req, res) {

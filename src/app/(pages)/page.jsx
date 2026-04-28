@@ -4,7 +4,6 @@ import * as content from "content/home.js";
 import Header from "@/components/Header";
 import Hero from "@/components/home/Hero";
 import ProfessorCard from "@/components/ui/ProfessorCard";
-import { SECTION_PROF_TITLE } from "@/content/home.js";
 import Fonctionnement from "@/components/home/HowItWorks";
 import WhyUs from "@/components/home/WhyUs";
 import HowItWorks from "@/components/home/HowItWorks";
@@ -12,6 +11,7 @@ import ParentReviews from "@/components/home/ParentReviews";
 import { useEffect, useState } from "react";
 import { profileService } from "@/services/ProfileService";
 import { userService } from "@/services/UserService";
+import { reviewService } from "@/services/ReviewService";
 import Footer from "@/components/Footer";
 
 
@@ -42,6 +42,8 @@ export default function Accueil() {
                 subjects[name].push(level);
             });
 
+            const reviews = await reviewService.fetchProfessorReviewsById(id);
+
             return {
                 id,
                 firstname,
@@ -52,6 +54,7 @@ export default function Accueil() {
                 teaching_city,
                 ...cleanInfos,
                 subjects,
+                reviews,
             };
             }) // fermeture propre de map
         ); // fermeture claire de Promise.all
@@ -68,17 +71,17 @@ export default function Accueil() {
             <div className="w-full mx-auto px-6 space-y-8 mt-16 rounded-2xl">
                 <Hero />
 
-            <h2 className="justify-center section-title animate-fade-in-up">{SECTION_PROF_TITLE}</h2>
+            <h2 className="justify-center section-title animate-fade-in-up">+ de {Math.max(2, professors.length)} professeurs certifiés par nos soins</h2>
             <div className="w-full overflow-hidden mb-16 animate-fade-in-up delay-200">
                 <div className="flex gap-8 animate-scroll">
                     {/* Premier groupe de cartes */}
                     {professors.map((prof, index) => (
-                        <ProfessorCard expand={false} key={`prof-${prof.id}-${index}`} professor={prof} />
+                        <ProfessorCard allowExpand={false} expandParam={false} key={`prof-${prof.id}-${index}`} professor={prof} />
                     ))}
 
                     {/* Groupe dupliqué pour le défilement continu */}
                     {professors.map((prof, index) => (
-                        <ProfessorCard expand={false} key={`prof-dup-${prof.id}-${index}`} professor={prof} />
+                        <ProfessorCard allowExpand={false} expandParam={false} key={`prof-dup-${prof.id}-${index}`} professor={prof} />
                     ))}
                 </div>
             </div>

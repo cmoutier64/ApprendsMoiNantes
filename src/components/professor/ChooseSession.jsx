@@ -18,7 +18,6 @@ export default function ChooseSession({ professorId, subjects = [] }) {
 
     const [selectedChildId, setSelectedChildId] = useState("");
     const [selectedSubjectId, setSelectedSubjectId] = useState("");
-    console.log(authUser.role);
 
     const handleSessionSubmit = async () => {
         if (!selectedChildId || !selectedSubjectId) {
@@ -181,9 +180,9 @@ export default function ChooseSession({ professorId, subjects = [] }) {
     const totalPrice = activeSubject && selection ? parseFloat(activeSubject.price) * hoursDuration : 0;
 
     return (
-        <div className="flex flex-col w-full bg-white rounded-xl py-6 relative"> 
+        <div className="flex flex-col w-full bg-white rounded-xl py-6 relative">
 
-        {availabilities.length === 0 && (
+        {authUser && availabilities.length === 0 && (
             <div className="flex flex-col italic text-lg items-center absolute top-0 left-0 w-full h-full bg-white/60 backdrop-blur-[3px] flex flex-col items-center justify-center z-1000">
                 <p>Aucune disponibilité</p>
             </div>
@@ -208,12 +207,19 @@ export default function ChooseSession({ professorId, subjects = [] }) {
 
             {/* LA GRILLE DES CRÉNEAUX */}
             <div className="relative w-full">
-                {authUser?.role === 'STUDENT' && (
+                {(!authUser || authUser?.role === 'STUDENT') && (
                     <div className="absolute inset-0 z-1000 bg-white/60 backdrop-blur-[2px] flex flex-col items-center justify-center rounded-xl">
                         <div className="bg-white p-6 md:p-8 rounded-2xl shadow-xl border border-blue-100 flex flex-col items-center gap-3 max-w-md text-center">
                             <i className="fa-solid fa-lock text-blue-500 text-4xl mb-2"></i>
                             <h3 className="text-xl font-bold text-slate-800">Réservation sécurisée</h3>
-                            <p className="text-gray-600 font-medium">L'accès au calendrier et la réservation de créneaux sont strictement réservés aux profils <strong>Parents</strong>.</p>
+                            {!authUser ? (
+                                <>
+                                    <p className="text-gray-600 font-medium">Connectez-vous pour accéder au calendrier et réserver une session avec ce professeur.</p>
+                                    <a href="/login" className="btn btn-primary text-white w-full mt-1">Se connecter</a>
+                                </>
+                            ) : (
+                                <p className="text-gray-600 font-medium">L'accès au calendrier et la réservation de créneaux sont strictement réservés aux profils <strong>Parents</strong>.</p>
+                            )}
                         </div>
                     </div>
                 )}

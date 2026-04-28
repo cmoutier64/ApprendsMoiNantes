@@ -316,6 +316,39 @@ export const userService = {
   },
 
   /**
+   * Récupère tous les utilisateurs enrichis de leurs profils.
+   * Réservé à l'usage du tableau de bord administrateur.
+   * @returns {Promise<Array|null>} Liste des utilisateurs avec leurs profils, ou `null` en cas d'erreur.
+   */
+  fetchAllUsersWithProfiles: async () => {
+    try {
+      const { data } = await api.get("/users?withProfiles=true");
+      return data;
+    } catch (err) {
+      console.error(err);
+      return null;
+    }
+  },
+
+  /**
+   * Met à jour le statut de compte d'un utilisateur (action de modération admin).
+   * @param {number} id - L'identifiant de l'utilisateur.
+   * @param {'ACTIF'|'SUSPENDU'|'EN_ATTENTE'} status - Le nouveau statut.
+   * @returns {Promise<Object|null>} L'utilisateur mis à jour, ou `null` en cas d'erreur.
+   */
+  updateUserStatus: async (id, status) => {
+    try {
+      const { data, status: httpStatus } = await api.patch(`/users/${id}/status`, { status });
+      if (httpStatus === 200) return data;
+      return null;
+    } catch (err) {
+      console.error(err);
+      toast.error("Erreur lors de la mise à jour du statut");
+      return null;
+    }
+  },
+
+  /**
    * Vérifie le code PIN parental saisi par l'utilisateur en le comparant à celui stocké en base.
    * Utilisé pour protéger l'accès à la gestion des profils enfants.
    * @param {number} id - L'identifiant de l'utilisateur parent.

@@ -27,6 +27,7 @@ DROP TYPE IF EXISTS class_level CASCADE;
 DROP TYPE IF EXISTS profile_role CASCADE;
 DROP TYPE IF EXISTS status_session CASCADE;
 DROP TYPE IF EXISTS validation_status CASCADE;
+DROP TYPE IF EXISTS account_status CASCADE;
 
 -- =============================
 -- ENUMS
@@ -55,6 +56,8 @@ CREATE TYPE status_session AS ENUM (
   'TERMINEE'
 );
 
+CREATE TYPE account_status AS ENUM ('ACTIF', 'SUSPENDU');
+
 -- =============================
 -- USERS
 -- =============================
@@ -66,6 +69,7 @@ CREATE TABLE users (
     password VARCHAR(255) NOT NULL,
     firstname VARCHAR(100),
     lastname VARCHAR(100),
+    status account_status NOT NULL DEFAULT 'ACTIF',
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 

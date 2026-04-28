@@ -16,9 +16,15 @@ import { UserDAO } from "@/dao/UserDao";
  *       500:
  *         description: Server error
  */
-export async function GET() {
+export async function GET(req) {
   try {
-    const users = await UserDAO.getAllUsers();
+    const { searchParams } = new URL(req.url);
+    const withProfiles = searchParams.get("withProfiles") === "true";
+
+    const users = withProfiles
+      ? await UserDAO.getAllUsersWithProfiles()
+      : await UserDAO.getAllUsers();
+
     return new Response(JSON.stringify(users), { status: 200 });
   } catch (err) {
     console.error("GET /users error:", err.message);

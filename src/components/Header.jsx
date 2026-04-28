@@ -10,6 +10,17 @@ import toast from "react-hot-toast";
 import { conversationService } from "@/services/ConversationService";
 import { profileService } from "@/services/ProfileService";
 
+/** Bannière affichée pour les comptes suspendus (visible sur /compte-suspendu) */
+const ACCOUNT_STATUS_CONFIG = {
+    SUSPENDU: {
+        icon: "fa-solid fa-ban",
+        text: "Compte suspendu",
+        message: "Votre accès est restreint. Contactez admin@example.com si vous pensez qu'il s'agit d'une erreur.",
+        bg: "bg-red-600",
+        textColor: "text-white",
+    },
+};
+
 const STATUS_CONFIG = {
     BROUILLON: {
         icon: "fa-solid fa-pen-to-square",
@@ -386,6 +397,18 @@ export default function Header({ isConnect }) {
                 )}
             </div>
             {isConnect && <SelectProfileDialog handleLogin={handleChangeProfile} profiles={profiles} />}
+
+            {/* Bannière de statut de compte (suspension / en attente) */}
+            {isConnect?.status && ACCOUNT_STATUS_CONFIG[isConnect.status] && (() => {
+                const cfg = ACCOUNT_STATUS_CONFIG[isConnect.status];
+                return (
+                    <div className={`w-full flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium ${cfg.bg} ${cfg.textColor}`}>
+                        <i className={`${cfg.icon} text-xs`}></i>
+                        <span className="font-semibold">{cfg.text} —</span>
+                        <span>{cfg.message}</span>
+                    </div>
+                );
+            })()}
         </header>
     );
 }

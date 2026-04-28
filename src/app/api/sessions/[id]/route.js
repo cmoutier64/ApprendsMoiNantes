@@ -1,4 +1,13 @@
 import { SessionDAO } from '@/dao/SessionDao';
+import { UserDAO } from '@/dao/UserDao';
+import { cookies } from 'next/headers';
+
+async function getAuthSession() {
+  const token = (await cookies()).get('authToken')?.value;
+  if (!token) return null;
+  try { return JSON.parse(Buffer.from(token, 'base64').toString('utf-8')); }
+  catch { return null; }
+}
 
 /**
  * @swagger
@@ -67,6 +76,18 @@ export async function GET(req, res) {
 // PUT /api/sessions/[id]
 export async function PUT(req, res) {
   try {
+    // Bloquer si compte suspendu
+    const authSession = await getAuthSession();
+    if (authSession?.id) {
+      const currentUser = await UserDAO.getUserById(authSession.id);
+      if (currentUser?.status === 'SUSPENDU') {
+        return new Response(
+          JSON.stringify({ error: "Votre compte est suspendu. Vous ne pouvez pas modifier cette session." }),
+          { status: 403 }
+        );
+      }
+    }
+
     const body = await req.json();
     const id = (await res.params).id;
 

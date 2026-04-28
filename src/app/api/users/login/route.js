@@ -46,8 +46,10 @@ export async function POST(req) {
         { status: 401 }
       );
 
-    // Créer token simple (base64)
-    const token = Buffer.from(JSON.stringify(loginUser)).toString("base64");
+    // Inclure le statut du compte dans le token (issu de la base, pas du client)
+    // Les comptes SUSPENDU peuvent se connecter mais seront redirigés vers /compte-suspendu
+    const session = { ...loginUser, status: user.status };
+    const token = Buffer.from(JSON.stringify(session)).toString("base64");
     
     const cookieStore = await cookies()
     cookieStore.set("authToken", token, {

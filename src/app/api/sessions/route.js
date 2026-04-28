@@ -1,5 +1,15 @@
 import { SessionDAO } from '@/dao/SessionDao';
 import { DisponibilityDAO } from '@/dao/DisponibilityDao';
+import { UserDAO } from '@/dao/UserDao';
+import { cookies } from 'next/headers';
+
+/** Retourne la session décodée du cookie authToken, ou null. */
+async function getAuthSession() {
+  const token = (await cookies()).get('authToken')?.value;
+  if (!token) return null;
+  try { return JSON.parse(Buffer.from(token, 'base64').toString('utf-8')); }
+  catch { return null; }
+}
 
 /**
  * @swagger
@@ -47,6 +57,18 @@ export async function GET(req) {
 // POST /api/sessions
 export async function POST(req) {
   try {
+    // Vérifier que le compte de l'utilisateur connecté n'est pas suspendu
+    const authSession = await getAuthSession();
+    if (authSession?.id) {
+      const currentUser = await UserDAO.getUserById(authSession.id);
+      if (currentUser?.status === 'SUSPENDU') {
+        return new Response(
+          JSON.stringify({ error: "Votre compte est suspendu. Vous ne pouvez pas créer de session." }),
+          { status: 403 }
+        );
+      }
+    }
+
     const data = await req.json();
     const { prof_id, parent_id, student_id, subject_id, start_time, end_time, visio, price } = data;
 

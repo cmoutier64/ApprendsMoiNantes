@@ -59,6 +59,12 @@ export async function proxy(req) {
     return NextResponse.redirect(new URL('/profil', req.url));
   }
 
+  // Les comptes suspendus sont confinés à /compte-suspendu
+  // Ils peuvent se connecter/déconnecter mais ne peuvent accéder à aucune autre page protégée
+  if (session?.status === 'SUSPENDU' && path !== '/compte-suspendu' && !authRoutes.includes(path) && !isPublic) {
+    return NextResponse.redirect(new URL('/compte-suspendu', req.url));
+  }
+
   // Contrôle d'accès basé sur les rôles pour les routes réservées
   if (session) {
     const isParentRoute = parentRoutes.includes(path);

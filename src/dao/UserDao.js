@@ -144,4 +144,48 @@ export const UserDAO = {
     const result = await pool.query("UPDATE user_infos SET city = $2, address = $3, code = $4 , tel = $5, parental_pin = $6 WHERE user_id = $1;", [user.user_id, user.city, user.address, user.code, user.tel, user.parental_pin]);
     return result.rows[0];
   },
+
+  /**
+   * Récupère tous les utilisateurs enrichis de leurs profils et du nombre de profils associés.
+   * Utilisé par le tableau de bord administrateur pour la modération des comptes.
+   * @returns {Promise<Array>} Liste des utilisateurs avec `profiles` (array), `status`, `created_at`.
+   */
+  getAllUsersWithProfiles: async () => {
+    const result = await pool.query(`
+      SELECT
+        u.id,
+        u.email,
+        u.firstname,
+        u.lastname,
+        u.status,
+        u.created_at,
+        COALESCE(
+          json_agg(
+            json_build_object('id', p.id, 'role', p.role, 'firstname', p.firstname, 'level', l.name)
+            ORDER BY p.role, p.firstname
+          ) FILTER (WHERE p.id IS NOT NULL),
+          '[]'
+        ) AS profiles
+      FROM users u
+      LEFT JOIN profiles p ON p.owner_id = u.id
+      LEFT JOIN levels l ON p.level_id = l.id
+      GROUP BY u.id
+      ORDER BY u.created_at DESC;
+    `);
+    return result.rows;
+  },
+
+  /**
+   * Met à jour le statut de compte d'un utilisateur (modération admin).
+   * @param {number} id - L'identifiant de l'utilisateur.
+   * @param {'ACTIF'|'SUSPENDU'|'EN_ATTENTE'} status - Le nouveau statut.
+   * @returns {Promise<Object>} L'utilisateur avec le statut mis à jour.
+   */
+  updateStatus: async (id, status) => {
+    const result = await pool.query(
+      `UPDATE users SET status = $2 WHERE id = $1 RETURNING id, email, firstname, lastname, status, created_at;`,
+      [id, status]
+    );
+    return result.rows[0];
+  },
 };

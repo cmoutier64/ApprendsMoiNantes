@@ -1,36 +1,66 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Apprends-Moi
 
-## Getting Started
+Ce projet est une application [Next.js](https://nextjs.org) déployée localement à l'aide de Docker.
 
-First, run the development server:
+## 🚀 Démarrer avec Docker (Recommandé)
 
+Afin d'uniformiser l'environnement de développement et simplifier le lancement (Base de données locale PostgreSQL, Application Next.js, Serveur de Socket), l'application s'exécute dans des conteneurs via Docker.
+
+### 1. Installation de Docker
+
+Vous avez uniquement besoin d'installer **Docker Desktop** :
+
+- **Sur macOS** : Téléchargez et installez Docker Desktop depuis [https://docs.docker.com/desktop/install/mac-install/](https://docs.docker.com/desktop/install/mac-install/) (choisissez Mac avec puce Apple ou puce Intel selon votre machine).
+- **Sur Windows** : Téléchargez et installez Docker Desktop depuis [https://docs.docker.com/desktop/install/windows-install/](https://docs.docker.com/desktop/install/windows-install/). Gardez les paramètres par défaut (WSL 2 est recommandé).
+
+### 2. Démarrer l'application via Docker Compose
+
+Ouvrez un terminal (ou PowerShell/CMD sous Windows) à la racine du projet et exécutez les commandes suivantes :
+
+**Pour construire les images** (à faire la première fois ou lors d'un ajout de dépendance) :
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+docker-compose build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+**Pour lancer les services** (base de données, frontend, serveur socket) :
+```bash
+docker-compose up
+```
+*(Vous pouvez utiliser `docker-compose up -d` pour lancer en arrière-plan sans bloquer votre terminal)*
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+### 3. Accéder au projet localement
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Une fois les conteneurs démarrés, voici les accès utiles :
 
-## Learn More
+- 🌐 **Site Principal (Next.js)** : [http://localhost:3000](http://localhost:3000)
+- 🔌 **Serveur Websocket** : `http://localhost:4000`
+- 🗄️ **Base de données (PostgreSQL)** : Expose le port `5433` sur l'hôte (Identifiant : `postgres` | Mot de passe : `postgres` | Base : `db_apprendsmoi`)
 
-To learn more about Next.js, take a look at the following resources:
+### Commandes Docker utiles
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **Arrêter facilement le projet** (sans supprimer) : `docker-compose stop`
+- **Arrêter et supprimer** tout le réseau et les conteneurs : `docker-compose down`
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
+## 🛠️ Démarrer sans Docker (Alternative classique)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Si vous préférez ne pas utiliser Docker, vous devrez lancer chaque service manuellement (après vous être assuré d'avoir une base de données PostgreSQL fonctionnelle tournant sur le port `5433`).
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### 1. Installer les dépendances
+```bash
+npm install
+```
+
+### 2. Lancer le frontend (Next.js)
+```bash
+npm run dev
+```
+*(Le site sera accessible sur `http://localhost:3000`)*
+
+### 3. Lancer le serveur Socket
+Dans un nouveau terminal, lancez :
+```bash
+node src/server/socketServer.js
+```
+*(Le serveur de messagerie sera actif sur `http://localhost:4000`)*

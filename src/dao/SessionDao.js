@@ -1,22 +1,41 @@
 import pool from "@/db/db";
 
+/**
+ * @module SessionDAO
+ * @description Couche d'accès aux données pour la table `sessions` et `session_student`.
+ * Une session représente un cours particulier entre un professeur, un parent et un ou plusieurs élèves.
+ * Le cycle de vie d'une session suit l'enum `status_session` :
+ * `ATTENTE` → `VALIDEE` | `REJETEE` | `ATTENTE_DE_PAIEMENT` → `TERMINEE`.
+ */
 export const SessionDAO = {
-  // Récupérer toutes les sessions
+  /**
+   * Récupère toutes les sessions de la base de données.
+   * @returns {Promise<Array>} Liste de toutes les sessions.
+   */
   getAllSessions: async () => {
     const result = await pool.query("SELECT * FROM sessions;");
     return result.rows;
   },
 
-  // Récupérer une session par ID
+  /**
+   * Récupère une session par son identifiant.
+   * @param {number} id - L'identifiant de la session.
+   * @returns {Promise<Object|undefined>} La session trouvée, ou `undefined`.
+   */
   getById: async (id) => {
     const result = await pool.query("SELECT * FROM sessions WHERE id = $1;", [id]);
     return result.rows[0];
   },
 
-  // Récupérer les sessions d'un professeur par profil ID
+  /**
+   * Récupère toutes les sessions d'un professeur, enrichies avec la matière,
+   * les informations du parent et de l'élève inscrit.
+   * @param {number} prof_id - L'identifiant du profil professeur.
+   * @returns {Promise<Array>} Liste des sessions enrichies, triées par date décroissante.
+   */
   getByProfId: async (prof_id) => {
     const result = await pool.query(
-      `SELECT 
+      `SELECT
           s.*,
           sub.name AS subject_name,
           parent.firstname AS parent_firstname,
@@ -35,7 +54,19 @@ export const SessionDAO = {
     return result.rows;
   },
 
-  // Créer une session pour un professeur
+  /**
+   * Crée une nouvelle session de cours pour un professeur donné.
+   * Le statut initial est `ATTENTE` (valeur par défaut en base).
+   * @param {Object} param0 - Les données de la session.
+   * @param {number} param0.parent_id - Identifiant du profil parent réservant la session.
+   * @param {number} param0.subject_id - Identifiant de la matière enseignée.
+   * @param {string} param0.start_time - Date et heure de début (ISO 8601).
+   * @param {string} param0.end_time - Date et heure de fin (ISO 8601).
+   * @param {boolean} param0.visio - `true` si la session se déroule en visioconférence.
+   * @param {number} param0.price - Prix de la session en euros.
+   * @param {number} prof_id - L'identifiant du profil professeur.
+   * @returns {Promise<Object>} La session créée.
+   */
   createSessionByProfId: async ({ parent_id, subject_id, start_time, end_time, visio, price }, prof_id) => {
     const result = await pool.query(
       `INSERT INTO sessions (prof_id, parent_id, subject_id, start_time, end_time, visio, price)
@@ -46,7 +77,11 @@ export const SessionDAO = {
     return result.rows[0];
   },
 
-  // Récupérer les étudiants/profiles inscrits à une session
+  /**
+   * Récupère les profils (élèves) inscrits à une session, avec leur niveau et leurs notes.
+   * @param {number} session_id - L'identifiant de la session.
+   * @returns {Promise<Array>} Liste des profils inscrits avec niveau et notes.
+   */
   getProfilesBySession: async (session_id) => {
     const result = await pool.query(
       `SELECT p.id, p.firstname, p.role, l.name as level, p.created_at, ss.notes
@@ -59,7 +94,24 @@ export const SessionDAO = {
     return result.rows;
   },
 
-  // Modifier une session
+  /**
+   * Met à jour les informations d'une session existante.
+   * Les champs `status`, `prof_confirmed` et `parent_confirmed` sont mis à jour
+   * uniquement si une valeur non nulle est fournie (via COALESCE).
+   * @param {Object} param0 - Les nouvelles valeurs de la session.
+   * @param {number} param0.prof_id - Identifiant du professeur.
+   * @param {number} param0.parent_id - Identifiant du parent.
+   * @param {number} param0.subject_id - Identifiant de la matière.
+   * @param {string} param0.start_time - Date de début.
+   * @param {string} param0.end_time - Date de fin.
+   * @param {boolean} param0.visio - Mode visioconférence.
+   * @param {number} param0.price - Prix.
+   * @param {string|null} param0.status - Nouveau statut (`ATTENTE`, `VALIDEE`, etc.).
+   * @param {boolean|null} param0.prof_confirmed - Confirmation du professeur.
+   * @param {boolean|null} param0.parent_confirmed - Confirmation du parent.
+   * @param {number} session_id - L'identifiant de la session à modifier.
+   * @returns {Promise<Object>} La session mise à jour.
+   */
   modifySession: async ({ prof_id, parent_id, subject_id, start_time, end_time, visio, price, status, prof_confirmed, parent_confirmed }, session_id) => {
     const result = await pool.query(
       `UPDATE sessions
@@ -80,15 +132,19 @@ export const SessionDAO = {
     return result.rows[0];
   },
 
-  // Confirmer une session (prof ou parent) et basculer en TERMINEE si les deux ont confirmé
+  /**
+   * Enregistre la confirmation d'une session par le professeur ou le parent.
+   * Si les deux ont confirmé, le statut de la session passe automatiquement à `TERMINEE`.
+   * @param {number} session_id - L'identifiant de la session.
+   * @param {string} role - Le rôle de celui qui confirme : `'PROFESSOR'` ou `'PARENT'`.
+   * @returns {Promise<Object>} La session mise à jour avec son nouveau statut.
+   */
   confirm: async (session_id, role) => {
     const column = role === 'PROFESSOR' ? 'prof_confirmed' : 'parent_confirmed';
-    // Met à jour le flag de confirmation
     await pool.query(
       `UPDATE sessions SET ${column} = TRUE WHERE id = $1;`,
       [session_id]
     );
-    // Vérifie si les deux ont confirmé → passe en TERMINEE
     const check = await pool.query(
       `SELECT prof_confirmed, parent_confirmed FROM sessions WHERE id = $1;`,
       [session_id]
@@ -104,7 +160,13 @@ export const SessionDAO = {
     return updated.rows[0];
   },
 
-  // Mettre à jour la note d'un élève pour une session
+  /**
+   * Met à jour la note (appréciation texte) d'un élève pour une session donnée.
+   * @param {number} session_id - L'identifiant de la session.
+   * @param {number} student_id - L'identifiant du profil élève.
+   * @param {string} notes - Le texte de la note ou de l'appréciation.
+   * @returns {Promise<Object|undefined>} L'entrée `session_student` mise à jour.
+   */
   updateStudentNote: async (session_id, student_id, notes) => {
     const result = await pool.query(
       `UPDATE session_student SET notes = $1
@@ -115,7 +177,11 @@ export const SessionDAO = {
     return result.rows[0];
   },
 
-  // Récupérer les notes de tous les élèves d'une session
+  /**
+   * Récupère les notes de tous les élèves inscrits à une session.
+   * @param {number} session_id - L'identifiant de la session.
+   * @returns {Promise<Array>} Liste des notes avec prénom et niveau de chaque élève.
+   */
   getStudentNotes: async (session_id) => {
     const result = await pool.query(
       `SELECT ss.student_id, ss.notes, p.firstname, l.name as level
@@ -128,7 +194,11 @@ export const SessionDAO = {
     return result.rows;
   },
 
-  // Supprimer une session
+  /**
+   * Supprime une session par son identifiant.
+   * @param {number} session_id - L'identifiant de la session à supprimer.
+   * @returns {Promise<Object|undefined>} La session supprimée.
+   */
   deleteSession: async (session_id) => {
     const result = await pool.query(
       "DELETE FROM sessions WHERE id = $1 RETURNING *;",
@@ -137,7 +207,13 @@ export const SessionDAO = {
     return result.rows[0];
   },
 
-  // Inscrire un profil/étudiant à une session
+  /**
+   * Inscrit un profil élève à une session existante.
+   * @param {Object} param0 - Les données d'inscription.
+   * @param {number} param0.profile_id - L'identifiant du profil élève à inscrire.
+   * @param {number} session_id - L'identifiant de la session.
+   * @returns {Promise<Object>} L'entrée `session_student` créée.
+   */
   registerProfileInSession: async ({ profile_id }, session_id) => {
     const result = await pool.query(
       `INSERT INTO session_student (student_id, session_id)

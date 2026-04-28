@@ -1,7 +1,24 @@
 import pool from "@/db/db";
 
+/**
+ * @module ProfValidationDao
+ * @description Couche d'accès aux données pour la table `prof_validations`.
+ * Gère le processus de certification des professeurs, de son initialisation
+ * (statut `BROUILLON`) jusqu'à la validation ou le rejet par un administrateur.
+ *
+ * Statuts possibles (enum `validation_status`) :
+ * - `BROUILLON` : dossier en cours de remplissage
+ * - `EN_ATTENTE_DE_VALIDATION` : soumis, en attente de relecture admin
+ * - `DOCUMENTS_MANQUANTS` : l'admin a signalé des manques
+ * - `VALIDE` : certification accordée
+ * - `REJETE` : certification refusée
+ */
 export const ProfValidationDao = {
-    // Récupérer une validation par ID
+    /**
+     * Récupère une validation par son identifiant primaire.
+     * @param {number} id - L'identifiant de la validation.
+     * @returns {Promise<Object|undefined>} La validation trouvée, ou `undefined`.
+     */
     getById: async (id) => {
         const result = await pool.query(
             "SELECT * FROM prof_validations WHERE id = $1",
@@ -10,7 +27,12 @@ export const ProfValidationDao = {
         return result.rows[0];
     },
 
-    // Récupérer la validation d'un profil professeur
+    /**
+     * Récupère la validation associée à un profil professeur.
+     * Un profil ne peut avoir qu'une seule entrée (contrainte UNIQUE sur `profile_id`).
+     * @param {number} profileId - L'identifiant du profil professeur.
+     * @returns {Promise<Object|undefined>} La validation du profil, ou `undefined`.
+     */
     getByProfileId: async (profileId) => {
         const result = await pool.query(
             "SELECT * FROM prof_validations WHERE profile_id = $1",
@@ -19,7 +41,13 @@ export const ProfValidationDao = {
         return result.rows[0];
     },
 
-    // Créer une nouvelle entrée de validation pour un profil
+    /**
+     * Crée une entrée de validation initiale pour un profil professeur.
+     * Le statut est automatiquement fixé à `BROUILLON` et l'étape à `1`.
+     * Appelé lors de l'inscription d'un professeur.
+     * @param {number} profileId - L'identifiant du profil professeur.
+     * @returns {Promise<Object>} La validation créée.
+     */
     createValidation: async (profileId) => {
         const result = await pool.query(
             `INSERT INTO prof_validations (profile_id, status)
@@ -30,7 +58,14 @@ export const ProfValidationDao = {
         return result.rows[0];
     },
 
-    // Mettre à jour les documents (carte d'identité, diplôme)
+    /**
+     * Met à jour les URLs des documents justificatifs.
+     * Seuls les champs fournis (non nuls) sont mis à jour grâce au COALESCE.
+     * @param {number} profileId - L'identifiant du profil professeur.
+     * @param {string|null} identityCardUrl - URL de la pièce d'identité uploadée.
+     * @param {string|null} diplomaUrl - URL du diplôme uploadé.
+     * @returns {Promise<Object>} La validation mise à jour.
+     */
     updateDocuments: async (profileId, identityCardUrl, diplomaUrl) => {
         const result = await pool.query(
             `UPDATE prof_validations
@@ -44,7 +79,14 @@ export const ProfValidationDao = {
         return result.rows[0];
     },
 
-    // Mettre à jour le statut de validation (par l'Admin ou le Prof)
+    /**
+     * Met à jour le statut de validation et, optionnellement, le commentaire de l'administrateur.
+     * Le commentaire existant est conservé si aucun nouveau n'est fourni (COALESCE).
+     * @param {number} profileId - L'identifiant du profil professeur.
+     * @param {string} status - Nouveau statut (`EN_ATTENTE_DE_VALIDATION`, `VALIDE`, `REJETE`, etc.).
+     * @param {string|null} [adminComment=null] - Commentaire facultatif de l'administrateur.
+     * @returns {Promise<Object>} La validation mise à jour.
+     */
     updateStatus: async (profileId, status, adminComment = null) => {
         const result = await pool.query(
             `UPDATE prof_validations
@@ -58,7 +100,12 @@ export const ProfValidationDao = {
         return result.rows[0];
     },
 
-    // Mettre à jour l'étape courante de validation
+    /**
+     * Met à jour l'étape courante du wizard de certification (1 à 5).
+     * @param {number} profileId - L'identifiant du profil professeur.
+     * @param {number} step - La nouvelle étape (entre 1 et 5).
+     * @returns {Promise<Object>} La validation mise à jour.
+     */
     updateStep: async (profileId, step) => {
         const result = await pool.query(
             `UPDATE prof_validations
@@ -71,7 +118,16 @@ export const ProfValidationDao = {
         return result.rows[0];
     },
 
-    // Validation par l'administrateur (statut des documents et statut général)
+    /**
+     * Action de validation par l'administrateur : met à jour la validité de chaque document,
+     * le statut global et le commentaire administrateur.
+     * @param {number} profileId - L'identifiant du profil professeur.
+     * @param {boolean} idIsValid - `true` si la pièce d'identité est acceptée.
+     * @param {boolean} diplomaIsValid - `true` si le diplôme est accepté.
+     * @param {string} status - Nouveau statut résultant de la revue (`VALIDE`, `REJETE`, `DOCUMENTS_MANQUANTS`).
+     * @param {string} adminComment - Commentaire de l'administrateur expliquant la décision.
+     * @returns {Promise<Object>} La validation mise à jour.
+     */
     adminValidateDocuments: async (profileId, idIsValid, diplomaIsValid, status, adminComment) => {
         const result = await pool.query(
             `UPDATE prof_validations
@@ -87,7 +143,12 @@ export const ProfValidationDao = {
         return result.rows[0];
     },
 
-    // Récupérer toutes les validations (pour le dashboard admin par exemple)
+    /**
+     * Récupère toutes les validations, avec un filtre optionnel par statut.
+     * Utilisé par le tableau de bord administrateur.
+     * @param {string|null} [statusFilter=null] - Statut à filtrer (ex : `'EN_ATTENTE_DE_VALIDATION'`). Si `null`, toutes les validations sont retournées.
+     * @returns {Promise<Array>} Liste des validations triées par `last_modified_at` décroissant.
+     */
     getAllValidations: async (statusFilter = null) => {
         let query = "SELECT * FROM prof_validations";
         const params = [];
@@ -103,7 +164,11 @@ export const ProfValidationDao = {
         return result.rows;
     },
 
-    // Supprimer une validation
+    /**
+     * Supprime l'entrée de validation d'un profil professeur.
+     * @param {number} profileId - L'identifiant du profil professeur.
+     * @returns {Promise<Object|undefined>} La validation supprimée.
+     */
     deleteValidation: async (profileId) => {
         const result = await pool.query(
             "DELETE FROM prof_validations WHERE profile_id = $1 RETURNING *;",

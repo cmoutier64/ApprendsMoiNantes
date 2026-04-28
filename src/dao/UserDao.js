@@ -1,38 +1,75 @@
 import pool from "@/db/db";
 import bcrypt from "bcrypt";
 
+/**
+ * @module UserDAO
+ * @description Couche d'accès aux données pour la table `users` et `user_infos`.
+ * Toutes les méthodes exécutent des requêtes SQL paramétrées via le pool PostgreSQL.
+ */
 export const UserDAO = {
-  // Récupère tous les utilisateurs
+  /**
+   * Récupère tous les utilisateurs de la base de données.
+   * @returns {Promise<Array>} Liste de tous les utilisateurs.
+   */
   getAllUsers: async () => {
     const result = await pool.query("SELECT * FROM users;");
     return result.rows;
   },
 
-  // Récupère un utilisateur par ID
+  /**
+   * Récupère un utilisateur par son identifiant.
+   * @param {number} id - L'identifiant de l'utilisateur.
+   * @returns {Promise<Object|undefined>} L'utilisateur trouvé, ou `undefined` s'il n'existe pas.
+   */
   getUserById: async (id) => {
     const result = await pool.query("SELECT * FROM users WHERE id = $1;", [id]);
     return result.rows[0];
   },
 
-  // Modifie un utilisateur par ID
+  /**
+   * Met à jour les informations d'un utilisateur.
+   * @param {Object} user - L'objet utilisateur avec les nouvelles valeurs.
+   * @param {number} user.id - L'identifiant de l'utilisateur à modifier.
+   * @param {string} user.firstname - Nouveau prénom.
+   * @param {string} user.lastname - Nouveau nom de famille.
+   * @param {string} user.email - Nouvel email.
+   * @param {string} user.role - Nouveau rôle.
+   * @returns {Promise<Object|undefined>} L'utilisateur mis à jour.
+   */
   updateUser: async (user) => {
     const result = await pool.query("UPDATE users SET firstname = $2, lastname = $3, email = $4, role = $5 WHERE id = $1;", [user.id, user.firstname, user.lastname, user.email, user.role]);
     return result.rows[0];
   },
 
-  // Supprime un utilisateur par ID
+  /**
+   * Supprime un utilisateur par son identifiant.
+   * @param {number} id - L'identifiant de l'utilisateur à supprimer.
+   * @returns {Promise<Object|undefined>} L'utilisateur supprimé.
+   */
   deleteUser: async (id) => {
     const result = await pool.query("DELETE FROM users where id = $1;", [id]);
     return result.rows[0];
   },
 
-  // Récupère un utilisateur par email
+  /**
+   * Récupère un utilisateur par son adresse email.
+   * @param {string} email - L'adresse email à rechercher.
+   * @returns {Promise<Object|undefined>} L'utilisateur trouvé, ou `undefined`.
+   */
   getUserByEmail: async (email) => {
     const result = await pool.query("SELECT * FROM users WHERE email = $1;", [email]);
     return result.rows[0];
   },
 
-  // Crée un utilisateur
+  /**
+   * Crée un nouvel utilisateur. Le mot de passe est haché avec bcrypt (10 rounds).
+   * @param {Object} param0 - Les données de l'utilisateur.
+   * @param {string} param0.email - Adresse email (unique).
+   * @param {string} param0.password - Mot de passe en clair (sera haché).
+   * @param {string} param0.firstname - Prénom.
+   * @param {string} param0.lastname - Nom de famille.
+   * @returns {Promise<Object>} L'utilisateur créé.
+   */
   createUser: async ({ email, password, firstname, lastname }) => {
     const hashedPassword = await bcrypt.hash(password, 10);
     console.log("test")
@@ -45,7 +82,16 @@ export const UserDAO = {
     return result.rows[0];
   },
 
-  // Crée des users infos
+  /**
+   * Crée les informations complémentaires d'un utilisateur dans `user_infos`.
+   * @param {Object} param0 - Les informations à enregistrer.
+   * @param {string} param0.city - Ville de résidence.
+   * @param {string} param0.address - Adresse postale.
+   * @param {string} param0.code - Code postal.
+   * @param {string} param0.tel - Numéro de téléphone.
+   * @param {number} id - L'identifiant de l'utilisateur propriétaire.
+   * @returns {Promise<Object>} Les informations créées.
+   */
   createUserInfos: async ({ city, address, code, tel }, id) => {
     const result = await pool.query(
       `INSERT INTO user_infos (user_id, city, address, code, tel, parental_pin)
@@ -56,7 +102,13 @@ export const UserDAO = {
     return result.rows[0];
   },
 
-  // Vérifie login
+  /**
+   * Vérifie les identifiants de connexion d'un utilisateur.
+   * Compare le mot de passe fourni au hash stocké en base via bcrypt.
+   * @param {string} email - L'adresse email de l'utilisateur.
+   * @param {string} password - Le mot de passe en clair à vérifier.
+   * @returns {Promise<Object|null>} L'utilisateur si les identifiants sont corrects, `null` sinon.
+   */
   verifyLogin: async (email, password) => {
     const user = await UserDAO.getUserByEmail(email);
     if (!user) return null;
@@ -67,13 +119,27 @@ export const UserDAO = {
     return user;
   },
 
-  // Récupère les infos d'un utilisateur par ID
+  /**
+   * Récupère les informations complémentaires d'un utilisateur.
+   * @param {number} id - L'identifiant de l'utilisateur.
+   * @returns {Promise<Object|undefined>} Les infos de l'utilisateur (ville, adresse, PIN parental, etc.).
+   */
   getUserInfosById: async (id) => {
     const result = await pool.query("SELECT * FROM user_infos WHERE user_id = $1;", [id]);
     return result.rows[0];
   },
 
-  // Modifie les infos d'un utilisateur par ID
+  /**
+   * Met à jour les informations complémentaires d'un utilisateur.
+   * @param {Object} user - Les nouvelles informations.
+   * @param {number} user.user_id - L'identifiant de l'utilisateur.
+   * @param {string} user.city - Nouvelle ville.
+   * @param {string} user.address - Nouvelle adresse.
+   * @param {string} user.code - Nouveau code postal.
+   * @param {string} user.tel - Nouveau numéro de téléphone.
+   * @param {string|null} user.parental_pin - Nouveau code PIN parental.
+   * @returns {Promise<Object|undefined>} Les informations mises à jour.
+   */
   updateInfos: async (user) => {
     const result = await pool.query("UPDATE user_infos SET city = $2, address = $3, code = $4 , tel = $5, parental_pin = $6 WHERE user_id = $1;", [user.user_id, user.city, user.address, user.code, user.tel, user.parental_pin]);
     return result.rows[0];

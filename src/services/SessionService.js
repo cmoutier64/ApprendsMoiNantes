@@ -2,8 +2,18 @@ import toast from "react-hot-toast";
 import api from "@/app/api/api";
 import { disponibilityService } from "./DisponibilityService";
 
+/**
+ * @module sessionService
+ * @description Service frontend pour la gestion des sessions de cours.
+ * Effectue une pré-validation côté client (disponibilité et chevauchement) avant
+ * d'envoyer les données au backend. Affiche des notifications toast sur les actions utilisateur.
+ */
 export const sessionService = {
-  // Récupérer toutes les sessions (avec paramètre optionnel profId)
+  /**
+   * Récupère toutes les sessions, avec un filtre optionnel par professeur.
+   * @param {number|null} [profId=null] - Identifiant du professeur. Si `null`, retourne toutes les sessions.
+   * @returns {Promise<Array>} Liste des sessions (vide en cas d'erreur).
+   */
   getSessions: async (profId = null) => {
     try {
       const url = profId ? `/sessions?profId=${profId}` : "/sessions";
@@ -12,12 +22,15 @@ export const sessionService = {
       return [];
     } catch (error) {
       console.error("Erreur lors de la récupération des sessions :", error);
-      // toast.error("Impossible de récupérer les sessions");
       return [];
     }
   },
 
-  // Récupérer une session par ID
+  /**
+   * Récupère une session par son identifiant.
+   * @param {number} id - L'identifiant de la session.
+   * @returns {Promise<Object|null>} La session trouvée, ou `null` en cas d'erreur.
+   */
   getById: async (id) => {
     try {
       const { data, status } = await api.get(`/sessions/${id}`);
@@ -29,14 +42,29 @@ export const sessionService = {
     }
   },
 
-  // Créer une session (Après avoir vérifié la disponibilité et les chevauchements)
+  /**
+   * Crée une nouvelle session de cours avec validation préalable côté client.
+   *
+   * Étapes de validation :
+   * 1. Vérifie que le créneau est inclus dans une disponibilité du professeur (récurrente ou non).
+   * 2. Vérifie qu'aucune session validée n'est déjà programmée sur ce créneau horaire.
+   * Si l'une des vérifications échoue, la création est annulée et un toast d'erreur est affiché.
+   *
+   * @param {Object} sessionData - Les données de la session à créer.
+   * @param {number} sessionData.prof_id - Identifiant du profil professeur.
+   * @param {number} sessionData.parent_id - Identifiant du profil parent.
+   * @param {number} sessionData.subject_id - Identifiant de la matière.
+   * @param {string} sessionData.start_time - Date et heure de début (ISO 8601).
+   * @param {string} sessionData.end_time - Date et heure de fin (ISO 8601).
+   * @param {boolean} sessionData.visio - `true` pour une session en visioconférence.
+   * @param {number} sessionData.price - Prix de la session.
+   * @returns {Promise<Object|null>} La session créée, ou `null` si la validation a échoué.
+   */
   createSession: async (sessionData) => {
     try {
       const { prof_id, start_time, end_time } = sessionData;
 
-      // --- 1. PRÉ-VÉRIFICATION FRONTEND ---
       if (prof_id && start_time && end_time) {
-        // Obtenir en parallèle les disponibilités et les sessions existantes
         const [disponibilities, existingSessions] = await Promise.all([
           disponibilityService.getByProfileId(prof_id),
           sessionService.getSessions(prof_id)
@@ -45,7 +73,7 @@ export const sessionService = {
         const sessStart = new Date(start_time).getTime();
         const sessEnd = new Date(end_time).getTime();
 
-        // A. Vérification de la disponibilité (le créneau doit être contenu dans une dispo)
+        // Vérifie que le créneau est contenu dans une disponibilité (récurrente ou ponctuelle)
         let isAvailable = false;
         for (const dispo of disponibilities) {
           if (dispo.is_recurring) {
@@ -54,7 +82,6 @@ export const sessionService = {
             for (let i = 0; i < 52; i++) {
               const instStart = new Date(baseItemStart.getTime() + i * 7 * 24 * 60 * 60 * 1000).getTime();
               const instEnd = new Date(baseItemEnd.getTime() + i * 7 * 24 * 60 * 60 * 1000).getTime();
-              // Si la session est bien contenue dans cette instance
               if (sessStart >= instStart && sessEnd <= instEnd) {
                 isAvailable = true;
                 break;
@@ -72,10 +99,10 @@ export const sessionService = {
 
         if (!isAvailable) {
           toast.error("Le créneau n'est pas inclus dans vos disponibilités.");
-          return null; // On annule la création
+          return null;
         }
 
-        // B. Vérification des chevauchements de sessions (pas deux sessions en même temps)
+        // Vérifie qu'aucune session validée ne chevauche ce créneau
         let hasOverlap = false;
         for (const session of existingSessions) {
           if (session.status !== 'VALIDEE') continue;
@@ -83,7 +110,6 @@ export const sessionService = {
           const existStart = new Date(session.start_time).getTime();
           const existEnd = new Date(session.end_time).getTime();
 
-          // Chevauchement = (A.start < B.end) ET (A.end > B.start)
           if (sessStart < existEnd && sessEnd > existStart) {
             hasOverlap = true;
             break;
@@ -92,11 +118,10 @@ export const sessionService = {
 
         if (hasOverlap) {
           toast.error("Une session validée est déjà programmée sur ce créneau horaire.");
-          return null; // On annule la création
+          return null;
         }
       }
 
-      // --- 2. ENVOI AU BACKEND SI TOUT EST OK ---
       const { data, status } = await api.post("/sessions", sessionData);
       if (status === 201 || status === 200) {
         toast.success("Demande envoyé avec succès");
@@ -111,7 +136,12 @@ export const sessionService = {
     }
   },
 
-  // Modifier une session
+  /**
+   * Met à jour les informations d'une session existante.
+   * @param {number} id - L'identifiant de la session.
+   * @param {Object} sessionData - Les nouvelles données de la session.
+   * @returns {Promise<Object|null>} La session mise à jour, ou `null` en cas d'erreur.
+   */
   updateSession: async (id, sessionData) => {
     try {
       const { data, status } = await api.put(`/sessions/${id}`, sessionData);
@@ -128,7 +158,11 @@ export const sessionService = {
     }
   },
 
-  // Supprimer une session
+  /**
+   * Supprime une session par son identifiant.
+   * @param {number} id - L'identifiant de la session à supprimer.
+   * @returns {Promise<boolean>} `true` si la suppression a réussi, `false` sinon.
+   */
   deleteSession: async (id) => {
     try {
       const { status } = await api.delete(`/sessions/${id}`);
@@ -144,7 +178,11 @@ export const sessionService = {
     }
   },
 
-  // Récupérer les étudiants d'une session
+  /**
+   * Récupère la liste des élèves inscrits à une session.
+   * @param {number} id - L'identifiant de la session.
+   * @returns {Promise<Array>} Liste des profils élèves inscrits (vide en cas d'erreur).
+   */
   getStudentsInSessionById : async (id) => {
     try{
       const { data, status } = await api.get(`/sessions/${id}/students`);
@@ -158,7 +196,13 @@ export const sessionService = {
     }
   },
 
-  // Confirmer une session passée (prof ou parent)
+  /**
+   * Enregistre la confirmation d'une session terminée par le professeur ou le parent.
+   * Quand les deux ont confirmé, le statut passe automatiquement à `TERMINEE` côté serveur.
+   * @param {number} session_id - L'identifiant de la session.
+   * @param {string} role - Le rôle de l'utilisateur qui confirme : `'PROFESSOR'` ou `'PARENT'`.
+   * @returns {Promise<Object|null>} La session mise à jour, ou `null` en cas d'erreur.
+   */
   confirmSession: async (session_id, role) => {
     try {
       const { data, status } = await api.patch(`/sessions/${session_id}/confirm`, { role });
@@ -174,7 +218,13 @@ export const sessionService = {
     }
   },
 
-  // Mettre à jour la note d'un élève pour une session
+  /**
+   * Met à jour la note ou l'appréciation d'un élève pour une session.
+   * @param {number} session_id - L'identifiant de la session.
+   * @param {number} student_id - L'identifiant du profil élève.
+   * @param {string} notes - Le texte de la note.
+   * @returns {Promise<Object|null>} L'entrée mise à jour, ou `null` en cas d'erreur.
+   */
   updateStudentNote: async (session_id, student_id, notes) => {
     try {
       const { data, status } = await api.patch(`/sessions/${session_id}/notes`, { student_id, notes });
@@ -186,7 +236,11 @@ export const sessionService = {
     }
   },
 
-  // Récupérer les ressources d'une session
+  /**
+   * Récupère les ressources (fichiers) attachées à une session.
+   * @param {number} session_id - L'identifiant de la session.
+   * @returns {Promise<Array>} Liste des ressources (vide en cas d'erreur).
+   */
   getRessources: async (session_id) => {
     try {
       const { data, status } = await api.get(`/sessions/${session_id}/ressources`);
@@ -198,7 +252,14 @@ export const sessionService = {
     }
   },
 
-  // Uploader une ressource pour une session
+  /**
+   * Upload un fichier comme ressource pour une session.
+   * Envoie la requête en `multipart/form-data`.
+   * @param {number} session_id - L'identifiant de la session.
+   * @param {File} file - Le fichier à uploader.
+   * @param {string} [description=""] - Description facultative du fichier.
+   * @returns {Promise<Object|null>} La ressource créée, ou `null` en cas d'erreur.
+   */
   uploadRessource: async (session_id, file, description = "") => {
     try {
       const formData = new FormData();
@@ -219,4 +280,3 @@ export const sessionService = {
     }
   },
 };
-

@@ -1,7 +1,17 @@
 import pool from "@/db/db";
 
+/**
+ * @module DisponibilityDAO
+ * @description Couche d'accès aux données pour la table `disponibilities`.
+ * Gère les créneaux de disponibilité des professeurs, y compris la détection
+ * de chevauchements pour les créneaux récurrents (simulation sur 52 semaines).
+ */
 export const DisponibilityDAO = {
-  // Récupérer les disponibilités d'un professeur
+  /**
+   * Récupère toutes les disponibilités d'un professeur, triées par date de début croissante.
+   * @param {number} prof_id - L'identifiant du profil professeur.
+   * @returns {Promise<Array>} Liste des créneaux de disponibilité.
+   */
   getByProfId: async (prof_id) => {
     const result = await pool.query(
       `SELECT * FROM disponibilities WHERE prof_id = $1 ORDER BY start_time ASC`,
@@ -10,17 +20,26 @@ export const DisponibilityDAO = {
     return result.rows;
   },
 
-  // Vérifier si un nouveau créneau chevauche un créneau existant sur 1 an glissant (en incluant la logique de récurrence)
+  /**
+   * Vérifie si un nouveau créneau chevauche un créneau existant pour un professeur.
+   * Les créneaux récurrents sont simulés sur 52 semaines (1 an glissant).
+   * Un créneau existant peut être exclu de la vérification (utile lors d'une modification).
+   *
+   * @param {number} prof_id - L'identifiant du professeur.
+   * @param {string} start_time - Date et heure de début du nouveau créneau (ISO 8601).
+   * @param {string} end_time - Date et heure de fin du nouveau créneau (ISO 8601).
+   * @param {boolean} is_recurring - `true` si le nouveau créneau est hebdomadaire.
+   * @param {number|null} [exclude_id=null] - Identifiant du créneau à exclure de la vérification (pour les mises à jour).
+   * @returns {Promise<boolean>} `true` s'il y a un chevauchement, `false` sinon.
+   */
   checkOverlap: async (prof_id, start_time, end_time, is_recurring, exclude_id = null) => {
-    // 1. Récupérer toutes les dispos du prof
     const result = await pool.query(`SELECT * FROM disponibilities WHERE prof_id = $1`, [prof_id]);
     const all = result.rows;
-    
-    // 2. Générer les instances du NOUVEAU créneau (1 seule, ou 52 si récurrent)
+
     let newInstances = [];
     const baseNewStart = new Date(start_time);
     const baseNewEnd = new Date(end_time);
-    
+
     if (is_recurring) {
         for (let i = 0; i < 52; i++) {
             newInstances.push({
@@ -32,10 +51,9 @@ export const DisponibilityDAO = {
         newInstances.push({ start: baseNewStart.getTime(), end: baseNewEnd.getTime() });
     }
 
-    // 3. Comparer avec les créneaux existants en base
     for (const item of all) {
         if (exclude_id && item.id == exclude_id) continue;
-        
+
         let itemInstances = [];
         const baseItemStart = new Date(item.start_time);
         const baseItemEnd = new Date(item.end_time);
@@ -51,10 +69,9 @@ export const DisponibilityDAO = {
             itemInstances.push({ start: baseItemStart.getTime(), end: baseItemEnd.getTime() });
         }
 
-        // Test de collision physique entre toutes les instances simulées
         for (const newInst of newInstances) {
             for (const itemInst of itemInstances) {
-                // Si (A commence avant la fin de B) ET (A termine après le début de B) -> COLLISION
+                // Collision : A commence avant la fin de B ET A finit après le début de B
                 if (newInst.start < itemInst.end && newInst.end > itemInst.start) {
                     return true;
                 }
@@ -64,7 +81,15 @@ export const DisponibilityDAO = {
     return false;
   },
 
-  // Ajouter une nouvelle disponibilité
+  /**
+   * Ajoute un nouveau créneau de disponibilité pour un professeur.
+   * @param {Object} param0 - Les données du créneau.
+   * @param {number} param0.prof_id - L'identifiant du professeur.
+   * @param {string} param0.start_time - Date et heure de début.
+   * @param {string} param0.end_time - Date et heure de fin.
+   * @param {boolean} param0.is_recurring - `true` si le créneau se répète chaque semaine.
+   * @returns {Promise<Object>} Le créneau de disponibilité créé.
+   */
   addAvailability: async ({ prof_id, start_time, end_time, is_recurring }) => {
     const result = await pool.query(
       `INSERT INTO disponibilities (prof_id, start_time, end_time, is_recurring)
@@ -75,7 +100,15 @@ export const DisponibilityDAO = {
     return result.rows[0];
   },
 
-  // Modifier une disponibilité existante
+  /**
+   * Met à jour un créneau de disponibilité existant.
+   * @param {number} id - L'identifiant du créneau à modifier.
+   * @param {Object} param1 - Les nouvelles valeurs.
+   * @param {string} param1.start_time - Nouvelle date de début.
+   * @param {string} param1.end_time - Nouvelle date de fin.
+   * @param {boolean} param1.is_recurring - Nouveau statut de récurrence.
+   * @returns {Promise<Object>} Le créneau mis à jour.
+   */
   updateAvailability: async (id, { start_time, end_time, is_recurring }) => {
     const result = await pool.query(
       `UPDATE disponibilities
@@ -87,7 +120,11 @@ export const DisponibilityDAO = {
     return result.rows[0];
   },
 
-  // Supprimer une disponibilité
+  /**
+   * Supprime un créneau de disponibilité par son identifiant.
+   * @param {number} id - L'identifiant du créneau à supprimer.
+   * @returns {Promise<Object|undefined>} Le créneau supprimé.
+   */
   deleteAvailability: async (id) => {
     const result = await pool.query(
       "DELETE FROM disponibilities WHERE id = $1 RETURNING *;",

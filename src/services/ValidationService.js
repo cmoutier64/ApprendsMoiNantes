@@ -1,8 +1,25 @@
 import toast from "react-hot-toast";
-import api from "@/app/api/api"; // ton api.js centralisé
+import api from "@/app/api/api";
 
+/**
+ * @module validationService
+ * @description Service frontend pour le processus de certification des professeurs.
+ * Gère toutes les étapes du workflow de validation, depuis la création du dossier
+ * jusqu'à la décision finale de l'administrateur.
+ *
+ * Actions disponibles via l'API (`PUT /validations/:profileId`) :
+ * - `updateDocuments` : mise à jour des URLs de documents
+ * - `updateStatus` : changement de statut
+ * - `updateStep` : avancement dans le wizard
+ * - `adminValidate` : décision de l'administrateur
+ */
 export const validationService = {
-    // Récupérer la validation d'un profil professeur
+    /**
+     * Récupère la validation associée à un profil professeur.
+     * @param {number} profileId - L'identifiant du profil professeur.
+     * @returns {Promise<Object>} La validation du profil.
+     * @throws {Error} En cas d'erreur réseau ou serveur.
+     */
     getValidationByProfileId: async (profileId) => {
         try {
             const response = await api.get(`/validations?profileId=${profileId}`);
@@ -13,7 +30,13 @@ export const validationService = {
         }
     },
 
-    // Récupérer toutes les validations (pour l'admin)
+    /**
+     * Récupère toutes les validations, avec un filtre optionnel par statut.
+     * Utilisé par le tableau de bord administrateur.
+     * @param {string} [statusFilter=""] - Statut à filtrer (ex : `'EN_ATTENTE_DE_VALIDATION'`). Vide = toutes.
+     * @returns {Promise<Array>} Liste des validations.
+     * @throws {Error} En cas d'erreur réseau ou serveur.
+     */
     getAllValidations: async (statusFilter = "") => {
         try {
             const url = statusFilter ? `/validations?status=${statusFilter}` : `/validations`;
@@ -25,7 +48,13 @@ export const validationService = {
         }
     },
 
-    // Créer un brouillon de validation pour un profil professeur
+    /**
+     * Initialise un dossier de validation pour un profil professeur nouvellement créé.
+     * Le statut initial est `BROUILLON`. Appelé automatiquement lors de l'inscription d'un professeur.
+     * @param {number} profileId - L'identifiant du profil professeur.
+     * @returns {Promise<Object>} La validation créée.
+     * @throws {Error} En cas d'erreur.
+     */
     createValidation: async (profileId) => {
         try {
             const response = await api.post("/validations", { profileId });
@@ -37,7 +66,15 @@ export const validationService = {
         }
     },
 
-    // Mettre à jour les documents (Côté prof)
+    /**
+     * Met à jour les URLs des documents justificatifs du professeur (pièce d'identité et/ou diplôme).
+     * Appelé après l'upload des fichiers via l'API d'upload.
+     * @param {number} profileId - L'identifiant du profil professeur.
+     * @param {string|null} identityCardUrl - URL de la pièce d'identité (null si inchangée).
+     * @param {string|null} diplomaUrl - URL du diplôme (null si inchangé).
+     * @returns {Promise<Object>} La validation mise à jour.
+     * @throws {Error} En cas d'erreur.
+     */
     updateDocuments: async (profileId, identityCardUrl, diplomaUrl) => {
         try { m
             const response = await api.put(`/validations/${profileId}`, {
@@ -53,7 +90,14 @@ export const validationService = {
         }
     },
 
-    // Mettre à jour le statut (Côté prof ou Admin)
+    /**
+     * Change le statut de la validation (côté professeur ou administrateur).
+     * @param {number} profileId - L'identifiant du profil professeur.
+     * @param {string} status - Nouveau statut (`EN_ATTENTE_DE_VALIDATION`, `VALIDE`, `REJETE`, etc.).
+     * @param {string|null} [adminComment=null] - Commentaire facultatif de l'administrateur.
+     * @returns {Promise<Object>} La validation mise à jour.
+     * @throws {Error} En cas d'erreur.
+     */
     updateStatus: async (profileId, status, adminComment = null) => {
         try {
             const response = await api.put(`/validations/${profileId}`, {
@@ -69,7 +113,13 @@ export const validationService = {
         }
     },
 
-    // Mettre à jour l'étape côté prof
+    /**
+     * Avance ou recule l'étape courante du wizard de certification (1 à 5).
+     * @param {number} profileId - L'identifiant du profil professeur.
+     * @param {number} step - La nouvelle étape (entre 1 et 5).
+     * @returns {Promise<Object>} La validation mise à jour.
+     * @throws {Error} En cas d'erreur.
+     */
     updateStep: async (profileId, step) => {
         try {
             const response = await api.put(`/validations/${profileId}`, {
@@ -83,7 +133,17 @@ export const validationService = {
         }
     },
 
-    // Valider/Rejeter spécifiquement les documents (Côté Admin)
+    /**
+     * Action réservée à l'administrateur : valide ou rejette les documents soumis.
+     * Met à jour la validité de chaque document, le statut global et le commentaire admin.
+     * @param {number} profileId - L'identifiant du profil professeur.
+     * @param {boolean} idIsValid - `true` si la pièce d'identité est acceptée.
+     * @param {boolean} diplomaIsValid - `true` si le diplôme est accepté.
+     * @param {string} status - Statut résultant (`VALIDE`, `REJETE`, `DOCUMENTS_MANQUANTS`).
+     * @param {string} adminComment - Commentaire expliquant la décision.
+     * @returns {Promise<Object>} La validation mise à jour.
+     * @throws {Error} En cas d'erreur.
+     */
     adminValidateDocuments: async (profileId, idIsValid, diplomaIsValid, status, adminComment) => {
         try {
             const response = await api.put(`/validations/${profileId}`, {
@@ -101,7 +161,12 @@ export const validationService = {
         }
     },
 
-    // Supprimer une validation
+    /**
+     * Supprime le dossier de validation d'un profil professeur.
+     * @param {number} profileId - L'identifiant du profil professeur.
+     * @returns {Promise<Object>} La validation supprimée.
+     * @throws {Error} En cas d'erreur.
+     */
     deleteValidation: async (profileId) => {
         try {
             const response = await api.delete(`/validations/${profileId}`);

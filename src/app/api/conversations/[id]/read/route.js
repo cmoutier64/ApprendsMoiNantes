@@ -1,5 +1,40 @@
 import { ConversationDAO } from "@/dao/ConversationDao";
 
+/**
+ * @swagger
+ * /api/conversations/{id}/read:
+ *   put:
+ *     tags:
+ *       - Messagerie
+ *     summary: Marquer les messages d'une conversation comme lus
+ *     description: Marque tous les messages non lus d'une conversation comme lus pour un profil donné
+ *     parameters:
+ *       - name: id
+ *         in: path
+ *         required: true
+ *         schema:
+ *           type: string
+ *           example: "1"
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - profileId
+ *             properties:
+ *               profileId:
+ *                 type: integer
+ *                 example: 4
+ *     responses:
+ *       200:
+ *         description: Messages marqués comme lus
+ *       400:
+ *         description: profileId manquant
+ *       500:
+ *         description: Erreur serveur
+ */
 // PUT /api/conversations/[id]/read
 export async function PUT(req, res) {
   try {

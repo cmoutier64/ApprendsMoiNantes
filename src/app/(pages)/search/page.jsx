@@ -5,6 +5,7 @@ import Title from "@/components/Title";
 import ProfessorCard from "@/components/ui/ProfessorCard";
 import { userService } from "@/services/UserService";
 import { profileService } from "@/services/ProfileService";
+import { reviewService } from "@/services/ReviewService";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
@@ -50,6 +51,8 @@ export default function SearchPage(){
                 console.log(profData);
                 const teaching_city = profData?.teaching_city || null;
 
+                const reviews = await reviewService.fetchProfessorReviewsById(id);
+
                 return {
                     id,
                     firstname,
@@ -60,6 +63,7 @@ export default function SearchPage(){
                     teaching_city,
                     ...cleanInfos,
                     subjects,
+                    reviews,
                 };
                 })
             );

@@ -5,10 +5,12 @@ import { useParams, useRouter } from "next/navigation";
 import { profileService } from "@/services/ProfileService";
 import { userService } from "@/services/UserService";
 import { useAuthUser } from "@/components/providers/userProvider";
+import { reviewService } from "@/services/ReviewService";
 import MenuTitleLine from "@/components/MenuTitleLine";
 import toast from "react-hot-toast";
 import ChooseSession from "@/components/professor/ChooseSession";
 import SubjectCardList from "@/components/SubjectCardList";
+import ReviewCardList from "@/components/ReviewCardList";
 
 export default function ProfessorProfilePage() {
     const { id: professorId } = useParams();
@@ -19,6 +21,7 @@ export default function ProfessorProfilePage() {
     const [userInfos, setUserInfos] = useState(null);
     const [userSubjects, setUserSubjects] = useState([]);
     const [subjects, setSubjects] = useState([]);
+    const [userReviews, setUserReviews] = useState([]);
 
 
     const loadUserSubjects = async () => {
@@ -57,6 +60,11 @@ export default function ProfessorProfilePage() {
                 const subjectsData = await profileService.fetchProfessorSubjectsById(professorId);
                 if (subjectsData) {
                     setSubjects(subjectsData);
+                }
+
+                const reviewsData = await reviewService.fetchProfessorReviewsById(professorId);
+                if (reviewsData) {
+                    setUserReviews(reviewsData);
                 }
             } catch (error) {
                 console.error("Error loading professor profile:", error);
@@ -159,10 +167,10 @@ export default function ProfessorProfilePage() {
                     </div >
 
                     {/* Avis Section */}
-                    < div >
+                    <div>
                         <MenuTitleLine>Avis</MenuTitleLine>
-                        TODO
-                    </div >
+                        <ReviewCardList userReviews={userReviews} />
+                    </div>
                 </div >
 
             </div >

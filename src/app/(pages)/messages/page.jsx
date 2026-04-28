@@ -34,16 +34,16 @@ export default function MessagesPage() {
     const loadConversations = async () => {
         setLoadingConvs(true);
         const data = await conversationService.fetchConversationsByProfile(authUser.profile_id);
-        
+
         let allConvs = data || [];
-        
+
         // Gérer le profId en paramètre (conv fantôme)
         if (profIdParam) {
-            const existing = allConvs.find(c => 
+            const existing = allConvs.find(c =>
                 (c.prof_id == profIdParam && c.parent_id == authUser.profile_id) ||
                 (c.prof_id == authUser.profile_id && c.parent_id == profIdParam)
             );
-            
+
             if (existing) {
                 setSelectedConvId(existing.id);
             } else {
@@ -63,7 +63,7 @@ export default function MessagesPage() {
                 }
             }
         }
-        
+
         setConversations(allConvs);
         setLoadingConvs(false);
     };
@@ -75,9 +75,9 @@ export default function MessagesPage() {
 
     // --- Load messages for selected conversation ---
     const loadMessages = async (convId) => {
-        if (!convId || String(convId).startsWith("temp-")) { 
-            setMessages([]); 
-            return; 
+        if (!convId || String(convId).startsWith("temp-")) {
+            setMessages([]);
+            return;
         }
         setLoadingMessages(true);
         const msgs = await conversationService.fetchMessages(convId);
@@ -86,7 +86,7 @@ export default function MessagesPage() {
         const unreadMsgs = msgs?.filter(m => Number(m.sender_id) !== Number(authUser?.profile_id) && m.is_read === false);
         if (unreadMsgs?.length > 0 && authUser?.profile_id) {
             await conversationService.markAsRead(convId, authUser.profile_id);
-            setConversations(prev => prev.map(c => 
+            setConversations(prev => prev.map(c =>
                 c.id === convId ? { ...c, last_message_is_read: true } : c
             ));
             window.dispatchEvent(new Event("messageRead"));
@@ -193,14 +193,14 @@ export default function MessagesPage() {
                         return [...prev, savedMsg];
                     });
                 }
-                
+
                 setNewMessage("");
 
                 // ⚡ faut passer le destinataire (l'autre user) au socket
                 const otherUserId = Number(convToUse.prof_id) === Number(authUser.profile_id)
-                    ? convToUse.parent_id 
-                    : convToUse.prof_id; 
-                    
+                    ? convToUse.parent_id
+                    : convToUse.prof_id;
+
                 conversationService.emitMessage(savedMsg, otherUserId);
 
                 await loadConversations();
@@ -218,7 +218,7 @@ export default function MessagesPage() {
 
     return (
         <div className="fixed inset-0 top-16 bg-white overflow-hidden flex font-sans">
-            
+
             {/* SIDEBAR */}
             <div className={`w-full md:w-[30%] flex-col border-r border-gray-200 bg-white h-full ${selectedConvId ? 'hidden md:flex' : 'flex'}`}>
                 <div className="p-10 pb-4 shrink-0">
@@ -239,8 +239,8 @@ export default function MessagesPage() {
                                     className={`flex items-center gap-3 p-3 cursor-pointer transition-all rounded-xl shadow-sm border
                                         ${isSelected
                                             ? 'bg-primary border-primary text-white'
-                                            : isUnread 
-                                                ? 'bg-primary/10 border-primary/20 hover:bg-primary/20 text-neutral' 
+                                            : isUnread
+                                                ? 'bg-primary/10 border-primary/20 hover:bg-primary/20 text-neutral'
                                                 : 'bg-primary/5 border-transparent hover:bg-primary/30 text-neutral'}
                                     `}
                                 >
@@ -253,7 +253,7 @@ export default function MessagesPage() {
                                         <div className="flex justify-between items-baseline">
                                             <h3 className={`text-sm truncate ${isUnread && !isSelected ? 'font-extrabold text-primary' : 'font-bold'}`}>
                                                 {conv.other_profile_name}
-                                                {isUnread && !isSelected && <span className="ml-2 inline-block w-2.5 h-2.5 bg-orange-500 rounded-full" title="Message non lu"></span>}
+                                                {isUnread && !isSelected && <span className="ml-2 inline-block w-2.5 h-2.5 bg-primary rounded-full" title="Message non lu"></span>}
                                             </h3>
                                             {conv.last_message_date && (
                                                 <span className={`text-[10px] whitespace-nowrap ml-2 ${isSelected ? 'text-white/80' : isUnread ? 'text-primary font-bold' : 'text-accent'}`}>
@@ -278,10 +278,10 @@ export default function MessagesPage() {
                     <>
                         {/* Header Mobile */}
                         <div className="md:hidden p-4 bg-white border-b flex items-center gap-2 shrink-0">
-                             <button onClick={() => setSelectedConvId(null)} className="text-neutral font-medium">← Retour</button>
-                             <div className="w-8 h-8 rounded-full ml-2 border border-gray-200 overflow-hidden shrink-0">
-                                 <img src={selectedConversation?.other_profile_pic ? (selectedConversation.other_profile_pic.includes('?') ? selectedConversation.other_profile_pic : `${selectedConversation.other_profile_pic}?t=${new Date().getTime()}`) : "/profil_icon.svg"} alt="photo de profil" className="w-full h-full object-cover" />
-                             </div>
+                            <button onClick={() => setSelectedConvId(null)} className="text-neutral font-medium">← Retour</button>
+                            <div className="w-8 h-8 rounded-full ml-2 border border-gray-200 overflow-hidden shrink-0">
+                                <img src={selectedConversation?.other_profile_pic ? (selectedConversation.other_profile_pic.includes('?') ? selectedConversation.other_profile_pic : `${selectedConversation.other_profile_pic}?t=${new Date().getTime()}`) : "/profil_icon.svg"} alt="photo de profil" className="w-full h-full object-cover" />
+                            </div>
                             <span className="font-bold truncate">{selectedConversation?.other_profile_name}</span>
                         </div>
 
@@ -297,7 +297,7 @@ export default function MessagesPage() {
                                         const isMe = Number(msg.sender_id) === Number(authUser?.profile_id);
                                         const msgDate = new Date(msg.created_at);
                                         const prevMsgDate = idx > 0 ? new Date(messages[idx - 1].created_at) : null;
-                                        
+
                                         const showDate = !prevMsgDate || msgDate.toDateString() !== prevMsgDate.toDateString();
 
                                         return (
@@ -363,7 +363,7 @@ export default function MessagesPage() {
                             </p>
                             <button
                                 className="px-6 py-3 btn btn-primary text-white font-medium rounded-lg transition-colors shadow-sm cursor-pointer"
-                                onClick={() => router.push('/search')} 
+                                onClick={() => router.push('/search')}
                             >
                                 Rechercher un professeur
                             </button>

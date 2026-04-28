@@ -3,8 +3,44 @@ import path from "path";
 import fs from "fs/promises";
 
 /**
- * GET /api/files/:userId/:filename
- * Sert un fichier uploadé de manière sécurisée
+ * @swagger
+ * /api/uploads/{id}/{filename}:
+ *   get:
+ *     tags:
+ *       - Uploads
+ *     summary: Récupérer un fichier privé d'un utilisateur
+ *     description: Sert un fichier uploadé (diplôme, identité, photo) depuis le stockage privé du serveur
+ *     parameters:
+ *       - name: id
+ *         in: path
+ *         required: true
+ *         description: ID de l'utilisateur (owner)
+ *         schema:
+ *           type: string
+ *           example: "2"
+ *       - name: filename
+ *         in: path
+ *         required: true
+ *         description: Nom du fichier
+ *         schema:
+ *           type: string
+ *           example: "diploma.pdf"
+ *     responses:
+ *       200:
+ *         description: Fichier servi avec succès
+ *         content:
+ *           application/octet-stream:
+ *             schema:
+ *               type: string
+ *               format: binary
+ *       400:
+ *         description: Paramètres invalides
+ *       403:
+ *         description: Accès interdit (path traversal)
+ *       404:
+ *         description: Fichier introuvable
+ *       500:
+ *         description: Erreur serveur
  */
 export async function GET(req, { params }) {
   try {

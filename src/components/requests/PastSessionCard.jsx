@@ -1,6 +1,8 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
 import { sessionService } from "@/services/SessionService";
+import { reviewService } from "@/services/ReviewService";
+import toast from "react-hot-toast";
 
 function ConfirmBadge({ profConfirmed, parentConfirmed, status }) {
     if (status === 'TERMINEE') {
@@ -33,6 +35,10 @@ export default function PastSessionCard({ req, isParent, userRole }) {
     const [submitting, setSubmitting] = useState(false);
     const [session, setSession] = useState(req);
     const fileInputRef = useRef(null);
+
+    // Nouveaux états d'avis
+    const [showReviewForm, setShowReviewForm] = useState(false);
+    const [reviewForm, setReviewForm] = useState({ title: '', description: '', rate: 5 });
 
     const student = req.students?.[0] || null;  // Un seul élève par session
     const isRejected = req.status === 'REJETEE';
@@ -82,7 +88,14 @@ export default function PastSessionCard({ req, isParent, userRole }) {
                 setPendingFiles([]);
             }
 
-            // 3. Confirmer la session
+            // 3. Ajouter l'avis (parent seulement)
+            if (userRole === 'PARENT' && showReviewForm && reviewForm.title.trim().length > 0) {
+                const { title, description, rate } = reviewForm;
+                await reviewService.createProfessorReview(req.prof_id, req.parent_id, title, description, rate);
+                toast.success("Avis ajouté avec succès !");
+            }
+
+            // 4. Confirmer la session
             const updated = await sessionService.confirmSession(req.id, userRole);
             if (updated) setSession(updated);
         } finally {
@@ -116,7 +129,7 @@ export default function PastSessionCard({ req, isParent, userRole }) {
                     )}
                 </div>
                 <div className="flex items-center gap-3">
-                    
+
                     {userRole !== 'STUDENT' && (
                         <ConfirmBadge
                             profConfirmed={session.prof_confirmed}
@@ -180,11 +193,10 @@ export default function PastSessionCard({ req, isParent, userRole }) {
                                             </div>
                                         )}
                                         <textarea
-                                            className={`w-full text-sm border rounded-md p-2 resize-none focus:outline-none focus:ring-2 bg-gray-50 transition-colors ${
-                                                !noteFilled
+                                            className={`w-full text-sm border rounded-md p-2 resize-none focus:outline-none focus:ring-2 bg-gray-50 transition-colors ${!noteFilled
                                                     ? 'border-red-300 focus:ring-red-200'
                                                     : 'border-gray-200 focus:ring-primary/30'
-                                            }`}
+                                                }`}
                                             rows={4}
                                             placeholder="Observations, points travaillés, à améliorer..."
                                             value={note}
@@ -233,7 +245,7 @@ export default function PastSessionCard({ req, isParent, userRole }) {
                             </div>
 
                             {/* Bouton de confirmation principal */}
-                            
+
                             <button
                                 onClick={handleConfirmAll}
                                 disabled={submitting || !noteFilled}
@@ -257,26 +269,86 @@ export default function PastSessionCard({ req, isParent, userRole }) {
                         </div>
                     )}
 
-                    {/* ── Parent : confirmation simple ── */}
+                    {/* ── Parent : confirmation & avis ── */}
                     {userRole === 'PARENT' && canConfirm && !hasConfirmed && (
-                        <div className="flex items-center justify-between bg-white rounded-xl border border-amber-200 p-4 shadow-sm">
-                            <div>
-                                <p className="font-semibold text-neutral text-sm">Confirmer la session</p>
-                                <p className="text-sm text-gray-500 mt-0.5">Confirmez que cette session s'est bien déroulée.</p>
+                        <div className="flex flex-col gap-4 bg-white rounded-xl border border-amber-200 p-4 shadow-sm mt-3">
+                            <div className="flex items-center justify-between">
+                                <div>
+                                    <p className="font-semibold text-neutral text-sm">Confirmer la session</p>
+                                    <p className="text-sm text-gray-500 mt-0.5">Confirmez que cette session s'est bien déroulée.</p>
+                                </div>
+                                <button
+                                    onClick={handleConfirmAll}
+                                    disabled={submitting || (showReviewForm && reviewForm.title.trim() === '')}
+                                    className="btn btn-primary btn-sm text-white shadow-sm cursor-pointer disabled:opacity-50"
+                                >
+                                    {submitting ? <span className="loading loading-spinner loading-xs"></span> : <><i className="fa-solid fa-check mr-1"></i> Confirmer</>}
+                                </button>
                             </div>
-                            <button
-                                onClick={handleConfirmAll}
-                                disabled={submitting}
-                                className="btn btn-primary btn-sm text-white shadow-sm cursor-pointer"
-                            >
-                                <i className="fa-solid fa-check mr-1"></i> Confirmer
-                            </button>
+
+                            <div className="border-t border-amber-100 pt-3 mt-1">
+                                {!showReviewForm ? (
+                                    <button
+                                        onClick={() => setShowReviewForm(true)}
+                                        className="btn btn-sm btn-outline btn-primary font-bold shadow-sm"
+                                    >
+                                        <i className="fa-solid fa-star text-amber-400"></i> Évaluer le professeur (Optionnel)
+                                    </button>
+                                ) : (
+                                    <div className="flex flex-col gap-3">
+                                        <div className="flex items-center justify-between">
+                                            <h4 className="font-bold text-sm text-neutral flex items-center gap-2">
+                                                Laisser un avis (Inclus à la confirmation)
+                                            </h4>
+                                            <button onClick={() => { setShowReviewForm(false); setReviewForm({ title: '', description: '', rate: 5 }) }} className="text-gray-400 hover:text-gray-600 cursor-pointer">
+                                                <i className="fa-solid fa-xmark"></i>
+                                            </button>
+                                        </div>
+
+                                        <div className="flex items-center gap-2">
+                                            <span className="text-sm font-medium">Note :</span>
+                                            <div className="rating rating-sm">
+                                                {[1, 2, 3, 4, 5].map(star => (
+                                                    <input
+                                                        key={star}
+                                                        type="radio"
+                                                        name={`rating-${req.id}`}
+                                                        className="mask mask-star-2 bg-amber-400"
+                                                        checked={reviewForm.rate === star}
+                                                        onChange={() => setReviewForm(prev => ({ ...prev, rate: star }))}
+                                                    />
+                                                ))}
+                                            </div>
+                                        </div>
+
+                                        <input
+                                            type="text"
+                                            placeholder="Titre de l'avis (Obligatoire, ex: Super prof !)"
+                                            className="input input-sm input-bordered w-full"
+                                            value={reviewForm.title}
+                                            onChange={(e) => setReviewForm(prev => ({ ...prev, title: e.target.value }))}
+                                        />
+
+                                        <textarea
+                                            placeholder="Décrivez l'expérience de l'élève ! (Optionnel)"
+                                            className="textarea textarea-bordered w-full text-sm resize-none"
+                                            rows={2}
+                                            value={reviewForm.description}
+                                            onChange={(e) => setReviewForm(prev => ({ ...prev, description: e.target.value }))}
+                                        />
+
+                                        {reviewForm.title.trim() === '' && (
+                                            <span className="text-xs text-amber-600"><i className="fa-solid fa-triangle-exclamation"></i> Un titre est requis pour valider votre avis avec la confirmation.</span>
+                                        )}
+                                    </div>
+                                )}
+                            </div>
                         </div>
                     )}
 
                     {/* Parent a déjà confirmé */}
                     {userRole === 'PARENT' && (hasConfirmed || isFinished) && (
-                        <div className="flex items-center gap-2 text-green-700 bg-green-50 rounded-lg px-4 py-3 text-sm font-medium">
+                        <div className="flex items-center gap-2 text-green-700 bg-green-50 rounded-lg px-4 py-3 text-sm font-medium mt-3">
                             <i className="fa-solid fa-circle-check text-lg"></i>
                             Vous avez confirmé cette session.
                             {!isFinished && " En attente de la confirmation du professeur."}
@@ -284,60 +356,52 @@ export default function PastSessionCard({ req, isParent, userRole }) {
                     )}
 
                     {/* ── Compte-rendu & Ressources (lecture seule après confirmation) ── */}
-                    {(isFinished || hasConfirmed || userRole !== 'PROFESSOR') && !isRejected && (
+                    {(isFinished || hasConfirmed || userRole === 'PARENT' || userRole !== 'PROFESSOR') && !isRejected && (
                         <>
-                            {userRole === 'STUDENT' && ressources.length === 0 && !(note || student?.notes) ? (
-                                <div className="text-center py-6 text-gray-500 italic">
-                                    Le professeur n'a pas encore ajouté de compte-rendu ou de ressources.
+                            {/* Compte-rendu : visible par Parent et Prof uniquement */}
+                            {userRole !== 'STUDENT' && student && (note || student.notes) && (
+                                <div className="flex flex-col gap-2">
+                                    <h4 className="font-bold text-sm text-neutral flex items-center gap-2">
+                                        <i className="fa-solid fa-clipboard text-primary"></i>
+                                        Compte-rendu du professeur
+                                    </h4>
+                                    <div className="bg-white rounded-lg border border-gray-200 p-3 shadow-sm">
+                                        {student.firstname && userRole !== 'STUDENT' && (
+                                            <span className="text-sm font-semibold text-neutral block mb-1">
+                                                {student.firstname}
+                                                {student.level && <span className="ml-1 text-sm text-gray-400 font-normal">({student.level})</span>}
+                                            </span>
+                                        )}
+                                        <p className="text-sm text-gray-600 italic border-l-2 border-primary/30 pl-3 py-1">
+                                            {note || student.notes || "Aucun compte-rendu pour le moment."}
+                                        </p>
+                                    </div>
                                 </div>
-                            ) : (
-                                <>
-                                    {/* Note (lecture seule pour le parent, ou après confirmation pour le prof) */}
-                                    {student && (note || student.notes || userRole !== 'STUDENT') && (
-                                        <div className="flex flex-col gap-2">
-                                            <h4 className="font-bold text-sm text-neutral flex items-center gap-2">
-                                                <i className="fa-solid fa-clipboard text-primary"></i>
-                                                Compte-rendu du professeur
-                                            </h4>
-                                            <div className="bg-white rounded-lg border border-gray-200 p-3 shadow-sm">
-                                                {student.firstname && userRole !== 'STUDENT' && (
-                                                    <span className="text-sm font-semibold text-neutral block mb-1">
-                                                        {student.firstname}
-                                                        {student.level && <span className="ml-1 text-sm text-gray-400 font-normal">({student.level})</span>}
-                                                    </span>
-                                                )}
-                                                <p className="text-sm text-gray-600 italic border-l-2 border-primary/30 pl-3 py-1">
-                                                    {note || student.notes || "Aucun compte-rendu pour le moment."}
-                                                </p>
-                                            </div>
-                                        </div>
-                                    )}
+                            )}
 
-                                    {/* Ressources (téléchargeables) */}
-                                    {(ressources.length > 0 || userRole !== 'STUDENT') && (
-                                        <div className="flex flex-col gap-2">
-                                            <h4 className="font-bold text-sm text-neutral flex items-center gap-2">
-                                                <i className="fa-solid fa-folder-open text-primary"></i>
-                                                Ressources du cours
-                                            </h4>
-                                            {ressources.length === 0 ? (
-                                                <p className="text-sm text-gray-400 italic">Aucune ressource partagée.</p>
-                                            ) : (
-                                                ressources.map(r => (
-                                                    <a key={r.id} href={r.file_url} target="_blank"
-                                                        className="flex items-center gap-3 bg-white border border-gray-200 rounded-lg px-3 py-2 hover:bg-primary/5 transition-colors shadow-sm">
-                                                        <i className="fa-solid fa-file text-primary"></i>
-                                                        <div className="flex flex-col min-w-0 flex-1">
-                                                            <span className="text-sm font-medium text-neutral truncate">{r.file_name}</span>
-                                                            {r.description && <span className="text-sm text-gray-400 truncate">{r.description}</span>}
-                                                        </div>
-                                                        <i className="fa-solid fa-arrow-down-to-line text-gray-400 text-sm ml-auto"></i>
-                                                    </a>
-                                                ))
-                                            )}
-                                        </div>
+                            {/* Ressources : visible par tous (Parent, Prof, Élève) */}
+                            {(ressources.length > 0 || userRole !== 'STUDENT') && (
+                                <div className="flex flex-col gap-2">
+                                    <h4 className="font-bold text-sm text-neutral flex items-center gap-2">
+                                        <i className="fa-solid fa-folder-open text-primary"></i>
+                                        Ressources du cours
+                                    </h4>
+                                    {ressources.length === 0 ? (
+                                        <p className="text-sm text-gray-400 italic">Aucune ressource partagée.</p>
+                                    ) : (
+                                        ressources.map(r => (
+                                            <a key={r.id} href={r.file_url} target="_blank"
+                                                className="flex items-center gap-3 bg-white border border-gray-200 rounded-lg px-3 py-2 hover:bg-primary/5 transition-colors shadow-sm">
+                                                <i className="fa-solid fa-file text-primary"></i>
+                                                <div className="flex flex-col min-w-0 flex-1">
+                                                    <span className="text-sm font-medium text-neutral truncate">{r.file_name}</span>
+                                                    {r.description && <span className="text-sm text-gray-400 truncate">{r.description}</span>}
+                                                </div>
+                                                <i className="fa-solid fa-arrow-down-to-line text-gray-400 text-sm ml-auto"></i>
+                                            </a>
+                                        ))
                                     )}
-                                </>
+                                </div>
                             )}
                         </>
                     )}

@@ -13,7 +13,7 @@ import { profileService } from "@/services/ProfileService";
 const STATUS_CONFIG = {
     BROUILLON: {
         icon: "fa-solid fa-pen-to-square",
-        text: "Certification à compléter", 
+        text: "Certification à compléter",
         textHover: "Veuillez compléter votre certification pour enseigner",
         badgeBg: "bg-slate-100",
         badgeText: "text-slate-700",
@@ -67,7 +67,7 @@ export default function Header({ isConnect }) {
     };
 
     const [profiles, setProfiles] = useState([]);
-    
+
     const openProfilesModal = async () => {
         const datas = await userService.fetchProfilesByParentId(isConnect.id);
         if (datas) {
@@ -78,14 +78,14 @@ export default function Header({ isConnect }) {
 
     async function handleChangeProfile(profile) {
         await userService.logout();
-        await userService.login({ 
-                id: profile.owner_id,
-                profile_id: profile.id,
-                role: profile.role,
-                firstname: profile.firstname,
-                lastname: profile.lastname,
-                email: isConnect.email,
-                password: isConnect.password
+        await userService.login({
+            id: profile.owner_id,
+            profile_id: profile.id,
+            role: profile.role,
+            firstname: profile.firstname,
+            lastname: profile.lastname,
+            email: isConnect.email,
+            password: isConnect.password
         });
         toast.success(`Connecté en tant que ${profile.firstname} (${profile.role === "STUDENT" ? "Élève" : "Parent"})`);
         router.push("/profil");
@@ -134,7 +134,7 @@ export default function Header({ isConnect }) {
     // Récupérer la photo de profil via l'API et le statut de validation
     useEffect(() => {
         if (!isConnect?.profile_id) return;
-        
+
         const fetchUnreadCount = async () => {
             try {
                 const convs = await conversationService.fetchConversationsByProfile(isConnect.profile_id);
@@ -145,15 +145,15 @@ export default function Header({ isConnect }) {
             }
         };
         fetchUnreadCount();
-        
+
         window.addEventListener("messageRead", fetchUnreadCount);
-        
+
         const fetchProfileData = async () => {
             try {
                 // Fetch profile pic
                 const res = await fetch(`/api/profiles/${isConnect.profile_id}`);
                 if (res.ok) {
-                    const data = await res.json(); 
+                    const data = await res.json();
                     if (data.profile_pic) {
                         const cacheBustedUrl = data.profile_pic.includes('?')
                             ? data.profile_pic
@@ -181,8 +181,8 @@ export default function Header({ isConnect }) {
 
         const handleProfilePicUpdated = (event) => {
             if (event.detail) {
-                const newPic = event.detail.includes('?') 
-                    ? event.detail 
+                const newPic = event.detail.includes('?')
+                    ? event.detail
                     : `${event.detail}?t=${new Date().getTime()}`;
                 setProfilePic(newPic);
             } else {
@@ -199,8 +199,8 @@ export default function Header({ isConnect }) {
     }, [isConnect?.profile_id, isConnect?.role]);
 
     const statusConfig = validationStatus ? STATUS_CONFIG[validationStatus] : null;
-    const ringClass = (isConnect?.role === 'PROFESSOR' && statusConfig) 
-        ? `ring-4 ring-offset-1 ring-offset-base-200 ${statusConfig.ringColor}` 
+    const ringClass = (isConnect?.role === 'PROFESSOR' && statusConfig)
+        ? `ring-4 ring-offset-1 ring-offset-base-200 ${statusConfig.ringColor}`
         : '';
 
     let percentage = 0;
@@ -228,10 +228,10 @@ export default function Header({ isConnect }) {
                             </Link>
                         </div>
                     </div>
-                    
-                    
+
+
                 </div>
-                
+
                 <div className="flex-none hidden lg:flex">
                     <ul className="menu menu-horizontal text-base font-medium px-1 gap-2">
                         <li className={pageName === '' ? 'font-bold' : ''}><Link href="/">Accueil</Link></li>
@@ -242,7 +242,7 @@ export default function Header({ isConnect }) {
                                     <span className="relative inline-block">
                                         Messagerie
                                         {unreadCount > 0 && (
-                                            <span className="absolute -top-0.5 -right-2.5 rounded-full h-2 w-2 bg-orange-500"></span>
+                                            <span className="absolute -top-0.5 -right-2.5 rounded-full h-2 w-2 bg-primary"></span>
                                         )}
                                     </span>
                                 </Link>
@@ -252,15 +252,15 @@ export default function Header({ isConnect }) {
                                     <span className="relative inline-block">
                                         Mon espace
                                         {dashboardNotif && (
-                                            <span className="absolute -top-0.5 -right-2.5 rounded-full h-2 w-2 bg-orange-500"></span>
+                                            <span className="absolute -top-0.5 -right-2.5 rounded-full h-2 w-2 bg-primary"></span>
                                         )}
                                     </span>
                                 </Link>
                             </li>
-                            </>
+                        </>
                         )}
                     </ul>
-                </div> 
+                </div>
 
                 {!isConnect ? (
                     <div className="flex-none">
@@ -295,16 +295,16 @@ export default function Header({ isConnect }) {
                                     <div className="relative flex items-center justify-center w-[44px] h-[44px]">
                                         {/* Anneau de fond en pointillés */}
                                         <div className="absolute inset-0 rounded-full border-[3px] border-dashed border-slate-300 opacity-40"></div>
-                                        
+
                                         {/* Anneau de progression coloré */}
-                                        <div 
+                                        <div
                                             className={`absolute inset-0 rounded-full border-[3px] border-dashed ${statusConfig.borderColor || statusConfig.ringColor.replace('ring-', 'border-')}`}
                                             style={{
                                                 maskImage: `conic-gradient(black ${percentage}%, transparent 0)`,
                                                 WebkitMaskImage: `conic-gradient(black ${percentage}%, transparent 0)`
                                             }}
                                         ></div>
-                                        
+
                                         {profilePic && !picError ? (
                                             <img
                                                 src={profilePic}
@@ -347,11 +347,11 @@ export default function Header({ isConnect }) {
                                     )
                                 )}
                             </div>
-                            
+
                             <ul tabIndex={0} className="menu menu-sm dropdown-content bg-base-100 rounded-box z-[1] mt-4 w-52 p-2 shadow border border-base-200">
                                 <li>
                                     <Link href="/profil" className="flex items-center gap-2 hover:cursor-pointer text-neutral ">
-                                        <Image src="/profil/menu/profil.svg" width={18} height={18} alt="profil icon dropdown"/>
+                                        <Image src="/profil/menu/profil.svg" width={18} height={18} alt="profil icon dropdown" />
                                         Mon Profil
                                     </Link>
                                 </li>
@@ -359,7 +359,7 @@ export default function Header({ isConnect }) {
 
                                     <li>
                                         <Link href="/profil/payments" className="flex items-center gap-2 ">
-                                            <Image src="/profil/menu/payments.svg" width={18} height={18} alt="payments icon dropdown"/>
+                                            <Image src="/profil/menu/payments.svg" width={18} height={18} alt="payments icon dropdown" />
                                             Moyens de paiement
                                         </Link>
                                     </li>
@@ -368,7 +368,7 @@ export default function Header({ isConnect }) {
                                 {(isConnect?.role === "PARENT" || isConnect?.role === "STUDENT") && (
                                     <li>
                                         <a onClick={openProfilesModal} className="flex items-center gap-2 ">
-                                            <Image src="/profil/menu/change_profile.svg" width={18} height={18} alt="profil icon dropdown"/>
+                                            <Image src="/profil/menu/change_profile.svg" width={18} height={18} alt="profil icon dropdown" />
                                             Changer de profil
                                         </a>
                                     </li>
@@ -376,7 +376,7 @@ export default function Header({ isConnect }) {
                                 <div className="divider my-1 h-0.5"></div>
                                 <li>
                                     <button onClick={handleLogout} className="flex items-center gap-2 text-error hover:bg-error/10 hover:text-error">
-                                        <Image src="/logout.svg" width={18} height={18} alt="logout icon dropdown" className="brightness-125 saturate-200"/>
+                                        <Image src="/logout.svg" width={18} height={18} alt="logout icon dropdown" className="brightness-125 saturate-200" />
                                         Déconnexion
                                     </button>
                                 </li>
@@ -385,7 +385,7 @@ export default function Header({ isConnect }) {
                     </div>
                 )}
             </div>
-            {isConnect && <SelectProfileDialog handleLogin={handleChangeProfile} profiles={profiles}/>}
+            {isConnect && <SelectProfileDialog handleLogin={handleChangeProfile} profiles={profiles} />}
         </header>
     );
 }

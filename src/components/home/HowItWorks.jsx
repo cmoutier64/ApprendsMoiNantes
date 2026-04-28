@@ -33,7 +33,7 @@ export default function HowItWorks() {
   return (
     <section className="w-full mx-auto px-6 space-y-8 pt-8 rounded-2xl">
       <div data-aos="fade-down" className="w-full mx-auto px-6 space-y-8 pt-8 rounded-2xl">
-        <h2 className="justify-center section-title text-center animate-fade-in-up">Comment ça fonction en trois étapes simples</h2>
+        <h2 className="justify-center section-title text-center animate-fade-in-up">Comment ça fonctionne en trois étapes simples</h2>
       </div>
 
       {/* Conteneur des étapes (Sticky Stack) */}

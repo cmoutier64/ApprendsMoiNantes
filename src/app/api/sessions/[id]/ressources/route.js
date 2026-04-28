@@ -2,6 +2,59 @@ import { RessourceDAO } from "@/dao/RessourceDao";
 import { writeFile, mkdir } from "fs/promises";
 import path from "path";
 
+/**
+ * @swagger
+ * /api/sessions/{id}/ressources:
+ *   get:
+ *     tags:
+ *       - Sessions
+ *     summary: Lister les ressources partagées d'une session
+ *     parameters:
+ *       - name: id
+ *         in: path
+ *         required: true
+ *         schema:
+ *           type: string
+ *           example: "1"
+ *     responses:
+ *       200:
+ *         description: Liste des ressources
+ *       500:
+ *         description: Erreur serveur
+ *   post:
+ *     tags:
+ *       - Sessions
+ *     summary: Uploader une ressource pour une session
+ *     parameters:
+ *       - name: id
+ *         in: path
+ *         required: true
+ *         schema:
+ *           type: string
+ *           example: "1"
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         multipart/form-data:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - file
+ *             properties:
+ *               file:
+ *                 type: string
+ *                 format: binary
+ *               description:
+ *                 type: string
+ *                 example: "Exercices chapitre 3"
+ *     responses:
+ *       201:
+ *         description: Ressource créée
+ *       400:
+ *         description: Fichier requis
+ *       500:
+ *         description: Erreur serveur
+ */
 // GET /api/sessions/[id]/ressources
 export async function GET(req, res) {
   try {

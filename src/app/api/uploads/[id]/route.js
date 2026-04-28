@@ -1,6 +1,6 @@
 /**
  * @swagger
- * /api/upload/{profileId}:
+ * /api/uploads/{profileId}:
  *   post:
  *     summary: Upload un document justificatif pour un professeur
  *     description: >
@@ -8,7 +8,7 @@
  *       dans le dossier dédié à l'utilisateur (/uploads/users/{userId}/)
  *       et met à jour la table `prof_validations` avec l'URL du fichier.
  *     tags:
- *       - Upload
+ *       - Uploads
  *     parameters:
  *       - in: path
  *         name: profileId

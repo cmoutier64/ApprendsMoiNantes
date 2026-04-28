@@ -1,5 +1,60 @@
 import { SessionDAO } from "@/dao/SessionDao";
 
+/**
+ * @swagger
+ * /api/sessions/{id}/notes:
+ *   get:
+ *     tags:
+ *       - Sessions
+ *     summary: Récupérer les notes des élèves d'une session
+ *     parameters:
+ *       - name: id
+ *         in: path
+ *         required: true
+ *         schema:
+ *           type: string
+ *           example: "1"
+ *     responses:
+ *       200:
+ *         description: Liste des notes
+ *       500:
+ *         description: Erreur serveur
+ *   patch:
+ *     tags:
+ *       - Sessions
+ *     summary: Mettre à jour la note d'un élève pour une session
+ *     parameters:
+ *       - name: id
+ *         in: path
+ *         required: true
+ *         schema:
+ *           type: string
+ *           example: "1"
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - student_id
+ *             properties:
+ *               student_id:
+ *                 type: integer
+ *                 example: 6
+ *               notes:
+ *                 type: string
+ *                 example: "Très bon travail cette semaine !"
+ *     responses:
+ *       200:
+ *         description: Note mise à jour
+ *       400:
+ *         description: student_id requis
+ *       404:
+ *         description: Association session/élève introuvable
+ *       500:
+ *         description: Erreur serveur
+ */
 // GET /api/sessions/[id]/notes  → toutes les notes des élèves
 export async function GET(req, res) {
   try {

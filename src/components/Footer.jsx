@@ -3,7 +3,7 @@ import Image from "next/image";
 
 export default function Footer() {
     return (
-        <footer className="footer p-10 bg-base-200 text-base-content border-t border-base-300 w-full mt-24 px-6 md:px-20 pb-16">
+        <footer className="footer flex justify-between p-10 bg-base-200 text-base-content border-t border-base-300 w-full mt-24 px-6 md:px-20 pb-16">
             <aside>
                 <div className="flex items-center mb-2">
                     <Image
@@ -21,7 +21,7 @@ export default function Footer() {
                 </div>
                 <p>
                     ApprendsMoi. <br />
-                    Mettre en relation élèves et professeurs <br/> certifiés depuis 2024.
+                    Mettre en relation élèves et professeurs <br /> certifiés depuis 2024.
                 </p>
                 <div className="flex gap-4 mt-2">
                     <Link href="#" className="text-2xl hover:text-primary transition-colors"><i className="fa-brands fa-facebook"></i></Link>

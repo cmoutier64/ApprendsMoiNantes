@@ -21,8 +21,7 @@ const authRoutes = ['/login', '/signup'];
 
 /** Routes accessibles à tous (connectés ou non) */
 const baseRoutes = ['/', '/search'];
-
-/** Routes réservées au rôle PARENT */
+const publicPrefixes = ['/professor'];
 const parentRoutes = ['/dashboard/children', '/dashboard/session-requests']
 
 /** Routes réservées au rôle PROFESSOR */
@@ -48,8 +47,10 @@ export async function proxy(req) {
     } catch { session = null; }
   }
 
-  // Redirige les utilisateurs non connectés hors des routes protégées
-  if (!authRoutes.includes(path) && !baseRoutes.includes(path) && !session) {
+  const isPublic = baseRoutes.includes(path) || publicPrefixes.some(prefix => path.startsWith(prefix));
+
+  // 1. Protection connexion (inchangé)
+  if (!authRoutes.includes(path) && !isPublic && !session) {
     return NextResponse.redirect(new URL('/', req.url));
   }
 
